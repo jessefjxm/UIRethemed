@@ -275,7 +275,9 @@ internal static class Patch_ConfigureStartingPawns_DrawXenotypeEditorButton
         try
         {
             GUI.BeginGroup(new Rect(0f, 0f, UI.screenWidth, UI.screenHeight));
-            GUI.matrix = Matrix4x4.TRS(new Vector3(0f, 10f, 0f), Quaternion.identity, Vector3.one);
+            // IMGUI's y grows downwards: the page's own button sits 10 px lower than the theme's foot
+            // slot, so the shift has to be negative.
+            GUI.matrix = Matrix4x4.TRS(new Vector3(0f, -10f, 0f), Quaternion.identity, Vector3.one);
         }
         catch (Exception ex)
         {

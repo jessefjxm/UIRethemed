@@ -26,13 +26,13 @@ internal static class Patch_PageModsConfig_DoWindowContents
         try
         {
             ModsConfigTab.Shell(rect, () => __instance.Close());
-            ModsConfigTab.BandTop = rect.yMax - SeriesUi.FooterBand;
-            // The page draws its foot inside Widgets.BeginGroup(rect), so the band has to be kept in
-            // that local space as well as in window space.
-            ModsConfigTab.BandTopLocal = ModsConfigTab.BandTop - rect.y;
+            SeriesUi.FooterBar(rect, SeriesUi.FooterBand);
             // The page lays its columns out from (0,0); the theme moves that origin in so the lists,
             // the details and the button row keep a margin from the window's frame.
-            rect = new Rect(rect.x + 16f, rect.y + 40f + 10f, rect.width - 32f, rect.height - 40f - 10f - 14f);
+            // Leave the foot band empty: the page lays its own button row out from the bottom edge of
+            // this rect, so a shorter rect is what puts that row inside the band.
+            rect = new Rect(rect.x + 16f, rect.y + 40f + 10f, rect.width - 32f,
+                rect.height - 40f - 10f - (SeriesUi.FooterBand - 44f));
             Patch_PageModsConfig_DoModList.ResetFrame();
             ModsConfigScope.On = true;
             return true;
@@ -269,10 +269,10 @@ internal static class Patch_Widgets_ButtonText
         }
         if (label == "SaveModChanges".Translate().ToString())
         {
-            __result = SeriesUi.Primary(ModsConfigTab.Level(rect), label);
+            __result = SeriesUi.Primary(rect, label);
             return false;
         }
-        __result = SeriesUi.Chip(ModsConfigTab.Level(rect), label, null, active);
+        __result = SeriesUi.Chip(rect, label, null, active);
         return false;
     }
 }
