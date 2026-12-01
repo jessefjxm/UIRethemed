@@ -562,3 +562,14 @@ credits 列表为空，所以只剩标题行。与本系列无关。
 顺带：`SeriesUi` 六份重新同步，`FooterBarHeight`/`FooterBand`/`FooterSlot` 都在里面。
 
 待办（下一轮）：复验标题栏里的勾选框位置、Options/ModsConfig 新底栏；滚条、MessageBox 高度自适应、`(无)` 等细节留给打磨轮。
+
+### 7.23 标题栏勾选框与环境整合（2026-12-01 16:4x）
+
+- 上一轮把「展示头饰/展示服装」挪进标题栏后，实机发现**画了两份**：原版的 `DrawApparelOptions` 还在画，
+  而我那条禁止它的 patch 当时**静默没写进文件**（追加时锚点没匹配上，`grep -c` 为 0）。已补上并重新编译
+  → 现在标题栏里只有一对主题勾选框，右上角那对红 ✗/绿 ✓ 消失。
+- 弹窗细节一并打磨：`RadioRow` 选中行不再被自己那条 1px 分隔线切掉底边；「起始季节」标题去掉冒号与「地图大小」对齐；
+  「注意」列的空态文案改走 `UIRethemedNewColony_None` 翻译键；`Dialog_MessageBox` 现在按文本高度收缩
+  （`InitialSize` postfix，短文案不再撑 460px 高）。
+- 实机截图：创建角色页（`newcolony-pawns.png`）——标题栏只有一对勾选框、齿轮与关闭、底栏四颗按钮居中、角色卡有面板。
+- 另：选项页（Options）底部现在是 58px 带 + 居中「确定」（截图核对过）。

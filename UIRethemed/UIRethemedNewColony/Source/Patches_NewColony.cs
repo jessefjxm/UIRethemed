@@ -244,3 +244,16 @@ internal static class Patch_CharacterCardUtility_DrawCharacterCard
         }
     }
 }
+
+/// <summary>
+/// The character page draws the two apparel switches at the window's own top right, which is the
+/// theme's title bar; the theme draws them in the bar instead (NewColonyTab.DrawApparelToggles).
+/// </summary>
+[HarmonyPatch(typeof(Page_ConfigureStartingPawns), "DrawApparelOptions")]
+internal static class Patch_ConfigureStartingPawns_DrawApparelOptions
+{
+    private static bool Prefix()
+    {
+        return !NewColonyScope.On;
+    }
+}

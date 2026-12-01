@@ -38,6 +38,11 @@ internal static class DialogFrame
     /// <summary>Patches a dialog's own drawing, by hand, so one bad type cannot take the rest down.</summary>
     public static void Apply(Harmony harmony)
     {
+        MethodInfo size = AccessTools.PropertyGetter(typeof(Dialog_MessageBox), "InitialSize");
+        if (size != null)
+        {
+            harmony.Patch(size, null, new HarmonyMethod(typeof(DialogFrame), nameof(SizePostfix)));
+        }
         MethodInfo margin = AccessTools.PropertyGetter(typeof(Window), "Margin");
         if (margin != null)
         {
@@ -119,6 +124,29 @@ internal static class DialogFrame
         }
         window.Close();
         return true;
+    }
+
+    /// <summary>
+    /// A dialog with one line of text should not be a 460 px empty box; the height follows the words,
+    /// with the title bar and the foot counted in.
+    /// </summary>
+    public static void SizePostfix(Dialog_MessageBox __instance, ref Vector2 __result)
+    {
+        try
+        {
+            if (!Themed(__instance) || __instance.text.NullOrEmpty())
+            {
+                return;
+            }
+            float width = __result.x - SidePad * 2f - 8f;
+            float textHeight = Text.CalcHeight(__instance.text, width);
+            float wanted = TitleHeight + textHeight + FooterHeight + 28f;
+            __result.y = Mathf.Min(__result.y, Mathf.Max(190f, wanted));
+        }
+        catch
+        {
+            // size is cosmetic; the default is fine if this cannot be measured
+        }
     }
 
     public static void MarginPostfix(Window __instance, ref float __result)
@@ -306,7 +334,8 @@ internal static class DialogFrame
         if (right.width > 0f)
         {
             float ry = right.y;
-            Theme.SectionHeader(ref ry, right.x, right.width, "MapStartSeason".Translate().ToString());
+            Theme.SectionHeader(ref ry, right.x, right.width,
+                "MapStartSeason".Translate().ToString().TrimEnd(':', '：'));
             var seasons = new (Season season, string label)[]
             {
                 (Season.Undefined, "MapStartSeasonDefault".Translate().ToString()),
@@ -341,7 +370,8 @@ internal static class DialogFrame
                 warn = (warn.NullOrEmpty() ? string.Empty : warn + "\n\n") + "MapSizePerformanceWarning".Translate();
             }
             Theme.LabelTruncated(new Rect(note.x + 2f, ny, note.width - 4f,
-                Mathf.Min(note.height - (ny - note.y), 200f)), warn.NullOrEmpty() ? "(无)" : warn,
+                Mathf.Min(note.height - (ny - note.y), 200f)),
+                warn.NullOrEmpty() ? "UIRethemedNewColony_None".Translate().ToString() : warn,
                 TextAnchor.UpperLeft, warn.NullOrEmpty() ? Theme.TextDim : Theme.TextYellow);
         }
 
@@ -378,7 +408,10 @@ internal static class DialogFrame
         }
         Theme.LabelTruncated(new Rect(ring.xMax + 10f, row.y, row.width - 40f, row.height), label,
             TextAnchor.MiddleLeft, selected ? Theme.TextBright : Theme.TextSilver);
-        Rounded.Fill(new Rect(row.x, row.yMax - 1f, row.width, 1f), Theme.BGDark);
+        if (!selected)
+        {
+            Rounded.Fill(new Rect(row.x, row.yMax - 1f, row.width, 1f), Theme.BGDark);
+        }
         return Widgets.ButtonInvisible(row);
     }
 
