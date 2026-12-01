@@ -329,6 +329,10 @@ internal static class Patch_Widgets_Label_Tagged
 {
     private static bool Prefix(Rect rect, TaggedString label)
     {
+        if (Patch_Widgets_Label_String.Busy)
+        {
+            return true;
+        }
         if (!NewColonyScope.On || label.RawText.NullOrEmpty())
         {
             return true;
@@ -339,8 +343,53 @@ internal static class Patch_Widgets_Label_Tagged
         {
             return true;
         }
-        float y = rect.y + 2f;
-        Theme.SectionHeader(ref y, rect.x, rect.width, text);
+        Patch_Widgets_Label_String.Busy = true;
+        try
+        {
+            float y = rect.y + 2f;
+            Theme.SectionHeader(ref y, rect.x, rect.width, text);
+        }
+        finally
+        {
+            Patch_Widgets_Label_String.Busy = false;
+        }
+        return false;
+    }
+}
+
+/// <summary>
+/// Same headings, but the page draws them as plain strings (AsTipTitle), so the string overload needs
+/// the same treatment; the drag hint the page writes under the list is dropped - it sits in the foot.
+/// </summary>
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(string) })]
+internal static class Patch_Widgets_Label_String
+{
+    internal static bool Busy;
+
+    private static bool Prefix(Rect rect, string label)
+    {
+        if (Busy || !NewColonyScope.On || label.NullOrEmpty())
+        {
+            return true;
+        }
+        string text = label.StripTags();
+        if (text != "Health".Translate().ToString() && text != "Relations".Translate().ToString() &&
+            text != "Possessions".Translate().ToString())
+        {
+            return true;
+        }
+        // SectionHeader writes its words through Widgets.Label too: without this flag this prefix
+        // would call itself for as long as the stack allows.
+        Busy = true;
+        try
+        {
+            float y = rect.y + 2f;
+            Theme.SectionHeader(ref y, rect.x, rect.width, text);
+        }
+        finally
+        {
+            Busy = false;
+        }
         return false;
     }
 }
