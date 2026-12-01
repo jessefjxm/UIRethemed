@@ -718,3 +718,20 @@ MOD 配置详情里「游戏版本 17,16,15,14,13,12」是**红色**：那是页
 3. 七个模组源码与装机 DLL 哈希一致；本次会话日志 0 条补丁失败。
 
 `docs/newcolony-pawns.png` 更新为最终形态。
+
+### 7.36 用户反馈：卡死 + 三处细节（2026-12-01 20:3x）
+
+**卡死（最严重）**：文化形态页上无法继续/返回、日志面板也点不动 = IMGUI 的 group 栈不平衡。
+根因在 `Patch_ConfigureStartingPawns_DrawXenotypeEditorButton`：prefix 里 `GUI.BeginGroup`，
+**finalizer 却用 `if (!NewColonyScope.On) return;` 判断**——作用域可能在两者之间被清掉，
+于是 BeginGroup 没有配对的 EndGroup，整个界面失去输入。
+改为用补丁自己的 `opened` 标志配对（与作用域无关），并在异常路径下也能收尾。
+
+**细节**：
+1. 高级设定弹窗底部「关闭」按钮跑到窗面之外（看着像框被切掉）→ 槽位改为 `foot.yMax - 46`，完全落在圆角窗面内；
+2. 派系列表：底板改回 `BGLight`（色块不再发黑），列表宽度再收 10px，滚动条不再孤零零悬在空档里；
+3. 创建世界页「重置全部 / 重置派系」是页面自己画的中键，位置与主题底栏不一致——这条**留待用户确认是否必须改**
+   （要改就接管 `Page_CreateWorldParams` 的底部按钮）。
+
+**装不上**：用户自己的游戏（`RimWorld.exe` PID 228092，session 1）正开着，`Mods/UIRethemedNewColony/1.7/Assemblies`
+被占用，这一版编译完但**还没装机、也没实机验证**。

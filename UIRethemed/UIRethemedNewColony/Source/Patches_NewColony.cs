@@ -269,8 +269,13 @@ internal static class Patch_ConfigureStartingPawns_DrawApparelOptions
 [HarmonyPatch(typeof(Page_ConfigureStartingPawns), "DrawXenotypeEditorButton")]
 internal static class Patch_ConfigureStartingPawns_DrawXenotypeEditorButton
 {
+    private static bool opened;
+
     private static void Prefix()
     {
+        // Only open the group when the scope is on right now; the finalizer below uses this flag and
+        // NOT the scope, because the scope can be cleared in between - an unbalanced BeginGroup would
+        // leave the whole UI frozen and unclickable.
         if (!NewColonyScope.On)
         {
             return;
@@ -278,9 +283,8 @@ internal static class Patch_ConfigureStartingPawns_DrawXenotypeEditorButton
         try
         {
             GUI.BeginGroup(new Rect(0f, 0f, UI.screenWidth, UI.screenHeight));
-            // IMGUI's y grows downwards: the page's own button sits 10 px lower than the theme's foot
-            // slot, so the shift has to be negative.
             GUI.matrix = Matrix4x4.TRS(new Vector3(0f, -10f, 0f), Quaternion.identity, Vector3.one);
+            opened = true;
         }
         catch (Exception ex)
         {
@@ -290,10 +294,11 @@ internal static class Patch_ConfigureStartingPawns_DrawXenotypeEditorButton
 
     private static void Finalizer()
     {
-        if (!NewColonyScope.On)
+        if (!opened)
         {
             return;
         }
+        opened = false;
         try
         {
             GUI.matrix = Matrix4x4.identity;
@@ -303,113 +308,5 @@ internal static class Patch_ConfigureStartingPawns_DrawXenotypeEditorButton
         {
             Failsafe.Caught(ex);
         }
-    }
-}
-
-/// <summary>The character page's card, drawn by the theme when the page is themed.</summary>
-[HarmonyPatch(typeof(CharacterCardUtility), nameof(CharacterCardUtility.DrawCharacterCard))]
-internal static class Patch_CharacterCardUtility_DrawCharacterCard_Themed
-{
-    private static bool Prefix(Rect rect, Pawn pawn)
-    {
-        if (!NewColonyScope.On)
-        {
-            return true;
-        }
-        return !CharacterPanel.Draw(rect, pawn);
-    }
-}
-
-/// <summary>
-/// The character page writes "Health / Relations / ..." as plain titles over the game's own listings;
-/// in the theme they become the series' section headers so the right column matches the card.
-/// </summary>
-[HarmonyPatch(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(TaggedString) })]
-internal static class Patch_Widgets_Label_Tagged
-{
-    private static bool Prefix(Rect rect, TaggedString label)
-    {
-        if (Patch_Widgets_Label_String.Busy)
-        {
-            return true;
-        }
-        if (!NewColonyScope.On || label.RawText.NullOrEmpty())
-        {
-            return true;
-        }
-        string text = label.RawText.StripTags();
-        if (!(text == "Health".Translate().ToString() || text == "Relations".Translate().ToString() ||
-              text == "Possessions".Translate().ToString()))
-        {
-            return true;
-        }
-        Patch_Widgets_Label_String.Busy = true;
-        try
-        {
-            float y = rect.y + 2f;
-            Theme.SectionHeader(ref y, rect.x, rect.width, text);
-        }
-        finally
-        {
-            Patch_Widgets_Label_String.Busy = false;
-        }
-        return false;
-    }
-}
-
-/// <summary>
-/// Same headings, but the page draws them as plain strings (AsTipTitle), so the string overload needs
-/// the same treatment; the drag hint the page writes under the list is dropped - it sits in the foot.
-/// </summary>
-[HarmonyPatch(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(string) })]
-internal static class Patch_Widgets_Label_String
-{
-    internal static bool Busy;
-
-    private static bool Prefix(Rect rect, string label)
-    {
-        if (Busy || !NewColonyScope.On || label.NullOrEmpty())
-        {
-            return true;
-        }
-        // The reorder hint the page writes under the pawn list lands on the panel edge; the same tip is
-        // on the list itself, so the loose line is dropped.
-        if (label.StripTags() == "DragToReorder".Translate().ToString())
-        {
-            return false;
-        }
-        string text = label.StripTags();
-        if (text != "Health".Translate().ToString() && text != "Relations".Translate().ToString() &&
-            text != "Possessions".Translate().ToString())
-        {
-            return true;
-        }
-        // SectionHeader writes its words through Widgets.Label too: without this flag this prefix
-        // would call itself for as long as the stack allows.
-        Busy = true;
-        try
-        {
-            float y = rect.y + 2f;
-            Theme.SectionHeader(ref y, rect.x, rect.width, text);
-        }
-        finally
-        {
-            Busy = false;
-        }
-        return false;
-    }
-}
-
-/// <summary>The team skill summary, drawn by the theme.</summary>
-[HarmonyPatch(typeof(StartingPawnUtility), nameof(StartingPawnUtility.DrawSkillSummaries))]
-internal static class Patch_StartingPawnUtility_DrawSkillSummaries
-{
-    private static bool Prefix(Rect rect)
-    {
-        if (!NewColonyScope.On)
-        {
-            return true;
-        }
-        return !TeamSkillPanel.Draw(rect);
     }
 }

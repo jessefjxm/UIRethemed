@@ -117,7 +117,9 @@ internal static class DialogFrame
     /// <summary>A centred button at the bottom of the foot; the height is the bar's, so it sits level.</summary>
     public static bool Foot(Window window, Rect foot, string label, float width, bool primary)
     {
-        Rect slot = new Rect(foot.center.x - width / 2f, foot.y + (foot.height - 38f) / 2f - 6f, width, 38f);
+        // 46 px above the bottom edge: the window's rounded corner needs the room, or the button pokes
+        // out of the surface (it read as if the frame had been cut away).
+        Rect slot = new Rect(foot.center.x - width / 2f, foot.yMax - 46f, width, 38f);
         if (!(primary ? SeriesUi.Primary(slot, label) : SeriesUi.Chip(slot, label)))
         {
             return false;
@@ -201,10 +203,12 @@ internal static class DialogFrame
                     inRect.width - (SidePad - 6f) * 2f, inRect.height - TitleHeight - FooterHeight - 2f);
                 // The rows draw their own alt backgrounds; the plate under them stays the window colour
                 // so the part below the last row does not turn into a lighter grey block.
-                Rounded.Fill(list, Theme.BG);
+                Rounded.Fill(list, Theme.BGLight);
                 Rounded.Border(list, Theme.HighlightGray);
+                // The list keeps its own scrollbar on the right; the panel stops short of it so the bar
+                // does not sit in a wide empty band.
                 inRect = new Rect(inRect.x + SidePad, inRect.y + TitleHeight + 8f,
-                    inRect.width - SidePad * 2f, inRect.height - TitleHeight - FooterHeight - 8f);
+                    inRect.width - SidePad * 2f - 10f, inRect.height - TitleHeight - FooterHeight - 8f);
                 Foot(__instance, foot, "Close".Translate().ToString(), 180f, false);
                 return true;
             }
