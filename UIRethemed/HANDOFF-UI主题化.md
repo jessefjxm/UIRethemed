@@ -455,3 +455,26 @@ Harmony 绑定失败 → **整个 PatchAll 丢失**。改为 `Prefix(TaggedStrin
 credits 列表为空，所以只剩标题行。与本系列无关。
 
 **仍未做**：鼠标悬停地块的右下信息面板（用户图7）、MOD 配置的原版滚动条、RimSaves 路径的标题栏。
+
+### 7.16 名单空白的真正原因（2026-12-01 15:2x）
+
+用三个档做了对照（座位实机）：
+
+| 档 | 模组 | 主菜单名单 |
+|---|---|---|
+| `testdataVanilla`（`activeMods` 清空） | 无 | **有**（AlyxMS、Bigmap… 一整列） |
+| `testdataMainMenu` | 全部 | 空 |
+| `testdataNoLoadProgress`（去掉 `ilyvion.loadingprogress` / `.zh`） | 其余全在（含本系列 7 个） | **有** |
+
+结论：名单来自 `LanguageDatabase.activeLanguage.info.credits`（游戏代码 `MainMenuDrawer.DoTranslationInfoRect`），
+原版中文包的 `LanguageInfo.xml` 里有 20 条 `CreditRecord`；而 **Loading Progress 的简中汉化**接管了
+`ChineseSimplified` 语言目录却没有带 credits 的 `LanguageInfo.xml`，于是名单空。
+**与本系列模组无关**——只装本系列、去掉 Loading Progress，名单正常显示。
+
+顺带确认：`Dialog_MessageBox`（REF 公告那种）在本构建下已是主题面 + 主题按钮。
+
+### 7.17 代码仓（2026-12-01）
+
+`https://github.com/jessefjxm/UIRethemed` 已建好并推送（SSH，`main`，commit `1f51b7a`）。
+仓库根目录 `UIRethemed/` 放 7 个模组的完整目录 + `README.md` + `HANDOFF-UI主题化.md`（=本文件）。
+`.gitignore` 排除 `bin/`、`obj/`、`1.7/Assemblies/*.dll`、`testdata*/`、`_tmp/`、`_attic/`。
