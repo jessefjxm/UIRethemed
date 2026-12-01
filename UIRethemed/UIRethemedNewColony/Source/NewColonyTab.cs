@@ -209,7 +209,7 @@ internal static class NewColonyTab
                 return;
             }
             // The page owns the flags; the theme only draws and flips them.
-            Rect box = new Rect(main.xMax - 150f, main.y + 4f, 142f, 26f);
+            Rect box = new Rect(main.xMax - 172f, main.y + 10f, 160f, 26f);
             bool headValue = (bool)head.GetValue(Find.WindowStack.currentlyDrawnWindow);
             bool clothesValue = (bool)clothes.GetValue(Find.WindowStack.currentlyDrawnWindow);
             if (SeriesUi.TickRow(box, "ShowHeadgear".Translate().ToString(), ref headValue))

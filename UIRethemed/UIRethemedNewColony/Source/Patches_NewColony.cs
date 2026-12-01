@@ -219,3 +219,28 @@ internal static class Patch_Widgets_DrawMenuSection
         return false;
     }
 }
+
+/// <summary>
+/// The character card is a plain surface inside the page; the theme puts it in a panel so the page
+/// keeps the structure of blocks the player can read at a glance, like the game's own section boxes.
+/// </summary>
+[HarmonyPatch(typeof(CharacterCardUtility), nameof(CharacterCardUtility.DrawCharacterCard))]
+internal static class Patch_CharacterCardUtility_DrawCharacterCard
+{
+    private static void Prefix(Rect rect)
+    {
+        if (!NewColonyScope.On)
+        {
+            return;
+        }
+        try
+        {
+            Rounded.Fill(rect, Theme.BGLight);
+            Rounded.Border(rect, Theme.HighlightGray);
+        }
+        catch (Exception ex)
+        {
+            Failsafe.Caught(ex);
+        }
+    }
+}

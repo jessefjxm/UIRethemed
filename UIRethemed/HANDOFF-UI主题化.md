@@ -521,3 +521,13 @@ credits 列表为空，所以只剩标题行。与本系列无关。
 
 **待验证**：那颗「角色编辑器」chip（API 入口这一版才改对，还没实机跑到）；
 角色页的分区块边框（`DrawMenuSection` 已改成画主题面板）在这页的效果还要再看一次。
+
+### 7.20 创建角色页三处收尾（2026-12-01 16:3x）
+
+1. **「角色编辑器」chip 实机验证通过**：底栏「返回 / 角色编辑器 / 异种人编辑器 / 开始」四颗等高居中，
+   点它走 `CharacterEditor.CEditor.API.StartEditor(Pawn)`；CE 自己那个宇航员图标与浮动按钮都不再出现。
+2. 修正上一版把 API 入口找错的问题（`CharacterEditor.API` → `CharacterEditor.CEditor.API` 静态属性 + 实例方法）。
+3. 顺手两处：展示头饰/服装的勾选框往左、往下挪了 12px，不再压标题栏右端；
+   `CharacterCardUtility.DrawCharacterCard` 前面加一层主题面板（`BGLight` 面 + 138 边），角色卡有了分区块边框。
+
+后两处已编译装机，**截图为改动前**，下一轮连同剧本页一起复验。
