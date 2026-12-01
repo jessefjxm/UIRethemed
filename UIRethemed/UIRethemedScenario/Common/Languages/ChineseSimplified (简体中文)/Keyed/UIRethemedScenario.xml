@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UIRethemedScenario_ModName>UI Rethemed - Scenario Editor（剧本编辑器）</UIRethemedScenario_ModName>
+  <UIRethemedScenario_TabPart>剧本编辑器</UIRethemedScenario_TabPart>
+  <UIRethemedScenario_Settings_Page>这一页</UIRethemedScenario_Settings_Page>
+  <UIRethemedScenario_Settings_On>主题化</UIRethemedScenario_Settings_On>
+  <UIRethemedScenario_Settings_Off>游戏原版</UIRethemedScenario_Settings_Off>
+  <UIRethemedScenario_Settings_Theme>用主题绘制剧本编辑器</UIRethemedScenario_Settings_Theme>
+  <UIRethemedScenario_Settings_ThemeTip>关掉就回到游戏原版的剧本编辑器，和装本模组之前一样。</UIRethemedScenario_Settings_ThemeTip>
+  <UIRethemedScenario_Settings_Hint>剧本描述、载入/保存/随机种子/添加部件这些按钮、以及底部返回与下一步，全都还是游戏自己的，剧本的生成方式没有任何改动；改的只是它们被画出来的样子。</UIRethemedScenario_Settings_Hint>
+  <UIRethemedScenario_Tools>操作</UIRethemedScenario_Tools>
+  <UIRethemedScenario_Info>剧本</UIRethemedScenario_Info>
+  <UIRethemedScenario_EmptyHint>载入、保存或随机一个种子开始；打开「编辑模式」后可以逐项调整剧本。</UIRethemedScenario_EmptyHint>
+</LanguageData>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Point the game's Assign tab at this mod's window. The window is the game's own pawn-table window
+  with the theme's drawing over it, so the table, its columns and every mod that adds a column keep
+  working; swapping the window (rather than patching the shared pawn-table window) keeps this mod
+  off the Work and Schedule tabs, which are the same class underneath.
+-->
+<Patch>
+  <Operation Class="PatchOperationReplace">
+    <xpath>/Defs/MainButtonDef[defName="Assign"]/tabWindowClass</xpath>
+    <value>
+      <tabWindowClass>UIRethemedAssign.MainTabWindow_AssignThemed</tabWindowClass>
+    </value>
+  </Operation>
+</Patch>

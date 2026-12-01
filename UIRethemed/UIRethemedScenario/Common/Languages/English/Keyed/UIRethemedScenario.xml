@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UIRethemedScenario_ModName>UI Rethemed - Scenario Editor</UIRethemedScenario_ModName>
+  <UIRethemedScenario_TabPart>Scenario editor</UIRethemedScenario_TabPart>
+  <UIRethemedScenario_Settings_Page>The page</UIRethemedScenario_Settings_Page>
+  <UIRethemedScenario_Settings_On>themed</UIRethemedScenario_Settings_On>
+  <UIRethemedScenario_Settings_Off>the game's own</UIRethemedScenario_Settings_Off>
+  <UIRethemedScenario_Settings_Theme>Draw the scenario editor in the theme</UIRethemedScenario_Settings_Theme>
+  <UIRethemedScenario_Settings_ThemeTip>Off puts the game's own scenario editor back, as it was before this mod.</UIRethemedScenario_Settings_ThemeTip>
+  <UIRethemedScenario_Settings_Hint>The scenario description, the load/save/seed/add-part buttons and the Back and Next buttons are all the game's own, so nothing about how scenarios are made changes; only how they're drawn.</UIRethemedScenario_Settings_Hint>
+  <UIRethemedScenario_Tools>Tools</UIRethemedScenario_Tools>
+  <UIRethemedScenario_Info>Scenario</UIRethemedScenario_Info>
+  <UIRethemedScenario_EmptyHint>Load, save or randomize a seed to begin; turn on Edit mode to change the scenario part by part.</UIRethemedScenario_EmptyHint>
+</LanguageData>

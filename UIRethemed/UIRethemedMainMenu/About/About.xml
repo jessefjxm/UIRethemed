@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>UI Rethemed - Main Menu（主菜单）</name>
+  <author>Local</author>
+  <packageId>local.UIRethemedMainMenu</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>LazyFridayStudio.UIRethemed.Core</packageId>
+      <displayName>UI Rethemed - Core</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3832843406</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>LazyFridayStudio.UIRethemed.Core</li>
+    <li>LazyFridayStudio.UIRethemed.MainBar</li>
+    <li>Local.UIRethemed.ChinesePack</li>
+  </loadAfter>
+  <description>主菜单（标题画面的那一列按钮）的 UI Rethemed 风格重制：按钮换成系列的样子，按钮列后面加一块主题窗口底与边框。
+
+菜单项、顺序、图标、快捷键提示都还是游戏自己的（按版本/开发模式/是否有存档/是否有殖民地而变化的那些选项自动跟着变），
+右侧的链接列、版本号、Ludeon 标志与 DLC 图标保持原样；游戏内的「菜单」窗口由 UI Rethemed - Main Bar 负责，本模组不碰。
+
+需要 UI Rethemed - Core。可随时在设置里关掉，恢复游戏原版。
+
+只支持 RimWorld 1.7。</description>
+</ModMetaData>

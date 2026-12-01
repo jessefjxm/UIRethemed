@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UIRethemedModsConfig_ModName>UI Rethemed - Mod Config</UIRethemedModsConfig_ModName>
+  <UIRethemedModsConfig_TabPart>Mod config</UIRethemedModsConfig_TabPart>
+  <UIRethemedModsConfig_Title>Mod config</UIRethemedModsConfig_Title>
+  <UIRethemedModsConfig_Settings_Page>The page</UIRethemedModsConfig_Settings_Page>
+  <UIRethemedModsConfig_Settings_On>Themed</UIRethemedModsConfig_Settings_On>
+  <UIRethemedModsConfig_Settings_Off>Vanilla</UIRethemedModsConfig_Settings_Off>
+  <UIRethemedModsConfig_Settings_Theme>Draw the mods config page in the theme</UIRethemedModsConfig_Settings_Theme>
+  <UIRethemedModsConfig_Settings_ThemeTip>Turn this off for the game's own page, as it was before this mod.</UIRethemedModsConfig_Settings_ThemeTip>
+  <UIRethemedModsConfig_Settings_Hint>The two lists, drag and drop, the details and the buttons are still the game's; only how they are drawn changes.</UIRethemedModsConfig_Settings_Hint>
+  <UIRethemedModsConfig_SearchHint>Search mods</UIRethemedModsConfig_SearchHint>
+</LanguageData>

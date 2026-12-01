@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UIRethemedLoadGame_ModName>UI Rethemed - Load Game</UIRethemedLoadGame_ModName>
+  <UIRethemedLoadGame_TabPart>Load game</UIRethemedLoadGame_TabPart>
+  <UIRethemedLoadGame_Settings_Dialog>The dialog</UIRethemedLoadGame_Settings_Dialog>
+  <UIRethemedLoadGame_Settings_On>Themed</UIRethemedLoadGame_Settings_On>
+  <UIRethemedLoadGame_Settings_Off>Vanilla</UIRethemedLoadGame_Settings_Off>
+  <UIRethemedLoadGame_Settings_Theme>Draw the load / save dialog in the theme</UIRethemedLoadGame_Settings_Theme>
+  <UIRethemedLoadGame_Settings_ThemeTip>Turn this off for the game's own dialog, as it was before this mod.</UIRethemedLoadGame_Settings_ThemeTip>
+  <UIRethemedLoadGame_Settings_Hint>The save list, the load buttons, delete and search are still the game's (or RimSaves'); only how they are drawn changes.</UIRethemedLoadGame_Settings_Hint>
+</LanguageData>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UIRethemedMainMenu_ModName>UI Rethemed - Main Menu（主菜单）</UIRethemedMainMenu_ModName>
+  <UIRethemedMainMenu_TabPart>主菜单</UIRethemedMainMenu_TabPart>
+  <UIRethemedMainMenu_Settings_Menu>菜单</UIRethemedMainMenu_Settings_Menu>
+  <UIRethemedMainMenu_Settings_On>主题化</UIRethemedMainMenu_Settings_On>
+  <UIRethemedMainMenu_Settings_Off>游戏原版</UIRethemedMainMenu_Settings_Off>
+  <UIRethemedMainMenu_Settings_Theme>用主题绘制主菜单</UIRethemedMainMenu_Settings_Theme>
+  <UIRethemedMainMenu_Settings_ThemeTip>关掉就回到游戏原版的按钮，和装本模组之前一样。</UIRethemedMainMenu_Settings_ThemeTip>
+  <UIRethemedMainMenu_Settings_Hint>菜单项、顺序和每一项目的都是游戏自己的，所以菜单仍会随版本、开发者模式、存档和殖民地状态变化。游戏内的「菜单」窗口由 UI Rethemed - Main Bar 负责。</UIRethemedMainMenu_Settings_Hint>
+</LanguageData>

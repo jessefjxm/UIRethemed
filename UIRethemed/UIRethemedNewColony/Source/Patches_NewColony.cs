@@ -1,0 +1,212 @@
+using System;
+using HarmonyLib;
+using RimWorld;
+using UIRethemed.Core;
+using UnityEngine;
+using Verse;
+
+namespace UIRethemedNewColony;
+
+/// <summary>
+/// The page chrome for every page of the new colony: the game's own title text is replaced by the
+/// theme's title bar, the game's background is not drawn, and the margin shrinks so the theme's
+/// window fills the page.
+/// </summary>
+[HarmonyPatch(typeof(Page), "DrawPageTitle")]
+internal static class Patch_Page_DrawPageTitle
+{
+    private static bool Prefix(Page __instance)
+    {
+        return !NewColonyTab.IsThemed(__instance);
+    }
+}
+
+[HarmonyPatch(typeof(Window), "Margin", MethodType.Getter)]
+internal static class Patch_Window_Margin
+{
+    private static void Postfix(Window __instance, ref float __result)
+    {
+        if (NewColonyTab.IsThemed(__instance))
+        {
+            __result = 0f;
+        }
+    }
+}
+
+[HarmonyPatch(typeof(Window), "PostOpen")]
+internal static class Patch_Window_PostOpen
+{
+    private static void Postfix(Window __instance)
+    {
+        if (__instance is Page && NewColonyTab.IsThemed(__instance))
+        {
+            __instance.doWindowBackground = false;
+            __instance.drawShadow = false;
+        }
+    }
+}
+
+/// <summary>
+/// The page's content sits 12 px inside the window, so nothing touches the frame.
+/// </summary>
+[HarmonyPatch(typeof(Page), "GetMainRect")]
+internal static class Patch_Page_GetMainRect
+{
+    private static void Postfix(Page __instance, ref Rect __result)
+    {
+        if (NewColonyTab.IsThemed(__instance) && __result.width > 40f && __result.height > 40f)
+        {
+            // GetMainRect already reserves 45 px for the page's own title line, which is where the
+            // theme's title bar sits; adding the bar's height again left a 45 px empty band.
+            __result = GenUI.ContractedBy(__result, SeriesUi.Pad);
+        }
+    }
+}
+
+/// <summary>
+/// The game's own widgets, in the theme, while a new colony page draws: its buttons, its ticks and
+/// the cards behind the scenario and storyteller pictures.
+/// </summary>
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.ButtonText),
+    new[] { typeof(Rect), typeof(string), typeof(bool), typeof(bool), typeof(bool), typeof(TextAnchor?) })]
+internal static class Patch_Widgets_ButtonText
+{
+    private static bool Prefix(Rect rect, string label, bool drawBackground, bool doMouseoverSound, bool active,
+        TextAnchor? overrideTextAnchor, ref bool __result)
+    {
+        if ((!NewColonyScope.On && !DialogScope.On) || !drawBackground)
+        {
+            return true;
+        }
+        __result = CoreWidgets.Button(rect, label, null, Theme.HighlightGray, active);
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.CheckboxLabeled))]
+/// <summary>
+/// The coloured overload: dialogs draw their own buttons with an explicit text colour, so the
+/// plain overload alone leaves them looking like the game's tan plates.
+/// </summary>
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.ButtonText),
+    new[] { typeof(Rect), typeof(string), typeof(bool), typeof(bool), typeof(Color), typeof(bool), typeof(TextAnchor?) })]
+internal static class Patch_Widgets_ButtonText_Colored
+{
+    private static bool Prefix(Rect rect, string label, bool drawBackground, bool doMouseoverSound, Color textColor,
+        bool active, TextAnchor? overrideTextAnchor, ref bool __result)
+    {
+        if ((!NewColonyScope.On && !DialogScope.On) || !drawBackground)
+        {
+            return true;
+        }
+        __result = CoreWidgets.Button(rect, label, null, Theme.HighlightGray, active);
+        return false;
+    }
+}
+
+internal static class Patch_Widgets_CheckboxLabeled
+{
+    private static bool Prefix(Rect rect, string label, ref bool checkOn, bool disabled, Texture2D texChecked,
+        Texture2D texUnchecked, bool placeCheckboxNearText, bool paintable)
+    {
+        if (!NewColonyScope.On && !DialogScope.On)
+        {
+            return true;
+        }
+        if (Mouse.IsOver(rect))
+        {
+            Rounded.Fill(rect, new Color(1f, 1f, 1f, 0.045f));
+        }
+        Theme.LabelTruncated(new Rect(rect.x + 2f, rect.y, rect.width - 44f, rect.height), label, TextAnchor.MiddleLeft,
+            disabled ? Theme.TextFaint : Theme.TextBright);
+        Rect tick = new Rect(rect.xMax - 38f, Mathf.Round(rect.center.y - 11f), 22f, 22f);
+        bool? set = CoreWidgets.Tick(tick, label, checkOn, Theme.HighlightGreen, !disabled, false, false, -1f, label, null);
+        if (set.HasValue)
+        {
+            checkOn = set.Value;
+        }
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.DrawOptionBackground))]
+internal static class Patch_Widgets_DrawOptionBackground
+{
+    private static bool Prefix(Rect rect, bool selected)
+    {
+        if (!NewColonyScope.On && !DialogScope.On)
+        {
+            return true;
+        }
+        CoreWidgets.Card(rect, selected, Theme.HighlightGreen);
+        if (!selected)
+        {
+            Rounded.Border(rect, Faces.Fade(Theme.HighlightGray, 0.25f));
+        }
+        return false;
+    }
+}
+
+/// <summary>
+/// The strip of buttons at the foot of the starting site page (drawn by the page itself, over the
+/// planet) gets the theme's window behind it instead of the game's.
+/// </summary>
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.DrawWindowBackground), new[] { typeof(Rect) })]
+internal static class Patch_Widgets_DrawWindowBackground
+{
+    private static bool Prefix(Rect rect)
+    {
+        if (!NewColonyScope.On && !DialogScope.On)
+        {
+            return true;
+        }
+        Rounded.WindowBackground(rect, Corners.All);
+        return false;
+    }
+}
+
+/// <summary>
+/// Every new colony page draws its own foot at fixed rects; the theme keeps those rects and only
+/// changes the widgets, so a button another mod adds to the same row stays where it belongs.
+/// </summary>
+[HarmonyPatch(typeof(Page), "DoBottomButtons")]
+internal static class Patch_Page_DoBottomButtons
+{
+    [HarmonyPriority(800)]
+    private static bool Prefix(Page __instance, Rect rect, string nextLabel, string midLabel, System.Action midAct,
+        bool showNext, bool doNextOnKeypress)
+    {
+        if (!NewColonyTab.IsThemed(__instance))
+        {
+            return true;
+        }
+        try
+        {
+            string label = null;
+            if (showNext)
+            {
+                label = nextLabel.NullOrEmpty() ? "Next".Translate().ToString() : nextLabel;
+            }
+            NewColonyTab.Footer(__instance, rect, label, midLabel, midAct);
+        }
+        catch (System.Exception ex)
+        {
+            Failsafe.Caught(ex);
+            return true;
+        }
+        return false;
+    }
+}
+
+/// <summary>
+/// The game's own section box (the scenario description, the faction list) would be a grey plate
+/// inside the theme's panel; the theme lets the content sit on its own surface instead.
+/// </summary>
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.DrawMenuSection))]
+internal static class Patch_Widgets_DrawMenuSection
+{
+    private static bool Prefix(Rect rect)
+    {
+        return !(NewColonyScope.On || DialogScope.On);
+    }
+}

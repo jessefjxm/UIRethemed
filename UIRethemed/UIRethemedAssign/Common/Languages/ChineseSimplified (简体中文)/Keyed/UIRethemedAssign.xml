@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UIRethemedAssign_ModName>UI Rethemed - Assign（方案）</UIRethemedAssign_ModName>
+  <UIRethemedAssign_Title>方案</UIRethemedAssign_Title>
+  <UIRethemedAssign_TabPart>方案页</UIRethemedAssign_TabPart>
+
+  <UIRethemedAssign_Count>{0} 名殖民者</UIRethemedAssign_Count>
+  <UIRethemedAssign_None>没有殖民者</UIRethemedAssign_None>
+  <UIRethemedAssign_Colonists>殖民者</UIRethemedAssign_Colonists>
+  <UIRethemedAssign_ColonistsTip>这张表能改的殖民者。</UIRethemedAssign_ColonistsTip>
+  <UIRethemedAssign_Hint>点名字跳过去 · 点格子改方案</UIRethemedAssign_Hint>
+  <UIRethemedAssign_HintTip>点殖民者的名字会把镜头移过去并关掉这一页，和原版表格一样。点格子会打开方案卡片：卡片里选的方案会应用到左边勾上的所有殖民者。</UIRethemedAssign_HintTip>
+  <UIRethemedAssign_OpenSettingsTip>打开这一页的设置</UIRethemedAssign_OpenSettingsTip>
+  <UIRethemedAssign_Loading>正在读取殖民者……</UIRethemedAssign_Loading>
+  <UIRethemedAssign_Empty>还没有可以分配的殖民者。有人加入之后会出现在这里。</UIRethemedAssign_Empty>
+  <UIRethemedAssign_SortTip>点击按这一列排序。</UIRethemedAssign_SortTip>
+  <UIRethemedAssign_ClickToChange>点击更改。</UIRethemedAssign_ClickToChange>
+
+  <UIRethemedAssign_Pick>勾选这名殖民者</UIRethemedAssign_Pick>
+  <UIRethemedAssign_PickTip>勾上要一起改的殖民者：之后点一个格子，勾上的殖民者会一起变成你选的方案。</UIRethemedAssign_PickTip>
+  <UIRethemedAssign_Picked>已勾选 {0} 人</UIRethemedAssign_Picked>
+  <UIRethemedAssign_BulkHint>勾选殖民者即可一起更改他们</UIRethemedAssign_BulkHint>
+  <UIRethemedAssign_BulkTip>勾上的殖民者一起改：点一个方案格，选他们共同要用的那个方案。</UIRethemedAssign_BulkTip>
+  <UIRethemedAssign_PickAll>选中全部 {0} 人</UIRethemedAssign_PickAll>
+  <UIRethemedAssign_UnpickAll>取消全选</UIRethemedAssign_UnpickAll>
+  <UIRethemedAssign_PickAllTip>勾上表里的每一名殖民者。</UIRethemedAssign_PickAllTip>
+  <UIRethemedAssign_Clear>清空</UIRethemedAssign_Clear>
+  <UIRethemedAssign_ClearTip>取消勾选所有殖民者。</UIRethemedAssign_ClearTip>
+
+  <UIRethemedAssign_Care>医疗</UIRethemedAssign_Care>
+  <UIRethemedAssign_Hostility>敌对反应</UIRethemedAssign_Hostility>
+  <UIRethemedAssign_Carry>随身药品</UIRethemedAssign_Carry>
+  <UIRethemedAssign_CarryTip>这名殖民者随身带的药品。</UIRethemedAssign_CarryTip>
+  <UIRethemedAssign_CarryCount>数量</UIRethemedAssign_CarryCount>
+  <UIRethemedAssign_CarryCountTip>这名殖民者随身带多少个。</UIRethemedAssign_CarryCountTip>
+
+  <UIRethemedAssign_Settings_Tab>这一页</UIRethemedAssign_Settings_Tab>
+  <UIRethemedAssign_Settings_Bulk>底栏</UIRethemedAssign_Settings_Bulk>
+  <UIRethemedAssign_Settings_Window>窗口</UIRethemedAssign_Settings_Window>
+  <UIRethemedAssign_Settings_On>主题化</UIRethemedAssign_Settings_On>
+  <UIRethemedAssign_Settings_Off>游戏原版</UIRethemedAssign_Settings_Off>
+  <UIRethemedAssign_Settings_BulkOn>批量修改与管理按钮</UIRethemedAssign_Settings_BulkOn>
+  <UIRethemedAssign_Settings_BulkQuiet>批量修改，无管理按钮</UIRethemedAssign_Settings_BulkQuiet>
+  <UIRethemedAssign_Settings_Theme>用主题绘制方案页</UIRethemedAssign_Settings_Theme>
+  <UIRethemedAssign_Settings_ThemeTip>关掉就回到游戏原版的方案页，和装本模组之前一样。开关两种状态都不会丢东西。</UIRethemedAssign_Settings_ThemeTip>
+  <UIRethemedAssign_Settings_ThemeHint>勾上的殖民者会一起改：点行首的勾，再点一个方案格，选他们共同要用的方案。没勾人时，格子只改自己那一行的殖民者。</UIRethemedAssign_Settings_ThemeHint>
+  <UIRethemedAssign_Settings_BulkTick>一次改多名殖民者</UIRethemedAssign_Settings_BulkTick>
+  <UIRethemedAssign_Settings_BulkTickTip>行首的勾选框，以及表格下方那一条能全选、清空的底栏。</UIRethemedAssign_Settings_BulkTickTip>
+  <UIRethemedAssign_Settings_ManageTick>管理按钮</UIRethemedAssign_Settings_ManageTick>
+  <UIRethemedAssign_Settings_ManageTickTip>表格上方那一排管理按钮，分别打开游戏自己的着装、食物、用药、阅读方案窗口。</UIRethemedAssign_Settings_ManageTickTip>
+  <UIRethemedAssign_Settings_MarkTick>标出鼠标下的殖民者</UIRethemedAssign_Settings_MarkTick>
+  <UIRethemedAssign_Settings_MarkTickTip>鼠标停在某一行时，在地图上把那一行的殖民者点亮。</UIRethemedAssign_Settings_MarkTickTip>
+  <UIRethemedAssign_Settings_Fit>高度贴合殖民者数量</UIRethemedAssign_Settings_Fit>
+  <UIRethemedAssign_Settings_FitTip>窗口高度只按实际行数来，而不是占掉大半个屏幕。</UIRethemedAssign_Settings_FitTip>
+  <UIRethemedAssign_Settings_TabSize>方案页</UIRethemedAssign_Settings_TabSize>
+</LanguageData>

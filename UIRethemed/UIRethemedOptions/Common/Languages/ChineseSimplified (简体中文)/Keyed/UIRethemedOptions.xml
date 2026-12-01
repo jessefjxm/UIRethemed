@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UIRethemedOptions_ModName>UI Rethemed - Options（设置）</UIRethemedOptions_ModName>
+  <UIRethemedOptions_TabPart>选项窗口</UIRethemedOptions_TabPart>
+  <UIRethemedOptions_Reset>恢复默认设置</UIRethemedOptions_Reset>
+  <UIRethemedOptions_ResetTip>删除所有已保存的选项并重启游戏，和游戏自己的那个按钮一样。</UIRethemedOptions_ResetTip>
+  <UIRethemedOptions_Settings_Window>窗口</UIRethemedOptions_Settings_Window>
+  <UIRethemedOptions_Settings_On>主题化</UIRethemedOptions_Settings_On>
+  <UIRethemedOptions_Settings_Off>游戏原版</UIRethemedOptions_Settings_Off>
+  <UIRethemedOptions_Settings_Theme>用主题绘制选项窗口</UIRethemedOptions_Settings_Theme>
+  <UIRethemedOptions_Settings_ThemeTip>关掉就回到游戏原版的选项窗口，和装本模组之前一样。</UIRethemedOptions_Settings_ThemeTip>
+  <UIRethemedOptions_Settings_Hint>分类和每一行都还是游戏自己的，所以每个选项、官方内容的分类、以及别的模组注册的分类都照常工作；改的只是它们被画出来的样子。</UIRethemedOptions_Settings_Hint>
+  <UIRethemedOptions_Settings_Width>宽度</UIRethemedOptions_Settings_Width>
+  <UIRethemedOptions_Settings_WidthTip>窗口宽度（像素），最多到屏幕宽。</UIRethemedOptions_Settings_WidthTip>
+  <UIRethemedOptions_Settings_Height>高度</UIRethemedOptions_Settings_Height>
+  <UIRethemedOptions_Settings_HeightTip>窗口高度（像素），最多到屏幕高。</UIRethemedOptions_Settings_HeightTip>
+</LanguageData>

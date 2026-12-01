@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UIRethemedMainMenu_ModName>UI Rethemed - Main Menu</UIRethemedMainMenu_ModName>
+  <UIRethemedMainMenu_TabPart>Main menu</UIRethemedMainMenu_TabPart>
+  <UIRethemedMainMenu_Settings_Menu>The menu</UIRethemedMainMenu_Settings_Menu>
+  <UIRethemedMainMenu_Settings_On>themed</UIRethemedMainMenu_Settings_On>
+  <UIRethemedMainMenu_Settings_Off>the game's own</UIRethemedMainMenu_Settings_Off>
+  <UIRethemedMainMenu_Settings_Theme>Draw the main menu in the theme</UIRethemedMainMenu_Settings_Theme>
+  <UIRethemedMainMenu_Settings_ThemeTip>Off puts the game's own buttons back, as they were before this mod.</UIRethemedMainMenu_Settings_ThemeTip>
+  <UIRethemedMainMenu_Settings_Hint>The entries, their order and what each does are the game's own, so the menu still changes with the version, dev mode, your saves and your colony. The in-game menu is UI Rethemed - Main Bar's.</UIRethemedMainMenu_Settings_Hint>
+</LanguageData>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>UI Rethemed - Scenario Editor（剧本编辑器）</name>
+  <author>Local</author>
+  <packageId>local.UIRethemedScenario</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>LazyFridayStudio.UIRethemed.Core</packageId>
+      <displayName>UI Rethemed - Core</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3832843406</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>LazyFridayStudio.UIRethemed.Core</li>
+    <li>Local.UIRethemed.ChinesePack</li>
+  </loadAfter>
+  <description>「剧本编辑器」页的 UI Rethemed 风格重制：Core 的圆角窗口、蜂巢标题栏（剧本名 + 名字上的 * 表示已修改），
+左列与底部的按钮、编辑模式勾选都换成系列的样子，中间的分隔线也是主题的。
+
+内容与行为完全没有改动：剧本描述、编辑/查看两种模式、载入/保存/随机种子/添加部件/上传、返回与下一步（含回车与 Esc）
+都还是游戏自己的代码，模组只换它们被画出来的样子。别的页面（选择剧本、新建殖民地等）不受影响。
+
+需要 UI Rethemed - Core。可随时在设置里关掉，恢复游戏原版。
+
+只支持 RimWorld 1.7。</description>
+</ModMetaData>

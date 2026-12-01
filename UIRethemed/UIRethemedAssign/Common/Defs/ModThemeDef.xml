@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  UI Rethemed - Assign's tab on UI Rethemed - Core's settings page. Players give the Assign tab
+  colours of its own there, pick its pattern, and turn effects on or off, all the same as the rest
+  of the series.
+
+  The colours below are the tab's own, never the theme's, because they say something at a glance:
+  a policy that isn't the default is lit in green, a forced apparel policy in green too, and the
+  icon columns keep the colours the game gives them (an ideology's colour, a medicine's). They are
+  keyed in the mod's code, so another mod can patch a default if it wants to.
+-->
+<Defs>
+  <UIRethemed.Core.ModThemeDef>
+    <defName>UIRethemedAssign_Theme</defName>
+    <label>assign</label>
+    <description>The Assign tab: its title bar, its rows of colonists, the wells their policies sit in and the icons beside them.</description>
+    <mod>local.UIRethemedAssign</mod>
+    <icon>clipboard-text</icon>
+    <order>32</order>
+    <colors>
+      <li>
+        <key>policyOn</key>
+        <label>a set policy</label>
+        <description>A policy well that isn't the default for that column, and the forced apparel state.</description>
+        <group>The table</group>
+        <color>2CAC41</color>
+      </li>
+      <li>
+        <key>policyOff</key>
+        <label>an unset policy</label>
+        <description>The well of a policy that's the default one.</description>
+        <group>The table</group>
+        <color>3A3A3A</color>
+      </li>
+    </colors>
+  </UIRethemed.Core.ModThemeDef>
+</Defs>

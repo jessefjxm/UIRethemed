@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UIRethemedModsConfig_ModName>UI Rethemed - Mod Config（MOD 配置）</UIRethemedModsConfig_ModName>
+  <UIRethemedModsConfig_TabPart>MOD 配置</UIRethemedModsConfig_TabPart>
+  <UIRethemedModsConfig_Title>MOD 配置</UIRethemedModsConfig_Title>
+  <UIRethemedModsConfig_Settings_Page>这个页面</UIRethemedModsConfig_Settings_Page>
+  <UIRethemedModsConfig_Settings_On>主题化</UIRethemedModsConfig_Settings_On>
+  <UIRethemedModsConfig_Settings_Off>游戏原版</UIRethemedModsConfig_Settings_Off>
+  <UIRethemedModsConfig_Settings_Theme>用主题绘制 MOD 配置页</UIRethemedModsConfig_Settings_Theme>
+  <UIRethemedModsConfig_Settings_ThemeTip>关掉就回到游戏原版的 MOD 配置页，和装本模组之前一样。</UIRethemedModsConfig_Settings_ThemeTip>
+  <UIRethemedModsConfig_Settings_Hint>两列模组列表、拖拽排序、详情与按钮都还是游戏自己的；改的只是它们被画出来的样子。</UIRethemedModsConfig_Settings_Hint>
+  <UIRethemedModsConfig_SearchHint>搜索模组</UIRethemedModsConfig_SearchHint>
+</LanguageData>

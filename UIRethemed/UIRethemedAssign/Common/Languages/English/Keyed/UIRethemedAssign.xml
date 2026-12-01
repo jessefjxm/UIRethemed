@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UIRethemedAssign_ModName>UI Rethemed - Assign</UIRethemedAssign_ModName>
+  <UIRethemedAssign_Title>Assign</UIRethemedAssign_Title>
+  <UIRethemedAssign_TabPart>Assign tab</UIRethemedAssign_TabPart>
+
+  <UIRethemedAssign_Count>{0} colonists</UIRethemedAssign_Count>
+  <UIRethemedAssign_None>No colonists</UIRethemedAssign_None>
+  <UIRethemedAssign_Colonists>Colonists</UIRethemedAssign_Colonists>
+  <UIRethemedAssign_ColonistsTip>The colonists this table can change.</UIRethemedAssign_ColonistsTip>
+  <UIRethemedAssign_Hint>Click a name to jump · Click a well to change it</UIRethemedAssign_Hint>
+  <UIRethemedAssign_HintTip>Clicking a colonist's name takes the camera to them and closes this tab, as the game's table does. Clicking a well opens the policy card, where the policy that's picked applies to every colonist ticked at the left.</UIRethemedAssign_HintTip>
+  <UIRethemedAssign_OpenSettingsTip>Open this tab's settings</UIRethemedAssign_OpenSettingsTip>
+  <UIRethemedAssign_Loading>Reading the colonists...</UIRethemedAssign_Loading>
+  <UIRethemedAssign_Empty>No colonists to assign yet. Once someone joins, they show here.</UIRethemedAssign_Empty>
+  <UIRethemedAssign_SortTip>Click to sort by this column.</UIRethemedAssign_SortTip>
+  <UIRethemedAssign_ClickToChange>Click to change it.</UIRethemedAssign_ClickToChange>
+
+  <UIRethemedAssign_Pick>Tick this colonist</UIRethemedAssign_Pick>
+  <UIRethemedAssign_PickTip>Tick the colonists to change them together: then a well you click sets the policy for every colonist ticked.</UIRethemedAssign_PickTip>
+  <UIRethemedAssign_Picked>{0} colonists ticked</UIRethemedAssign_Picked>
+  <UIRethemedAssign_BulkHint>Tick colonists to change them together</UIRethemedAssign_BulkHint>
+  <UIRethemedAssign_BulkTip>Ticked colonists change together: click a policy well and pick the policy they should all have.</UIRethemedAssign_BulkTip>
+  <UIRethemedAssign_PickAll>Tick all {0}</UIRethemedAssign_PickAll>
+  <UIRethemedAssign_UnpickAll>Untick all</UIRethemedAssign_UnpickAll>
+  <UIRethemedAssign_PickAllTip>Tick every colonist in the table.</UIRethemedAssign_PickAllTip>
+  <UIRethemedAssign_Clear>Clear</UIRethemedAssign_Clear>
+  <UIRethemedAssign_ClearTip>Untick every colonist.</UIRethemedAssign_ClearTip>
+
+  <UIRethemedAssign_Care>Medical care</UIRethemedAssign_Care>
+  <UIRethemedAssign_Hostility>Hostility response</UIRethemedAssign_Hostility>
+  <UIRethemedAssign_Carry>Carried medicine</UIRethemedAssign_Carry>
+  <UIRethemedAssign_CarryTip>What this colonist carries for medicine.</UIRethemedAssign_CarryTip>
+  <UIRethemedAssign_CarryCount>How many</UIRethemedAssign_CarryCount>
+  <UIRethemedAssign_CarryCountTip>How many of the medicine this colonist carries.</UIRethemedAssign_CarryCountTip>
+
+  <UIRethemedAssign_Settings_Tab>The tab</UIRethemedAssign_Settings_Tab>
+  <UIRethemedAssign_Settings_Bulk>The bottom bar</UIRethemedAssign_Settings_Bulk>
+  <UIRethemedAssign_Settings_Window>The window</UIRethemedAssign_Settings_Window>
+  <UIRethemedAssign_Settings_On>themed</UIRethemedAssign_Settings_On>
+  <UIRethemedAssign_Settings_Off>the game's own</UIRethemedAssign_Settings_Off>
+  <UIRethemedAssign_Settings_BulkOn>bulk changes and the manage buttons</UIRethemedAssign_Settings_BulkOn>
+  <UIRethemedAssign_Settings_BulkQuiet>bulk changes, no manage buttons</UIRethemedAssign_Settings_BulkQuiet>
+  <UIRethemedAssign_Settings_Theme>Draw the Assign tab in the theme</UIRethemedAssign_Settings_Theme>
+  <UIRethemedAssign_Settings_ThemeTip>Off puts the game's own Assign tab back, as it was before this mod. Nothing is lost either way.</UIRethemedAssign_Settings_ThemeTip>
+  <UIRethemedAssign_Settings_ThemeHint>Ticked colonists change together: tick a colonist at the left of a row, then click a policy well and pick the policy they should all have. Unticked, a well changes only its own colonist.</UIRethemedAssign_Settings_ThemeHint>
+  <UIRethemedAssign_Settings_BulkTick>Change many colonists at once</UIRethemedAssign_Settings_BulkTick>
+  <UIRethemedAssign_Settings_BulkTickTip>The ticks at the left of the rows and the bar under the table that ticks and unticks them.</UIRethemedAssign_Settings_BulkTickTip>
+  <UIRethemedAssign_Settings_ManageTick>The manage buttons</UIRethemedAssign_Settings_ManageTick>
+  <UIRethemedAssign_Settings_ManageTickTip>The row of manage buttons over the table, opening the game's own windows for apparel, food, drug and reading policies.</UIRethemedAssign_Settings_ManageTickTip>
+  <UIRethemedAssign_Settings_MarkTick>Mark the colonist under the mouse</UIRethemedAssign_Settings_MarkTick>
+  <UIRethemedAssign_Settings_MarkTickTip>Lights the colonist a row is about on the map while the mouse is over the row.</UIRethemedAssign_Settings_MarkTickTip>
+  <UIRethemedAssign_Settings_Fit>Fit the height to the colonists</UIRethemedAssign_Settings_Fit>
+  <UIRethemedAssign_Settings_FitTip>The tab is as tall as its rows need, instead of taking most of the screen.</UIRethemedAssign_Settings_FitTip>
+  <UIRethemedAssign_Settings_TabSize>the Assign tab</UIRethemedAssign_Settings_TabSize>
+</LanguageData>

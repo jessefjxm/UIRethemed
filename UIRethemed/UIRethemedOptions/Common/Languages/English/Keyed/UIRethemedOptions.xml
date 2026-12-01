@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UIRethemedOptions_ModName>UI Rethemed - Options</UIRethemedOptions_ModName>
+  <UIRethemedOptions_TabPart>Options window</UIRethemedOptions_TabPart>
+  <UIRethemedOptions_Reset>Reset to defaults</UIRethemedOptions_Reset>
+  <UIRethemedOptions_ResetTip>Delete every saved option and restart the game, as the game's own button does.</UIRethemedOptions_ResetTip>
+  <UIRethemedOptions_Settings_Window>The window</UIRethemedOptions_Settings_Window>
+  <UIRethemedOptions_Settings_On>themed</UIRethemedOptions_Settings_On>
+  <UIRethemedOptions_Settings_Off>the game's own</UIRethemedOptions_Settings_Off>
+  <UIRethemedOptions_Settings_Theme>Draw the options window in the theme</UIRethemedOptions_Settings_Theme>
+  <UIRethemedOptions_Settings_ThemeTip>Off puts the game's own options window back, as it was before this mod.</UIRethemedOptions_Settings_ThemeTip>
+  <UIRethemedOptions_Settings_Hint>The categories and rows are the game's own, so every option, every official category and any category another mod adds still work; only how they're drawn changes.</UIRethemedOptions_Settings_Hint>
+  <UIRethemedOptions_Settings_Width>Width</UIRethemedOptions_Settings_Width>
+  <UIRethemedOptions_Settings_WidthTip>The window's width in pixels, up to the screen's.</UIRethemedOptions_Settings_WidthTip>
+  <UIRethemedOptions_Settings_Height>Height</UIRethemedOptions_Settings_Height>
+  <UIRethemedOptions_Settings_HeightTip>The window's height in pixels, up to the screen's.</UIRethemedOptions_Settings_HeightTip>
+</LanguageData>
