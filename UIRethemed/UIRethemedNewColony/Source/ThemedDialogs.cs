@@ -74,6 +74,50 @@ internal static class DialogFrame
         }
     }
 
+
+    public const float FooterHeight = 58f;
+    public const float SidePad = 16f;
+
+    /// <summary>
+    /// Surface, 40 px title strip and a 58 px foot, the same furniture every themed page has. The
+    /// dialogs lay their own content out, so this also hands back the rect that is left for it.
+    /// </summary>
+    public static void Shell(Window window, Rect rect, out Rect body, out Rect foot)
+    {
+        SeriesUi.Window(rect);
+        CoreWidgets.TitleBar(new Rect(rect.x, rect.y, rect.width, TitleHeight), IconFor(window),
+            TitleFor(window), 0f, () => window.Close(), null, null, 0f);
+        SeriesUi.FooterBar(rect, FooterHeight);
+        foot = new Rect(rect.x + SidePad, rect.yMax - FooterHeight, rect.width - SidePad * 2f, FooterHeight);
+        body = new Rect(rect.x + SidePad, rect.y + TitleHeight + 12f, rect.width - SidePad * 2f,
+            rect.height - TitleHeight - FooterHeight - 24f);
+    }
+
+    private static Texture IconFor(Window window)
+    {
+        if (window is Dialog_AdvancedGameConfig)
+        {
+            return CoreWidgets.Icon("sliders");
+        }
+        if (window is Dialog_FactionDuringLanding)
+        {
+            return CoreWidgets.Icon("users");
+        }
+        return CoreWidgets.Icon("chat-text");
+    }
+
+    /// <summary>A centred button at the bottom of the foot; the height is the bar's, so it sits level.</summary>
+    public static bool Foot(Window window, Rect foot, string label, float width, bool primary)
+    {
+        Rect slot = new Rect(foot.center.x - width / 2f, foot.y + (foot.height - 38f) / 2f, width, 38f);
+        if (!(primary ? SeriesUi.Primary(slot, label) : SeriesUi.Chip(slot, label)))
+        {
+            return false;
+        }
+        window.Close();
+        return true;
+    }
+
     public static void MarginPostfix(Window __instance, ref float __result)
     {
         if (Themed(__instance))
@@ -99,9 +143,33 @@ internal static class DialogFrame
         }
         __instance.doWindowBackground = false;
         __instance.doCloseX = false;
+        __instance.doCloseButton = false;
         try
         {
-            Begin(__instance, ref inRect);
+            DialogScope.On = true;
+            Failsafe.Watch();
+            Rect body;
+            Rect foot;
+            Shell(__instance, inRect, out body, out foot);
+            if (__instance is Dialog_MessageBox box)
+            {
+                MessageBox(box, body, foot);
+                return false;
+            }
+            if (__instance is Dialog_AdvancedGameConfig config)
+            {
+                AdvancedSettings(config, body, foot);
+                return false;
+            }
+            // The faction list keeps the game's own rows: it is a scroll view of many custom cells,
+            // so the content is moved under the title bar rather than redrawn.
+            if (__instance is Dialog_FactionDuringLanding)
+            {
+                inRect = new Rect(inRect.x + SidePad, inRect.y + TitleHeight + 8f,
+                    inRect.width - SidePad * 2f, inRect.height - TitleHeight - FooterHeight - 8f);
+                Foot(__instance, foot, "Close".Translate().ToString(), 180f, false);
+                return true;
+            }
             return true;
         }
         catch (Exception ex)
@@ -111,6 +179,201 @@ internal static class DialogFrame
             DialogScope.On = false;
             return true;
         }
+    }
+
+
+    /// <summary>
+    /// A message box with room to breathe: the words get a margin of their own and the buttons sit in
+    /// the foot, level with each other.
+    /// </summary>
+    private static void MessageBox(Dialog_MessageBox box, Rect body, Rect foot)
+    {
+        float buttons = 0f;
+        Rect text = new Rect(body.x + 4f, body.y + 2f, body.width - 8f, body.height);
+        if (box.image != null)
+        {
+            float ratio = (float)box.image.width / box.image.height;
+            float w = 270f * ratio;
+            GUI.DrawTexture(new Rect(body.center.x - w / 2f, text.y, w, 270f), box.image);
+            text.y += 280f;
+            text.height -= 280f;
+        }
+        text.height -= 8f;
+        Vector2 scroll = MessageBoxScroll.Get(box);
+        Widgets.LabelScrollable(text, box.text, ref scroll, false, false);
+        MessageBoxScroll.Set(box, scroll);
+
+        string a = box.buttonAText;
+        float aw = 180f;
+        Rect aRect = new Rect(foot.xMax - aw, foot.y + (foot.height - 38f) / 2f, aw, 38f);
+        if (!a.NullOrEmpty())
+        {
+            buttons += 1f;
+            bool expired = MessageBoxScroll.DelayExpired(box);
+            string label = expired ? a : a + "(" + Mathf.Ceil(MessageBoxScroll.TimeLeft(box)).ToString("F0") + ")";
+            bool hit = box.buttonADestructive
+                ? Destructive(aRect, label, expired)
+                : SeriesUi.Primary(aRect, label);
+            if (hit && expired)
+            {
+                box.buttonAAction?.Invoke();
+                box.Close();
+            }
+        }
+        if (!box.buttonBText.NullOrEmpty())
+        {
+            Rect bRect = new Rect(foot.x, foot.y + (foot.height - 38f) / 2f, 180f, 38f);
+            if (SeriesUi.Chip(bRect, box.buttonBText))
+            {
+                box.buttonBAction?.Invoke();
+                box.Close();
+            }
+            buttons += 1f;
+        }
+        if (!box.buttonCText.NullOrEmpty())
+        {
+            Rect cRect = new Rect(foot.center.x - 90f, foot.y + (foot.height - 38f) / 2f, 180f, 38f);
+            if (SeriesUi.Chip(cRect, box.buttonCText))
+            {
+                box.buttonCAction?.Invoke();
+                if (box.buttonCClose)
+                {
+                    box.Close();
+                }
+            }
+        }
+    }
+
+    private static bool Destructive(Rect rect, string label, bool expired)
+    {
+        Color old = GUI.color;
+        GUI.color = expired ? new Color(1f, 0.42f, 0.42f) : new Color(1f, 0.42f, 0.42f, 0.5f);
+        bool hit = SeriesUi.Chip(rect, label);
+        GUI.color = old;
+        return hit;
+    }
+
+    /// <summary>
+    /// The world settings, laid out again in the theme's own sections: a header with the series'
+    /// rule on each side, then rows with a radio, a label and the value on the right.
+    /// </summary>
+    private static void AdvancedSettings(Dialog_AdvancedGameConfig dialog, Rect body, Rect foot)
+    {
+        float col = Mathf.Min(300f, body.width * 0.45f);
+        Rect left = new Rect(body.x, body.y, col, body.height);
+        Rect right = new Rect(left.xMax + 18f, body.y, Mathf.Min(210f, body.width - col - 18f), body.height);
+        Rect note = right.width > 0f
+            ? new Rect(right.xMax + 18f, body.y, Mathf.Max(0f, body.xMax - right.xMax - 18f), body.height)
+            : Rect.zero;
+
+        float y = left.y;
+        Theme.SectionHeader(ref y, left.x, left.width, "MapSize".Translate().ToString());
+        int index = 0;
+        foreach (int size in Dialog_AdvancedGameConfig.MapSizes)
+        {
+            string group = SizeGroup(size);
+            if (!group.NullOrEmpty())
+            {
+                Theme.LabelTruncated(new Rect(left.x + 2f, y, left.width - 4f, 22f), group, TextAnchor.MiddleLeft, Theme.TextDim);
+                y += 22f;
+            }
+            if (RadioRow(new Rect(left.x, y, left.width, 28f), "MapSizeDesc".Translate(size, size * size).ToString(),
+                    Find.GameInitData.mapSize == size, index++ % 2 == 1))
+            {
+                Find.GameInitData.mapSize = size;
+            }
+            y += 28f;
+        }
+        if (Prefs.TestMapSizes)
+        {
+            foreach (int size in new[] { 350, 400 })
+            {
+                if (RadioRow(new Rect(left.x, y, left.width, 28f), "MapSizeDesc".Translate(size, size * size).ToString(),
+                        Find.GameInitData.mapSize == size, index++ % 2 == 1))
+                {
+                    Find.GameInitData.mapSize = size;
+                }
+                y += 28f;
+            }
+        }
+
+        if (right.width > 0f)
+        {
+            float ry = right.y;
+            Theme.SectionHeader(ref ry, right.x, right.width, "MapStartSeason".Translate().ToString());
+            var seasons = new (Season season, string label)[]
+            {
+                (Season.Undefined, "MapStartSeasonDefault".Translate().ToString()),
+                (Season.Spring, Season.Spring.LabelCap().ToString()),
+                (Season.Summer, Season.Summer.LabelCap().ToString()),
+                (Season.Fall, Season.Fall.LabelCap().ToString()),
+                (Season.Winter, Season.Winter.LabelCap().ToString())
+            };
+            int si = 0;
+            foreach (var pair in seasons)
+            {
+                if (RadioRow(new Rect(right.x, ry, right.width, 28f), pair.label,
+                        Find.GameInitData.startingSeason == pair.season, si++ % 2 == 1))
+                {
+                    Find.GameInitData.startingSeason = pair.season;
+                }
+                ry += 28f;
+            }
+        }
+
+        if (note.width > 0f)
+        {
+            float ny = note.y;
+            Theme.SectionHeader(ref ny, note.x, note.width, "Notice".Translate().ToString());
+            string warn = null;
+            if (Find.GameInitData.startingSeason == Season.Winter)
+            {
+                warn = "MapWinterWarning".Translate().ToString();
+            }
+            if (Find.GameInitData.mapSize > 280)
+            {
+                warn = (warn.NullOrEmpty() ? string.Empty : warn + "\n\n") + "MapSizePerformanceWarning".Translate();
+            }
+            Theme.LabelTruncated(new Rect(note.x + 2f, ny, note.width - 4f,
+                Mathf.Min(note.height - (ny - note.y), 200f)), warn.NullOrEmpty() ? "(无)" : warn,
+                TextAnchor.UpperLeft, warn.NullOrEmpty() ? Theme.TextDim : Theme.TextYellow);
+        }
+
+        Foot(dialog, foot, "Close".Translate().ToString(), 180f, false);
+    }
+
+    private static string SizeGroup(int size)
+    {
+        switch (size)
+        {
+            case 200: return "MapSizeSmall".Translate().ToString();
+            case 250: return "MapSizeMedium".Translate().ToString();
+            case 300: return "MapSizeLarge".Translate().ToString();
+            case 350: return "MapSizeExtreme".Translate().ToString();
+            default: return null;
+        }
+    }
+
+    /// <summary>One radio row: ring at the left, words after it, a rule between rows.</summary>
+    private static bool RadioRow(Rect row, string label, bool selected, bool odd)
+    {
+        Rounded.Fill(row, selected ? Color.Lerp(Theme.BG, Theme.HighlightGreen, 0.22f)
+            : odd ? Color.Lerp(Theme.BGLight, Color.white, 0.03f) : Theme.BGLight);
+        if (selected)
+        {
+            Rounded.Border(row, Theme.HighlightGreen);
+        }
+        Rect ring = new Rect(row.x + 8f, row.center.y - 8f, 16f, 16f);
+        Rounded.Fill(ring, Theme.BG);
+        Rounded.Border(ring, selected ? Theme.HighlightGreen : Theme.HighlightGray);
+        if (selected)
+        {
+            Rounded.Fill(ring.ContractedBy(4f), Theme.HighlightGreen);
+        }
+        Theme.LabelTruncated(new Rect(ring.xMax + 10f, row.y, row.width - 40f, row.height), label,
+            TextAnchor.MiddleLeft, selected ? Theme.TextBright : Theme.TextSilver);
+        Rounded.Fill(new Rect(row.x, row.yMax - 1f, row.width, 1f), Theme.BGDark);
+        return Widgets.ButtonInvisible(row);
     }
 
     public static Exception FrameFinalizer(Exception __exception)
@@ -153,5 +416,58 @@ internal static class DialogFrame
     {
         DialogScope.On = false;
         Theme.Reset();
+    }
+}
+
+/// <summary>Each dialog keeps its own scroll offset, and the accept button keeps its delay.</summary>
+internal static class MessageBoxScroll
+{
+    private static readonly System.Collections.Generic.Dictionary<int, Vector2> Scrolls =
+        new System.Collections.Generic.Dictionary<int, Vector2>();
+
+    private static readonly FieldInfo DelayField =
+        AccessTools.Field(typeof(Dialog_MessageBox), "interactionDelay");
+
+    private static readonly FieldInfo CreationField =
+        AccessTools.Field(typeof(Dialog_MessageBox), "creationRealTime");
+
+    public static Vector2 Get(Dialog_MessageBox box)
+    {
+        int key = box.GetHashCode();
+        if (!Scrolls.TryGetValue(key, out Vector2 value))
+        {
+            value = Vector2.zero;
+            Scrolls[key] = value;
+        }
+        return value;
+    }
+
+    public static void Set(Dialog_MessageBox box, Vector2 value)
+    {
+        Scrolls[box.GetHashCode()] = value;
+    }
+
+    public static bool DelayExpired(Dialog_MessageBox box)
+    {
+        return TimeLeft(box) <= 0f;
+    }
+
+    public static float TimeLeft(Dialog_MessageBox box)
+    {
+        try
+        {
+            float delay = DelayField == null ? 0f : System.Convert.ToSingle(DelayField.GetValue(box));
+            float created = CreationField == null ? -1f : System.Convert.ToSingle(CreationField.GetValue(box));
+            if (created < 0f)
+            {
+                return 0f;
+            }
+            float wait = delay > 0f ? delay : 0.5f;
+            return Mathf.Max(0f, wait - (Time.realtimeSinceStartup - created));
+        }
+        catch
+        {
+            return 0f;
+        }
     }
 }

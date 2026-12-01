@@ -207,7 +207,8 @@ internal static class NewColonyTab
         const float w = 150f;
         const float h = 38f;
         const float pad = 14f;
-        float y = rect.y + rect.height - h - 6f;
+        // Level in the 58 px foot: same distance above and below the buttons.
+        float y = rect.yMax - SeriesUi.FooterBarHeight + (SeriesUi.FooterBarHeight - h) / 2f;
         if (SeriesUi.Chip(new Rect(rect.x + pad, y, w, h), "Back".Translate().ToString()))
         {
             Navigate(page, "CanDoBack", "DoBack");

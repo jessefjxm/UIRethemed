@@ -189,7 +189,9 @@ internal static class SeriesUi
     /// A strip of the theme's surface along the bottom of a window, so the chips of its foot read as
     /// buttons instead of floating on the window's own fill.
     /// </summary>
-    public static void FooterBar(Rect window, float height = 58f)
+    public const float FooterBarHeight = 58f;
+
+    public static void FooterBar(Rect window, float height = FooterBarHeight)
     {
         Rect bar = new Rect(window.x, window.yMax - height, window.width, height);
         Rounded.Fill(bar, Theme.BGLight, Corners.Bottom);

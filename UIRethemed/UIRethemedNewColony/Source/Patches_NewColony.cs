@@ -207,6 +207,15 @@ internal static class Patch_Widgets_DrawMenuSection
 {
     private static bool Prefix(Rect rect)
     {
-        return !(NewColonyScope.On || DialogScope.On);
+        if (!NewColonyScope.On && !DialogScope.On)
+        {
+            return true;
+        }
+        // The game asks for a section box in a lot of places (the character page's blocks, the lists).
+        // Instead of hiding them - which left every page as loose rows on one surface - the box is
+        // drawn in the theme's panel colour with its own edge, so the page keeps its structure.
+        Rounded.Fill(rect, Theme.BGLight);
+        Rounded.Border(rect, Theme.HighlightGray);
+        return false;
     }
 }
