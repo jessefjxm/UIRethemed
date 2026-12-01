@@ -38,11 +38,6 @@ internal static class DialogFrame
     /// <summary>Patches a dialog's own drawing, by hand, so one bad type cannot take the rest down.</summary>
     public static void Apply(Harmony harmony)
     {
-        MethodInfo size = AccessTools.PropertyGetter(typeof(Dialog_MessageBox), "InitialSize");
-        if (size != null)
-        {
-            harmony.Patch(size, null, new HarmonyMethod(typeof(DialogFrame), nameof(SizePostfix)));
-        }
         MethodInfo margin = AccessTools.PropertyGetter(typeof(Window), "Margin");
         if (margin != null)
         {
@@ -126,29 +121,6 @@ internal static class DialogFrame
         }
         window.Close();
         return true;
-    }
-
-    /// <summary>
-    /// A dialog with one line of text should not be a 460 px empty box; the height follows the words,
-    /// with the title bar and the foot counted in.
-    /// </summary>
-    public static void SizePostfix(Dialog_MessageBox __instance, ref Vector2 __result)
-    {
-        try
-        {
-            if (!Themed(__instance) || __instance.text.NullOrEmpty())
-            {
-                return;
-            }
-            float width = __result.x - SidePad * 2f - 8f;
-            float textHeight = Text.CalcHeight(__instance.text, width);
-            float wanted = TitleHeight + textHeight + FooterHeight + 28f;
-            __result.y = Mathf.Min(__result.y, Mathf.Max(190f, wanted));
-        }
-        catch
-        {
-            // size is cosmetic; the default is fine if this cannot be measured
-        }
     }
 
     public static void MarginPostfix(Window __instance, ref float __result)

@@ -30,20 +30,27 @@ internal static class CharacterPanel
         Color oldColor = GUI.color;
         try
         {
-            Header(new Rect(rect.x, rect.y, rect.width, HeaderHeight), pawn);
-            float top = rect.y + HeaderHeight + Gap;
-            float height = rect.yMax - top;
-            float leftWidth = Mathf.Round(rect.width * 0.42f);
-            Rect left = new Rect(rect.x, top, leftWidth, height);
-            Rect right = new Rect(left.xMax + Gap, top, rect.width - leftWidth - Gap, height);
+            // The page paints its own portrait above the card; the card is lifted to cover it, so the
+            // head no longer pokes out over the frame.
+            Rect frame = new Rect(rect.x, rect.y - 26f, rect.width, rect.height + 26f);
+            SeriesUi.Panel(frame, 6f);
+            Rect inner = new Rect(rect.x + 4f, rect.y + 4f, rect.width - 8f, rect.height - 8f);
+            Header(new Rect(inner.x, inner.y, inner.width, HeaderHeight), pawn);
 
-            Block(left, "Backstory".Translate().ToString(), out Rect leftBody);
-            Background(leftBody, pawn);
-            float used = leftBody.height - TraitBlockHeight(pawn) - Gap * 2f;
-            left.y += leftBody.height + Gap;
-            if (pawn.story != null && pawn.story.traits.allTraits.Count > 0 && left.y + Gap < rect.yMax)
+            float leftWidth = Mathf.Round(inner.width * 0.42f);
+            Rect left = new Rect(inner.x, inner.y + HeaderHeight + Gap, leftWidth, inner.yMax - inner.y - HeaderHeight - Gap);
+            Rect right = new Rect(left.xMax + Gap, left.y, inner.width - leftWidth - Gap, left.height);
+
+            // Left column flows: background block, then the trait block right under it.
+            float y = left.y;
+            float bgHeight = Mathf.Min(left.height * 0.55f, 96f + DisabledCount(pawn) * 4f + 96f);
+            Rect bg = new Rect(left.x, y, left.width, Mathf.Max(120f, bgHeight));
+            Block(bg, "Backstory".Translate().ToString(), out Rect bgBody);
+            Background(bgBody, pawn);
+            y = bg.yMax + Gap;
+            if (y + 70f < left.yMax)
             {
-                Rect traits = new Rect(left.x, left.y, left.width, Mathf.Min(left.height, rect.yMax - left.y));
+                Rect traits = new Rect(left.x, y, left.width, left.yMax - y);
                 Block(traits, "Traits".Translate().ToString(), out Rect traitBody);
                 TraitChips(traitBody, pawn);
             }
@@ -60,6 +67,18 @@ internal static class CharacterPanel
             Text.Font = oldFont;
             Text.Anchor = oldAnchor;
             GUI.color = oldColor;
+        }
+    }
+
+    private static int DisabledCount(Pawn pawn)
+    {
+        try
+        {
+            return DisabledWork(pawn, 8).Count;
+        }
+        catch
+        {
+            return 0;
         }
     }
 
@@ -321,7 +340,7 @@ internal static class TeamSkillPanel
                 Pawn owner = BestOwner(skill);
                 int level = owner?.skills?.GetSkill(skill)?.Level ?? 0;
                 CoreWidgets.BarRow(cell, CoreWidgets.Icon(CharacterPanel.IconName(skill)), Theme.TextGreen,
-                    skill.LabelCap, Mathf.Min(90f, cell.width * 0.45f), level.ToString(), 26f, level / 20f, 6f);
+                    skill.LabelCap, 72f, level.ToString(), 20f, level / 20f, 6f);
             }
             return true;
         }

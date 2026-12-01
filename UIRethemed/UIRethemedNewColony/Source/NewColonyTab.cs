@@ -156,9 +156,12 @@ internal static class NewColonyTab
         return __exception;
     }
 
+    public static Rect LastWindow;
+
     public static void Draw(Window window, Rect rect)
     {
         Failsafe.Watch();
+        LastWindow = rect;
         SeriesUi.Window(rect);
         Page page = window as Page;
         if (page != null)
@@ -166,7 +169,11 @@ internal static class NewColonyTab
             Rect main = PageMain(page, rect);
             if (main.width > 40f && main.height > 40f)
             {
-                SeriesUi.Panel(main.ExpandedBy(SeriesUi.Pad), SeriesUi.Pad);
+                // Two levels, like the author's own pages: the body is the dark surface and anything
+                // the page puts inside it (cards, blocks, lists) is the lighter panel on top.
+                Rect surface = main.ExpandedBy(SeriesUi.Pad);
+                Rounded.Fill(surface, Theme.BG);
+                Rounded.Border(surface, Theme.HighlightGray);
             }
         }
         string title = page != null ? page.PageTitle : null;

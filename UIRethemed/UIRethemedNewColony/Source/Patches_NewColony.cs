@@ -81,9 +81,12 @@ internal static class Patch_Widgets_ButtonText
         {
             return true;
         }
+        // The page paints a couple of its own bottom buttons (reset all / reset factions) one row
+        // lower than the theme's foot; they are levelled into the same band.
         __result = CoreWidgets.Button(rect, label, null, Theme.HighlightGray, active);
         return false;
     }
+
 }
 
 [HarmonyPatch(typeof(Widgets), nameof(Widgets.CheckboxLabeled))]
@@ -308,5 +311,103 @@ internal static class Patch_ConfigureStartingPawns_DrawXenotypeEditorButton
         {
             Failsafe.Caught(ex);
         }
+    }
+}
+
+/// <summary>A second-level heading: icon, words and a hairline, on the panel colour.</summary>
+internal static class Headings
+{
+    public static void Secondary(Rect rect, string icon, string title)
+    {
+        Rounded.Fill(rect, Theme.BGLight);
+        Color old = GUI.color;
+        GUI.color = Theme.TextDim;
+        GUI.DrawTexture(new Rect(rect.x + 4f, rect.center.y - 8f, 16f, 16f), CoreWidgets.Icon(icon));
+        GUI.color = old;
+        Theme.LabelTruncated(new Rect(rect.x + 26f, rect.y, rect.width - 30f, rect.height), title,
+            TextAnchor.MiddleLeft, Theme.TextBright);
+        Rounded.Fill(new Rect(rect.x, rect.yMax - 1f, rect.width, 1f), Theme.HighlightGray);
+    }
+}
+
+/// <summary>
+/// Three jobs on the page's own labels, all in the theme: the "Health / Relations / Possessions"
+/// lines become section headings, the pawn list's two captions become second-level headings, and the
+/// loose "drag to reorder" line is dropped (the same hint already sits on the list items).
+/// </summary>
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(string) })]
+internal static class Patch_Widgets_Label_String
+{
+    internal static bool Busy;
+
+    private static bool Prefix(Rect rect, string label)
+    {
+        if (Busy || !NewColonyScope.On || label.NullOrEmpty())
+        {
+            return true;
+        }
+        string text = label.StripTags();
+        if (text == "DragToReorder".Translate().ToString())
+        {
+            return false;
+        }
+        if (text == "StartingPawnsSelected".Translate().ToString() ||
+            text == "StartingPawnsLeftBehind".Translate().ToString())
+        {
+            Busy = true;
+            try
+            {
+                Headings.Secondary(rect, text == "StartingPawnsSelected".Translate().ToString() ? "users" : "archive", text);
+            }
+            finally
+            {
+                Busy = false;
+            }
+            return false;
+        }
+        if (text != "Health".Translate().ToString() && text != "Relations".Translate().ToString() &&
+            text != "Possessions".Translate().ToString())
+        {
+            return true;
+        }
+        Busy = true;
+        try
+        {
+            float y = rect.y + 2f;
+            Theme.SectionHeader(ref y, rect.x, rect.width, text);
+        }
+        finally
+        {
+            Busy = false;
+        }
+        return false;
+    }
+}
+
+/// <summary>The team skill summary, drawn by the theme.</summary>
+[HarmonyPatch(typeof(StartingPawnUtility), nameof(StartingPawnUtility.DrawSkillSummaries))]
+internal static class Patch_StartingPawnUtility_DrawSkillSummaries
+{
+    private static bool Prefix(Rect rect)
+    {
+        if (!NewColonyScope.On)
+        {
+            return true;
+        }
+        return !TeamSkillPanel.Draw(rect);
+    }
+}
+
+/// <summary>The character page's card, drawn by the theme when the page is themed.</summary>
+[HarmonyPatch(typeof(CharacterCardUtility), nameof(CharacterCardUtility.DrawCharacterCard))]
+internal static class Patch_CharacterCardUtility_DrawCharacterCard_Themed
+{
+    private static bool Prefix(Rect rect, Pawn pawn)
+    {
+        if (!NewColonyScope.On)
+        {
+            return true;
+        }
+        return !CharacterPanel.Draw(rect, pawn);
     }
 }
