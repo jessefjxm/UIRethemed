@@ -372,6 +372,12 @@ internal static class Patch_Widgets_Label_String
         {
             return true;
         }
+        // The reorder hint the page writes under the pawn list lands on the panel edge; the same tip is
+        // on the list itself, so the loose line is dropped.
+        if (label.StripTags() == "DragToReorder".Translate().ToString())
+        {
+            return false;
+        }
         string text = label.StripTags();
         if (text != "Health".Translate().ToString() && text != "Relations".Translate().ToString() &&
             text != "Possessions".Translate().ToString())
