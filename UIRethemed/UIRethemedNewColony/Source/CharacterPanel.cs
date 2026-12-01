@@ -31,9 +31,11 @@ internal static class CharacterPanel
         try
         {
             // The page paints its own portrait above the card; the card is lifted to cover it, so the
-            // head no longer pokes out over the frame.
+            // head no longer pokes out over the frame. The card itself is the page's own black body:
+            // only its blocks are lifted to the panel colour, which is what gives the page the
+            // black body / grey block / dark title strip order the series uses everywhere else.
             Rect frame = new Rect(rect.x, rect.y - 26f, rect.width, rect.height + 26f);
-            SeriesUi.Panel(frame, 6f);
+            SeriesUi.Surface(frame, Theme.BG, Color.Lerp(Theme.BG, Theme.HighlightGray, 0.45f));
             Rect inner = new Rect(rect.x + 4f, rect.y + 4f, rect.width - 8f, rect.height - 8f);
             Header(new Rect(inner.x, inner.y, inner.width, HeaderHeight), pawn);
 
@@ -41,14 +43,18 @@ internal static class CharacterPanel
             Rect left = new Rect(inner.x, inner.y + HeaderHeight + Gap, leftWidth, inner.yMax - inner.y - HeaderHeight - Gap);
             Rect right = new Rect(left.xMax + Gap, left.y, inner.width - leftWidth - Gap, left.height);
 
-            // Left column flows: background block, then the trait block right under it.
+            // Left column flows: background block, then the trait block right under it. The trait
+            // block keeps a floor of its own - a tall background list used to take the whole column
+            // and the traits ended up as an empty title strip.
+            const float MinTraits = 84f;
             float y = left.y;
-            float bgHeight = Mathf.Min(left.height * 0.55f, 96f + DisabledCount(pawn) * 4f + 96f);
-            Rect bg = new Rect(left.x, y, left.width, Mathf.Max(120f, bgHeight));
+            float bgWant = 96f + DisabledCount(pawn) * 4f + 96f;
+            float bgHeight = Mathf.Clamp(bgWant, 120f, Mathf.Max(120f, left.height - MinTraits - Gap));
+            Rect bg = new Rect(left.x, y, left.width, bgHeight);
             Block(bg, "Backstory".Translate().ToString(), out Rect bgBody);
             Background(bgBody, pawn);
             y = bg.yMax + Gap;
-            if (y + 70f < left.yMax)
+            if (y + MinTraits - 14f < left.yMax)
             {
                 Rect traits = new Rect(left.x, y, left.width, left.yMax - y);
                 Block(traits, "Traits".Translate().ToString(), out Rect traitBody);
@@ -141,7 +147,6 @@ internal static class CharacterPanel
     /// <summary>A titled block; returns the room below its title strip.</summary>
     private static void Block(Rect rect, string title, out Rect body)
     {
-        SeriesUi.Panel(rect, 6f);
         Rect bar;
         body = CoreWidgets.Panel(rect, title, CoreWidgets.Icon("list"), out bar, 0);
         body = new Rect(body.x + 8f, body.y + 6f, body.width - 16f, body.height - 10f);
@@ -339,8 +344,11 @@ internal static class TeamSkillPanel
                     cellWidth - 6f, Mathf.Min(cellHeight - 2f, 26f));
                 Pawn owner = BestOwner(skill);
                 int level = owner?.skills?.GetSkill(skill)?.Level ?? 0;
+                // The bar starts right after the words, not at a fixed column: a two-character skill
+                // name with a 72 px slot left a hand's width of nothing between the name and its bar.
+                float labelWidth = Mathf.Min(cell.width * 0.5f, CoreWidgets.Width(skill.LabelCap, GameFont.Small) + 2f);
                 CoreWidgets.BarRow(cell, CoreWidgets.Icon(CharacterPanel.IconName(skill)), Theme.TextGreen,
-                    skill.LabelCap, 72f, level.ToString(), 20f, level / 20f, 6f);
+                    skill.LabelCap, labelWidth, level.ToString(), 20f, level / 20f, 6f);
             }
             return true;
         }

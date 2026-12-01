@@ -72,6 +72,97 @@ internal static class DialogFrame
                 Log.Error("[UI Rethemed - New Colony] could not theme " + type.Name + ": " + ex);
             }
         }
+
+        // The notice column of the world-settings dialog is the third one; at the game's own 700 px it
+        // is about 120 px wide, so every warning ended in an ellipsis. The faction list is a fixed
+        // 684 px tall whatever it holds, which left a black band under the last row.
+        SizeOf(harmony, "RimWorld.Dialog_AdvancedGameConfig", nameof(AdvancedSize));
+        SizeOf(harmony, "RimWorld.Dialog_FactionDuringLanding", nameof(FactionSize));
+    }
+
+    private static void SizeOf(Harmony harmony, string typeName, string postfix)
+    {
+        Type type = AccessTools.TypeByName(typeName);
+        MethodInfo getter = type == null ? null : AccessTools.PropertyGetter(type, "InitialSize");
+        if (getter == null)
+        {
+            return;
+        }
+        try
+        {
+            harmony.Patch(getter, null, new HarmonyMethod(typeof(DialogFrame), postfix));
+        }
+        catch (Exception ex)
+        {
+            Log.Error("[UI Rethemed - New Colony] could not size " + typeName + ": " + ex);
+        }
+    }
+
+    /// <summary>The world settings need a fourth of a window more for their notice column.</summary>
+    public static void AdvancedSize(ref Vector2 __result)
+    {
+        if (!NewColonyTab.On)
+        {
+            return;
+        }
+        __result = new Vector2(Mathf.Max(__result.x, 880f), __result.y);
+    }
+
+    /// <summary>
+    /// The faction list is as tall as its rows: the game's fixed 684 px left a black band under the
+    /// last faction on a small world and pushed the close button out of reach on a larger one.
+    /// </summary>
+    public static void FactionSize(ref Vector2 __result)
+    {
+        if (!NewColonyTab.On)
+        {
+            return;
+        }
+        try
+        {
+            int rows = FactionRows();
+            if (rows <= 0)
+            {
+                return;
+            }
+            // FactionUIUtility lays the list out from the window's own corner: 50 px of column
+            // captions, one text line, then 80 px per faction. The title bar is not added on top -
+            // the caption row already sits under it.
+            float content = 50f + Text.LineHeight + rows * 80f;
+            float height = content + FooterHeight + 12f;
+            __result = new Vector2(__result.x, Mathf.Clamp(height, 360f, __result.y));
+        }
+        catch (Exception ex)
+        {
+            Failsafe.Caught(ex);
+        }
+    }
+
+    private static int FactionRows()
+    {
+        bool showAll = false;
+        Type utility = AccessTools.TypeByName("RimWorld.FactionUIUtility");
+        FieldInfo field = utility == null ? null : AccessTools.Field(utility, "showAll");
+        if (field != null && Prefs.DevMode)
+        {
+            try
+            {
+                showAll = Convert.ToBoolean(field.GetValue(null));
+            }
+            catch
+            {
+                showAll = false;
+            }
+        }
+        int rows = 0;
+        foreach (Faction faction in Find.FactionManager.AllFactionsInViewOrder)
+        {
+            if ((!faction.IsPlayer && !faction.Hidden) || showAll)
+            {
+                rows++;
+            }
+        }
+        return rows;
     }
 
 
@@ -170,17 +261,16 @@ internal static class DialogFrame
             // so the content is moved under the title bar rather than redrawn.
             if (__instance is Dialog_FactionDuringLanding)
             {
-                // The list gets the same panel the pages use, so it is a block and not rows on a table.
-                Rect list = new Rect(inRect.x + SidePad - 6f, inRect.y + TitleHeight + 2f,
-                    inRect.width - (SidePad - 6f) * 2f, inRect.height - TitleHeight - FooterHeight - 2f);
-                // The rows draw their own alt backgrounds; the plate under them stays the window colour
-                // so the part below the last row does not turn into a lighter grey block.
-                Rounded.Fill(list, Theme.BGLight);
-                Rounded.Border(list, Theme.HighlightGray);
-                // The list keeps its own scrollbar on the right; the panel stops short of it so the bar
-                // does not sit in a wide empty band.
-                inRect = new Rect(inRect.x + SidePad, inRect.y + TitleHeight + 8f,
-                    inRect.width - SidePad * 2f - 10f, inRect.height - TitleHeight - FooterHeight - 8f);
+                // FactionUIUtility lays its list out from the window's own corner and only reads the
+                // size of the rect it is handed, so the plate and the list have to share one rect or
+                // the plate ends up a band wider than the scroll bar.
+                float listHeight = inRect.height - TitleHeight - FooterHeight - 2f;
+                Rect list = new Rect(0f, TitleHeight, inRect.width, listHeight);
+                // The rows draw their own alt backgrounds; the plate under them is the page's own
+                // panel colour so the list reads as a block and not as rows on the window.
+                Rounded.Fill(list, Theme.BGLight, Corners.Top);
+                Rounded.Border(list, Theme.HighlightGray, Corners.Top);
+                inRect = new Rect(0f, 0f, inRect.width, listHeight);
                 Foot(__instance, foot, "Close".Translate().ToString(), 180f, false);
                 return true;
             }
@@ -356,13 +446,37 @@ internal static class DialogFrame
             {
                 warn = (warn.NullOrEmpty() ? string.Empty : warn + "\n\n") + "MapSizePerformanceWarning".Translate();
             }
-            Theme.LabelTruncated(new Rect(note.x + 2f, ny, note.width - 4f,
-                Mathf.Min(note.height - (ny - note.y), 200f)),
+            // Wrapped, not cut: the warning is a sentence and a "警告：你将在冬…" tells nobody anything.
+            Wrapped(new Rect(note.x + 2f, ny, note.width - 4f, Mathf.Max(24f, note.yMax - ny)),
                 warn.NullOrEmpty() ? "UIRethemedNewColony_None".Translate().ToString() : warn,
-                TextAnchor.UpperLeft, warn.NullOrEmpty() ? Theme.TextDim : Theme.TextYellow);
+                warn.NullOrEmpty() ? Theme.TextDim : Theme.TextYellow);
         }
 
         Foot(dialog, foot, "Close".Translate().ToString(), 180f, false);
+    }
+
+    /// <summary>A paragraph of the theme's text: left aligned, wrapped, in the given colour.</summary>
+    private static void Wrapped(Rect rect, string text, Color color)
+    {
+        GameFont oldFont = Text.Font;
+        TextAnchor oldAnchor = Text.Anchor;
+        bool oldWrap = Text.WordWrap;
+        Color oldColor = GUI.color;
+        try
+        {
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.UpperLeft;
+            Text.WordWrap = true;
+            GUI.color = color;
+            Widgets.Label(rect, text);
+        }
+        finally
+        {
+            Text.Font = oldFont;
+            Text.Anchor = oldAnchor;
+            Text.WordWrap = oldWrap;
+            GUI.color = oldColor;
+        }
     }
 
     private static string SizeGroup(int size)

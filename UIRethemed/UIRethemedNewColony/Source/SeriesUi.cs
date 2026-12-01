@@ -44,17 +44,49 @@ internal static class SeriesUi
     /// <summary>A panel: the lighter surface with a dark outline; returns the room inside it.</summary>
     public static Rect Panel(Rect rect, float pad = Pad)
     {
+        Surface(rect, Theme.BGLight);
+        return GenUI.ContractedBy(rect, pad);
+    }
+
+    /// <summary>A block of the given colour with its own edge; the edge defaults to the series' BGDark.</summary>
+    public static void Surface(Rect rect, Color fill, Color? edge = null, Corners corners = Corners.All)
+    {
         Rounded.BeginBatch();
         try
         {
-            Rounded.Fill(rect, Theme.BGLight);
-            Rounded.Border(rect, Theme.BGDark);
+            Rounded.Fill(rect, fill, corners);
+            Rounded.Border(rect, edge ?? Theme.BGDark, corners);
         }
         finally
         {
             Rounded.EndBatch();
         }
-        return GenUI.ContractedBy(rect, pad);
+    }
+
+    /// <summary>
+    /// A completed click on a slot, taken straight from the event.
+    ///
+    /// <c>Widgets.ButtonInvisible</c> is <c>GUI.Button</c>, which only fires when it saw the matching
+    /// mouse-down; on the ideo preset page the scroll view above the foot swallows that down, so the
+    /// page's own buttons never advanced and the colony flow looked frozen. The release is used
+    /// instead - it is the press the player means either way.
+    /// </summary>
+    public static bool Click(Rect rect)
+    {
+        Event current = Event.current;
+        if (current == null || current.rawType != EventType.MouseUp || current.button != 0)
+        {
+            return false;
+        }
+        // rawType, not type: by the time the foot draws, whatever widget is in front of it has
+        // normally already called Use() and left only the raw release behind.
+        // Mouse.IsOver, not rect.Contains: it applies the UI scale the same way the hover does.
+        if (!Mouse.IsOver(rect))
+        {
+            return false;
+        }
+        current.Use();
+        return true;
     }
 
     /// <summary>
@@ -201,12 +233,17 @@ internal static class SeriesUi
     /// <summary>
     /// A strip of the theme's surface along the bottom of a window, so the chips of its foot read as
     /// buttons instead of floating on the window's own fill.
+    ///
+    /// The strip is as wide as the window, so filling it also paints over the window's own outline
+    /// along the bottom three sides; without putting that outline back the window looks as if its
+    /// frame were cut off at the foot.
     /// </summary>
     public static void FooterBar(Rect window, float height = 58f)
     {
         Rect bar = new Rect(window.x, window.yMax - height, window.width, height);
         Rounded.Fill(bar, Theme.BGLight, Corners.Bottom);
         Rounded.Fill(new Rect(bar.x + 1f, bar.y, bar.width - 2f, 1f), Theme.BGDark);
+        Rounded.WindowBorder(window, Corners.All);
     }
 
     /// <summary>Where a page's body is, and where its footer is.</summary>

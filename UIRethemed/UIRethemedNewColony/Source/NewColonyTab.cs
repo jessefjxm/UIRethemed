@@ -260,7 +260,8 @@ internal static class NewColonyTab
         const float pad = 14f;
         // Level in the 58 px foot: same distance above and below the buttons.
         float y = rect.yMax - SeriesUi.FooterBarHeight + (SeriesUi.FooterBarHeight - h) / 2f;
-        if (SeriesUi.Chip(new Rect(rect.x + pad, y, w, h), "Back".Translate().ToString()))
+        Rect slot = new Rect(rect.x + pad, y, w, h);
+        if (FootChip(slot, "Back".Translate().ToString()))
         {
             Navigate(page, "CanDoBack", "DoBack");
         }
@@ -270,7 +271,7 @@ internal static class NewColonyTab
             // the pair reads as one centred group.
             float midLeft = rect.x + rect.width / 2f - w / 2f;
             Rect editor = new Rect(midLeft - w - 8f, y, w, h);
-            if (SeriesUi.Chip(editor, "角色编辑器"))
+            if (FootChip(editor, "角色编辑器"))
             {
                 CharacterEditorBridge.Open();
             }
@@ -279,14 +280,15 @@ internal static class NewColonyTab
         {
             Rect next = new Rect(rect.x + rect.width - w - pad, y, w, h);
             string label = nextLabel.NullOrEmpty() ? "Next".Translate().ToString() : nextLabel;
-            if (SeriesUi.Primary(next, label))
+            if (FootPrimary(next, label))
             {
                 Navigate(page, "CanDoNext", "DoNext");
             }
         }
         if (midAct != null && !midLabel.NullOrEmpty())
         {
-            if (SeriesUi.Chip(new Rect(rect.x + rect.width / 2f - w / 2f, y, w, h), midLabel))
+            Rect middle = new Rect(rect.x + rect.width / 2f - w / 2f, y, w, h);
+            if (FootChip(middle, midLabel))
             {
                 midAct();
             }
@@ -299,6 +301,21 @@ internal static class NewColonyTab
         {
             Navigate(page, "CanDoNext", "DoNext");
         }
+    }
+
+    /// <summary>
+    /// A foot button that still fires when the page above it has already taken the mouse-down for
+    /// itself - the ideo preset page's scroll view does, and its foot then looked dead.
+    /// </summary>
+    private static bool FootChip(Rect slot, string label)
+    {
+        return SeriesUi.Chip(slot, label, clickable: false) || SeriesUi.Click(slot);
+    }
+
+    private static bool FootPrimary(Rect slot, string label)
+    {
+        bool hit = SeriesUi.Primary(slot, label, null, true, null);
+        return hit || SeriesUi.Click(slot);
     }
 
     private static void Navigate(Page page, string canName, string doName)

@@ -220,34 +220,18 @@ internal static class Patch_Widgets_DrawMenuSection
         // The game asks for a section box in a lot of places (the character page's blocks, the lists).
         // Instead of hiding them - which left every page as loose rows on one surface - the box is
         // drawn in the theme's panel colour with its own edge, so the page keeps its structure.
+        //
+        // The character page is the exception: there the box is the body the cards and blocks float
+        // on, so it takes the window's own black. A grey plate under grey cards left that page as one
+        // flat slab, which is the "no depth" note the character card kept getting.
+        if (Find.WindowStack?.currentlyDrawnWindow is Page_ConfigureStartingPawns)
+        {
+            Rounded.Fill(rect, Theme.BG);
+            return false;
+        }
         Rounded.Fill(rect, Theme.BGLight);
         Rounded.Border(rect, Theme.HighlightGray);
         return false;
-    }
-}
-
-/// <summary>
-/// The character card is a plain surface inside the page; the theme puts it in a panel so the page
-/// keeps the structure of blocks the player can read at a glance, like the game's own section boxes.
-/// </summary>
-[HarmonyPatch(typeof(CharacterCardUtility), nameof(CharacterCardUtility.DrawCharacterCard))]
-internal static class Patch_CharacterCardUtility_DrawCharacterCard
-{
-    private static void Prefix(Rect rect)
-    {
-        if (!NewColonyScope.On)
-        {
-            return;
-        }
-        try
-        {
-            Rounded.Fill(rect, Theme.BGLight);
-            Rounded.Border(rect, Theme.HighlightGray);
-        }
-        catch (Exception ex)
-        {
-            Failsafe.Caught(ex);
-        }
     }
 }
 
@@ -319,7 +303,9 @@ internal static class Headings
 {
     public static void Secondary(Rect rect, string icon, string title)
     {
-        Rounded.Fill(rect, Theme.BGLight);
+        // A band between the body and the panel colour: the pawn list sits on the window's black and
+        // the character page's blocks on the panel grey, and one band has to read on both.
+        Rounded.Fill(rect, Color.Lerp(Theme.BG, Theme.BGLight, 0.6f));
         Color old = GUI.color;
         GUI.color = Theme.TextDim;
         GUI.DrawTexture(new Rect(rect.x + 4f, rect.center.y - 8f, 16f, 16f), CoreWidgets.Icon(icon));

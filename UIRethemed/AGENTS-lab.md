@@ -74,6 +74,8 @@
 - `Page_ModsConfig` **自己覆盖了 `Margin => 25f`**：只 patch `Window.Margin` 对它无效，得单独 patch 它的 getter，
   否则主题窗口套在 25px 框里、关闭按钮露在框外。
 - `SeriesUi.Chip` 内部已经处理点击；patch 里再判一次点击会被第一次吞掉（主菜单「点了没反应」就是它），用 `clickable: false`。
+- **页脚按钮别只靠 `Widgets.ButtonInvisible`**（= `GUI.Button`，要它自己吃到 MouseDown）：页面上的滚动视图会先吃掉 MouseDown，页脚就整片点不动（用户报的「卡死」）。`SeriesUi.Click` 用 `Event.rawType == MouseUp` + `Mouse.IsOver` 兜底，`rawType` 不是 `type`——事件被前面 Use() 过以后只有 rawType 还留着原值。
+- **同一方法上不要挂两个干同一件事的 prefix**：角色卡曾同时挂「画底板」和「画角色卡」，底板比卡片大 3px，那条 1px 灰线被当成「技能块右边多余的细边」查了两轮。
 - **按钮的边必须是 `HighlightGray(138)`**：本体按钮是 `Lerp(BG, 灰, 0.14)` 面 + 138 灰边；
   `BGDark(14)` 边在 `BG(21)` 上只差 7 点色阶，看着像 label（这是「所有按钮要看得见」的根因，不是缺底带）。
 - `CoreWidgets.Icon(name)` 只认作者图标集里的名字（`scroll`/`sliders`/`list`/`folder`/`pencil`…），
