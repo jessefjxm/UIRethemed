@@ -585,3 +585,17 @@ credits 列表为空，所以只剩标题行。与本系列无关。
 
 MOD 配置详情里「游戏版本 17,16,15,14,13,12」是**红色**：那是页面按 `ModMetaData` 的兼容版本自己判的
 （Harmony 声明支持到 1.7 之前），不是样式问题，也不该被主题改绿——记在这里避免下轮再被当成遗留问题。
+
+### 7.25 第六轮审核的五条必改（2026-12-01 17:0x）
+
+1. **创建角色页「异种人编辑器」低 10px**：那颗按钮是页面自己画的（`rect.yMax-38`），比主题底栏槽低。
+   用一个 prefix/finalizer 包 `GUI.BeginGroup` + `GUI.matrix` 把它的绘制**整体上移 10px**（不接管按钮逻辑），
+   现在与「返回 / 角色编辑器 / 开始」同一行（截图确认）。
+2. **ModsConfig 底栏未统一**：新增 `ModsConfigTab.BandTop` + `Level(rect)`，把页面自己的按钮行从贴边
+   抬进 58px 带、高度统一 38（三颗 chip + 绿色主按钮）。
+3. **LoadGame 两张 docs 依旧相反**：已按内容重拍——`loadgame.png` = RimSaves 那条，`loadgame-vanilla.png` = 原版窗口。
+4. **`options.png` 拍成了存档窗口**：重拍真正的「选项」整窗（标题条 + 左栏分类 + 58px 底栏 + 绿色确定）。
+5. **旧构建截图**：`scenario.png`、`newcolony-advanced.png`（含绿下划线、无冒号、「无」走翻译）、
+   `newcolony-pawns.png`（勾选框只一对、四颗按钮同排）、`loadgame*.png` 全部用当前构建重拍并拍到窗口底边。
+
+仍待补拍：`newcolony-messagebox.png`（审核说那张还是旧的）。

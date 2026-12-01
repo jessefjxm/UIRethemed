@@ -257,3 +257,46 @@ internal static class Patch_ConfigureStartingPawns_DrawApparelOptions
         return !NewColonyScope.On;
     }
 }
+
+/// <summary>
+/// The page draws its own xenotype button flush with the window's bottom edge, which leaves it 10 px
+/// below the theme's foot row (and its rounded corner outside the frame). Shifting the vanilla
+/// drawing inside a group lines it up without taking the button over.
+/// </summary>
+[HarmonyPatch(typeof(Page_ConfigureStartingPawns), "DrawXenotypeEditorButton")]
+internal static class Patch_ConfigureStartingPawns_DrawXenotypeEditorButton
+{
+    private static void Prefix()
+    {
+        if (!NewColonyScope.On)
+        {
+            return;
+        }
+        try
+        {
+            GUI.BeginGroup(new Rect(0f, 0f, UI.screenWidth, UI.screenHeight));
+            GUI.matrix = Matrix4x4.TRS(new Vector3(0f, 10f, 0f), Quaternion.identity, Vector3.one);
+        }
+        catch (Exception ex)
+        {
+            Failsafe.Caught(ex);
+        }
+    }
+
+    private static void Finalizer()
+    {
+        if (!NewColonyScope.On)
+        {
+            return;
+        }
+        try
+        {
+            GUI.matrix = Matrix4x4.identity;
+            GUI.EndGroup();
+        }
+        catch (Exception ex)
+        {
+            Failsafe.Caught(ex);
+        }
+    }
+}
