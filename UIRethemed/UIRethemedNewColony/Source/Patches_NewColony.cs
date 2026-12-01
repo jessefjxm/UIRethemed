@@ -81,10 +81,26 @@ internal static class Patch_Widgets_ButtonText
         {
             return true;
         }
-        // The page paints a couple of its own bottom buttons (reset all / reset factions) one row
-        // lower than the theme's foot; they are levelled into the same band.
-        __result = CoreWidgets.Button(rect, label, null, Theme.HighlightGray, active);
+        // The page paints a couple of its own bottom buttons (reset all / reset factions) from the
+        // window's bottom edge, ten pixels below where the theme's foot centres a 38 px button. Any
+        // button sitting on that edge is lifted into the same band, so the row reads as one row.
+        __result = CoreWidgets.Button(FooterSlot(rect), label, null, Theme.HighlightGray, active);
         return false;
+    }
+
+    private static Rect FooterSlot(Rect rect)
+    {
+        Rect window = NewColonyTab.LastWindow;
+        if (!NewColonyScope.On || window.height < 1f || rect.height < 20f)
+        {
+            return rect;
+        }
+        if (Mathf.Abs(rect.yMax - window.yMax) > 6f)
+        {
+            return rect;
+        }
+        rect.y -= Mathf.Round((SeriesUi.FooterBarHeight - rect.height) / 2f);
+        return rect;
     }
 
 }
@@ -337,6 +353,19 @@ internal static class Patch_Widgets_Label_String
         {
             return false;
         }
+        if (FootHints.IsHint(text))
+        {
+            Busy = true;
+            try
+            {
+                FootHints.Draw(text);
+            }
+            finally
+            {
+                Busy = false;
+            }
+            return false;
+        }
         if (text == "StartingPawnsSelected".Translate().ToString() ||
             text == "StartingPawnsLeftBehind".Translate().ToString())
         {
@@ -365,6 +394,62 @@ internal static class Patch_Widgets_Label_String
         finally
         {
             Busy = false;
+        }
+        return false;
+    }
+}
+
+/// <summary>
+/// The lines the pages pin to a corner of their own foot. They are translated strings drawn through
+/// the TaggedString overload, which the string patch above never sees, so they get their own patch.
+/// </summary>
+internal static class FootHints
+{
+    private static string hint;
+
+    private static string Hint => hint ?? (hint = "CanChangeStorytellerSettingsDuringPlay".Translate().ToString());
+
+    public static bool IsHint(string text)
+    {
+        return text.Length > 8 && text == Hint;
+    }
+
+    /// <summary>Centred in the foot band, between the back chip and the one that moves on.</summary>
+    public static void Draw(string text)
+    {
+        Rect window = NewColonyTab.LastWindow;
+        if (window.height < 1f)
+        {
+            return;
+        }
+        Rect band = new Rect(window.x + 180f, window.yMax - SeriesUi.FooterBarHeight,
+            window.width - 360f, SeriesUi.FooterBarHeight);
+        Theme.LabelTruncated(band, text, TextAnchor.MiddleCenter, Theme.TextDim, GameFont.Tiny);
+    }
+}
+
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(TaggedString) })]
+internal static class Patch_Widgets_Label_Tagged
+{
+    private static bool Prefix(Rect rect, TaggedString label)
+    {
+        if (Patch_Widgets_Label_String.Busy || !NewColonyScope.On)
+        {
+            return true;
+        }
+        string text = label.RawText;
+        if (text == null || !FootHints.IsHint(text))
+        {
+            return true;
+        }
+        Patch_Widgets_Label_String.Busy = true;
+        try
+        {
+            FootHints.Draw(text);
+        }
+        finally
+        {
+            Patch_Widgets_Label_String.Busy = false;
         }
         return false;
     }

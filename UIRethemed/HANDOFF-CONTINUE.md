@@ -7,10 +7,11 @@
 
 ## 1. 一句话状态
 
-七个界面模组全部可编译、已装机、源码与装机 DLL 哈希一致（2026-12-01 22:01 核对，`6aebd528`）。
+七个界面模组全部可编译、已装机、源码与装机 DLL 哈希一致（2026-12-01 23:35 核对，`be613aed`）。
 **主菜单 / 选项 / 剧本 / MOD 配置 / 读档 / 方案页** 已多轮审核判为达标；
-**新建殖民地**这一轮把角色页层次、高级设定、派系列表和「页脚点不动」全部收掉，
-实机从主菜单一路点到创建角色页（含返回/继续来回），鼠标全程可用。
+**新建殖民地**收掉了角色页层次、高级设定通知列、「页脚点不动」；
+**第二轮（23:00 之后）**按用户 6 张图改了「子面板没有轮廓/挤在一起」这条全局问题，
+剩下的零碎项见 §7。
 
 ---
 
@@ -122,14 +123,22 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
 
 ---
 
-## 7. 用户当前未处理的意见
+## 7. 用户当前未处理的意见（2026-12-01 23:35）
 
-1. **MOD 配置底栏 chip 26px 与主按钮 30px 差 4px**（`UIRethemedModsConfig`）：记录在案的打磨项，没动。
-2. **角色页右列（健康/关系/财产）**还是原版的居中 `Theme.SectionHeader`，没做成「图标+文字」的二级标题。
-   用户点了「不少面板都漏了二级标题」，这三处属于同一类，可以下一轮统一。
-3. **派系列表底部还有约 60px 灰底**：`FactionUIUtility` 固定从窗口原点 50+行高 开始排，底板比视口低 50px。
-   要真收干净得自己接管这块列表（风险高，先量一下值不值得）。
-4. `newcolony-messagebox.png` 是旧图（17:08），只在踩到极端/污染地块时才弹，需要时重新触发再拍。
+1. **派系列表底部那片灰没真收掉**。查到的原因：
+   - `Dialog_FactionDuringLanding.InitialSize` 的 postfix 确实生效，但 `FactionRows()` 数出来的派系数比列表
+     真正画的行多（实测窗口 684 时只画 6 行、`scrollViewHeight` 却够撑出滚动条），公式落回 `Clamp(…, 684)`
+     等于没缩；
+   - 窗口**创建之后改不动尺寸**：`Window.OnGUI` 是 `windowRect = GUI.Window(ID, windowRect, …)`，
+     在 `DoWindowContents` 里改 `windowRect` 会被返回值覆盖（试过，无效）。
+   想彻底解决要自己接管这块列表（把行数、行高、底板一起算），或者接受「一片灰=列表内边距」。
+   把底板改成「到列表视口为止」反而变成一片黑（试过，已回退）。
+2. **角色页右列（健康/关系/财产）上方那 100px 空白**：`StartingPawnUtility.DrawPortraitArea` 里
+   `rect3.yMin += 100f`（给头像让位），右列在卡片之外所以那块是空的。要收得整列重画或 transpiler 改常量。
+3. **角色页右列的三个标题**还是居中 `Theme.SectionHeader`，没做成「图标+文字」的二级标题。
+4. **MOD 配置底栏 chip 26px 与主按钮 30px 差 4px**（`UIRethemedModsConfig`）：记录在案，没动。
+5. `newcolony-messagebox.png`（17:08）、`newcolony-scenario.png`（16:31）、各模组 `docs/` 里的旧图
+   没有全部重拍；`UIRethemedScenario/docs/scenario.png` 里还没有新的面板轮廓。
 
 ---
 
@@ -139,6 +148,26 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
 历史上用 `subagent` 派独立审核员（美术角度），要求它逐条给「已达标 / 只差细节 / 未达标」+ 截图依据，只列阻塞项。
 
 ---
+
+## 8.5 第二轮（23:00–23:35）改了什么
+
+用户第二轮反馈是 6 张图，核心一句：「一级面板里的诸多二级面板，中间应该要有一定间隔……现在感觉就好像
+所有二级面板一个叠一个」。根因是**所有面板的边是 `BGDark`**，在 `BG` 黑底上只差 7 点色阶 = 没有轮廓，
+所以七张图里的「块」全都粘成一片。
+
+1. **`SeriesUi.PanelEdge`**（七个模组各一份 `SeriesUi.cs`）：面板边从 `BGDark` 改成
+   `Lerp(BGLight, HighlightGray, 0.45)`。一处改动，主菜单/选项/MOD 配置/剧本/读档/新建殖民地全部生效。
+2. **MOD 配置**：两列列表的面板各往回收 2px（`DoModList` 原本外扩 5px，两列只隔 4px → 面板互相压 6px，
+   看起来是一块板中间有条缝），现在两块卡之间有 gutter。
+3. **选项 → Mod选项**：`Widgets.DrawOptionBackground` 的补丁加了 hover（0.10 白 + 边线提亮）。
+   原来整片列表悬停毫无反应。
+4. **叙述者页**：底部「叙述者和游戏模式可以随时更改。」原来钉在右下角贴住「继续」，现在居中在页脚带里。
+   注意这行走的是 `Widgets.Label(Rect, TaggedString)` 重载，`(Rect,string)` 的补丁抓不到——新加了
+   `Patch_Widgets_Label_Tagged` + `FootHints`。
+5. **创建世界页**：「重置全部 / 重置派系」由页面自己在 `rect.yMax - 38` 画，比主题页脚低 10px；
+   `Patch_Widgets_ButtonText` 现在把落在窗口底边的按钮抬进页脚带（`FooterSlot`），四个按钮平了。
+6. **角色页**：团队技能面板左右各内缩 17px，和角色卡左边缘对齐（原来一直顶到窗框和左侧列表）。
+7. **高级设定弹窗**：宽 700→880，注意列 ~120→~300px，警告文字改换行（上一轮已做，本轮仍在）。
 
 ## 9. 一句话给下一个会话的建议
 

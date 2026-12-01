@@ -76,6 +76,9 @@
 - `SeriesUi.Chip` 内部已经处理点击；patch 里再判一次点击会被第一次吞掉（主菜单「点了没反应」就是它），用 `clickable: false`。
 - **页脚按钮别只靠 `Widgets.ButtonInvisible`**（= `GUI.Button`，要它自己吃到 MouseDown）：页面上的滚动视图会先吃掉 MouseDown，页脚就整片点不动（用户报的「卡死」）。`SeriesUi.Click` 用 `Event.rawType == MouseUp` + `Mouse.IsOver` 兜底，`rawType` 不是 `type`——事件被前面 Use() 过以后只有 rawType 还留着原值。
 - **同一方法上不要挂两个干同一件事的 prefix**：角色卡曾同时挂「画底板」和「画角色卡」，底板比卡片大 3px，那条 1px 灰线被当成「技能块右边多余的细边」查了两轮。
+- **面板的边用 `SeriesUi.PanelEdge`**（`Lerp(BGLight, 138灰, 0.45)`），不是 `BGDark`：BGDark 边在 BG 黑底上只差 7 点色阶，子面板没有轮廓，整页看起来就是「所有二级面板叠在一起」（用户 2026-12-01 图2/图6 的原话）。改的是 `SeriesUi.Panel` 一处，七个模组各带一份。
+- **`Window.windowRect` 在窗口自己的 GUI 回调里改不动**：`Window.OnGUI` 是 `windowRect = GUI.Window(ID, windowRect, ...)`，在 `DoWindowContents`/它的 prefix 里改会被返回值覆盖。要改窗口尺寸只能走 `InitialSize`（创建时读一次），除非把 `resizeable` 打开走 `resizeLaterRect`。
+- **页脚那行提示走 `Widgets.Label(Rect, TaggedString)` 重载**（`"Key".Translate()` 是 TaggedString），`(Rect,string)` 的补丁抓不到；补时小心别把 `Busy` 重入标志弄丢。
 - **按钮的边必须是 `HighlightGray(138)`**：本体按钮是 `Lerp(BG, 灰, 0.14)` 面 + 138 灰边；
   `BGDark(14)` 边在 `BG(21)` 上只差 7 点色阶，看着像 label（这是「所有按钮要看得见」的根因，不是缺底带）。
 - `CoreWidgets.Icon(name)` 只认作者图标集里的名字（`scroll`/`sliders`/`list`/`folder`/`pencil`…），
@@ -86,6 +89,19 @@
 - RimSaves 的**源码随工坊发布**（`…\294100\1713367505\Source\1.6\RimSaves.cs`）。它给
   `Dialog_FileList.DoWindowContents` 挂默认优先级 prefix 整幅自绘；主题化要挂 **priority 800** 的 prefix 抢在前面画背景、
   返回 true 让它继续画，作用域控件才能生效。**不要**给它加标题栏（它从 `inRect.AtZero()` 画，会被压住搜索框）。
+
+## 2.3 鸦液 × Living Waters 兼容（2026-12-01）
+
+- 源码 `src/RavenLiquidLWCompat/`，装机 `Mods/RavenLiquidLWCompat`，packageId `local.RavenLiquidLWCompat`。
+- 原理、证据链、未做项：`..\交接-2026-12-01-鸦液-LivingWaters兼容.md`。
+- LW 的判定入口是 `RimWorldRivers.WaterField.ClassifyRaw`（private static）：**没有 `waterDepthShader`
+  的水地形 = Marsh（沼泽）**，于是鸦液湖被盖一层深橄榄泥水、且拿不到湖泊层。渡鸦族的鸦液地形
+  刻意不写 `waterDepthShader`（它自己用 `Raven/LiquidSurface` 画），所以必然踩这个坑。
+- **不要**用 XML 改 `<waterBodyType>Other` 绕开：本体钓鱼/鱼群/水体追踪直接读这个字段
+  （`WaterBody.SetFishTypes`、`Designator_ZoneAdd_Fishing`），改了等于砍掉鸦液湖钓鱼。
+- LW 内部 **kind 4 = 海**（`seaDistance[i] = kind==4 ? 0 : 18`），别把鸦液标成 Other；
+  要“不画”就标成 0（None）。
+- 不启动游戏的验证：`_probe/RavenLWProbe`（反射目标 + Harmony 真绑定，2026-12-01 全过）。
 
 ## 3. 旧规矩（仍有效）
 

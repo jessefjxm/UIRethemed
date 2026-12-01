@@ -48,6 +48,9 @@ internal static class SeriesUi
         return GenUI.ContractedBy(rect, pad);
     }
 
+    /// <summary>The edge every panel carries: light enough to read on the window's black.</summary>
+    public static readonly Color PanelEdge = Color.Lerp(Theme.BGLight, Theme.HighlightGray, 0.45f);
+
     /// <summary>A block of the given colour with its own edge; the edge defaults to the series' BGDark.</summary>
     public static void Surface(Rect rect, Color fill, Color? edge = null, Corners corners = Corners.All)
     {
@@ -55,7 +58,7 @@ internal static class SeriesUi
         try
         {
             Rounded.Fill(rect, fill, corners);
-            Rounded.Border(rect, edge ?? Theme.BGDark, corners);
+            Rounded.Border(rect, edge ?? PanelEdge, corners);
         }
         finally
         {

@@ -41,6 +41,9 @@ internal static class SeriesUi
         return CoreWidgets.Panel(rect, title, icon, out bar, 0);
     }
 
+    /// <summary>The edge every panel carries: light enough to read on the window's black.</summary>
+    public static readonly Color PanelEdge = Color.Lerp(Theme.BGLight, Theme.HighlightGray, 0.45f);
+
     /// <summary>A panel: the lighter surface with a dark outline; returns the room inside it.</summary>
     public static Rect Panel(Rect rect, float pad = Pad)
     {
@@ -48,7 +51,10 @@ internal static class SeriesUi
         try
         {
             Rounded.Fill(rect, Theme.BGLight);
-            Rounded.Border(rect, Theme.BGDark);
+            // A BGDark edge on a BG window is a seven-point difference: the panel has no outline, so
+            // every block on a page reads as part of the same slab. A lighter edge gives each block
+            // its own card, which is what the sub-panels of a page have to look like.
+            Rounded.Border(rect, PanelEdge);
         }
         finally
         {

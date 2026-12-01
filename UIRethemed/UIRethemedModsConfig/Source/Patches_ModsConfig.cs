@@ -73,7 +73,10 @@ internal static class Patch_PageModsConfig_DoModList
         }
         try
         {
-            Rect panel = new Rect(modListArea.x - 5f, modListArea.y - 5f - Head, modListArea.width + 10f,
+            // The page puts its two columns four pixels apart, and a panel reaching five pixels out of
+            // each column then overlaps its neighbour by six: the pair read as one slab with a seam.
+            // The panels stop two pixels inside their columns instead, so the two cards have a gutter.
+            Rect panel = new Rect(modListArea.x + 2f, modListArea.y - 5f - Head, modListArea.width - 4f,
                 modListArea.height + 10f + Head);
             SeriesUi.Panel(panel, 5f);
             Rect head = new Rect(panel.x + 5f, panel.y + 5f, panel.width - 10f, Head - 6f);

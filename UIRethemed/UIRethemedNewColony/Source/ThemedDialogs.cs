@@ -109,8 +109,8 @@ internal static class DialogFrame
     }
 
     /// <summary>
-    /// The faction list is as tall as its rows: the game's fixed 684 px left a black band under the
-    /// last faction on a small world and pushed the close button out of reach on a larger one.
+    /// A faction list with few rows shrinks to them; a long one keeps the game's own height and
+    /// scrolls. Growing past the game's size was tried and fills the screen, which is worse.
     /// </summary>
     public static void FactionSize(ref Vector2 __result)
     {
@@ -126,11 +126,10 @@ internal static class DialogFrame
                 return;
             }
             // FactionUIUtility lays the list out from the window's own corner: 50 px of column
-            // captions, one text line, then 80 px per faction. The title bar is not added on top -
-            // the caption row already sits under it.
+            // captions, one text line, then 80 px per faction, then the foot.
             float content = 50f + Text.LineHeight + rows * 80f;
             float height = content + FooterHeight + 12f;
-            __result = new Vector2(__result.x, Mathf.Clamp(height, 360f, __result.y));
+            __result = new Vector2(__result.x, Mathf.Clamp(height, 380f, __result.y));
         }
         catch (Exception ex)
         {
@@ -263,7 +262,8 @@ internal static class DialogFrame
             {
                 // FactionUIUtility lays its list out from the window's own corner and only reads the
                 // size of the rect it is handed, so the plate and the list have to share one rect or
-                // the plate ends up a band wider than the scroll bar.
+                // the plate ends up a band wider than the scroll bar. The plate runs to the foot:
+                // stopping it at the list's viewport left a black band the scroll view does not paint.
                 float listHeight = inRect.height - TitleHeight - FooterHeight - 2f;
                 Rect list = new Rect(0f, TitleHeight, inRect.width, listHeight);
                 // The rows draw their own alt backgrounds; the plate under them is the page's own

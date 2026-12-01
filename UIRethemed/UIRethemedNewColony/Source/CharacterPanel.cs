@@ -318,8 +318,14 @@ internal static class TeamSkillPanel
     {
         try
         {
+            // The card above stops 21 px inside the page's own content origin; the summary lines up
+            // with it instead of running out to the window's edge, or the two read as one block.
+            if (rect.width > 260f)
+            {
+                rect = new Rect(rect.x + 17f, rect.y, rect.width - 34f, rect.height);
+            }
             Rounded.Fill(rect, Theme.BGLight);
-            Rounded.Border(rect, Theme.HighlightGray);
+            Rounded.Border(rect, SeriesUi.PanelEdge);
             Rect inner = rect.ContractedBy(10f);
             Theme.LabelTruncated(new Rect(inner.x, inner.y, inner.width, 30f), "TeamSkills".Translate().ToString(),
                 TextAnchor.MiddleLeft, Theme.TextBright, GameFont.Medium);
