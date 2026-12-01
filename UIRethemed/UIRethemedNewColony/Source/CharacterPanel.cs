@@ -41,7 +41,7 @@ internal static class CharacterPanel
             Background(leftBody, pawn);
             float used = leftBody.height - TraitBlockHeight(pawn) - Gap * 2f;
             left.y += leftBody.height + Gap;
-            if (left.y + Gap < rect.yMax)
+            if (pawn.story != null && pawn.story.traits.allTraits.Count > 0 && left.y + Gap < rect.yMax)
             {
                 Rect traits = new Rect(left.x, left.y, left.width, Mathf.Min(left.height, rect.yMax - left.y));
                 Block(traits, "Traits".Translate().ToString(), out Rect traitBody);

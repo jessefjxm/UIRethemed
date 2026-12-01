@@ -319,3 +319,28 @@ internal static class Patch_CharacterCardUtility_DrawCharacterCard_Themed
         return !CharacterPanel.Draw(rect, pawn);
     }
 }
+
+/// <summary>
+/// The character page writes "Health / Relations / ..." as plain titles over the game's own listings;
+/// in the theme they become the series' section headers so the right column matches the card.
+/// </summary>
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(TaggedString) })]
+internal static class Patch_Widgets_Label_Tagged
+{
+    private static bool Prefix(Rect rect, TaggedString label)
+    {
+        if (!NewColonyScope.On || label.RawText.NullOrEmpty())
+        {
+            return true;
+        }
+        string text = label.RawText.StripTags();
+        if (!(text == "Health".Translate().ToString() || text == "Relations".Translate().ToString() ||
+              text == "Possessions".Translate().ToString()))
+        {
+            return true;
+        }
+        float y = rect.y + 2f;
+        Theme.SectionHeader(ref y, rect.x, rect.width, text);
+        return false;
+    }
+}
