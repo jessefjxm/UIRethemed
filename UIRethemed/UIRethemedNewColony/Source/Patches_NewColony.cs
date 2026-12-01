@@ -393,3 +393,17 @@ internal static class Patch_Widgets_Label_String
         return false;
     }
 }
+
+/// <summary>The team skill summary, drawn by the theme.</summary>
+[HarmonyPatch(typeof(StartingPawnUtility), nameof(StartingPawnUtility.DrawSkillSummaries))]
+internal static class Patch_StartingPawnUtility_DrawSkillSummaries
+{
+    private static bool Prefix(Rect rect)
+    {
+        if (!NewColonyScope.On)
+        {
+            return true;
+        }
+        return !TeamSkillPanel.Draw(rect);
+    }
+}

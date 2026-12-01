@@ -236,6 +236,8 @@ internal static class CharacterPanel
         }
     }
 
+    internal static string IconName(SkillDef skill) => IconFor(skill);
+
     private static string IconFor(SkillDef skill)
     {
         switch (skill.defName)
@@ -278,5 +280,80 @@ internal static class CharacterPanel
             Failsafe.Caught(ex);
         }
         return list;
+    }
+}
+
+/// <summary>
+/// The team skill summary under the card: the game draws a small skill widget per cell, which reads
+/// as unlabelled glyphs at this size. The theme lists the same numbers - icon, name, value - in the
+/// page's own language instead.
+/// </summary>
+internal static class TeamSkillPanel
+{
+    public static bool Draw(Rect rect)
+    {
+        try
+        {
+            Rounded.Fill(rect, Theme.BGLight);
+            Rounded.Border(rect, Theme.HighlightGray);
+            Rect inner = rect.ContractedBy(10f);
+            Theme.LabelTruncated(new Rect(inner.x, inner.y, inner.width, 30f), "TeamSkills".Translate().ToString(),
+                TextAnchor.MiddleLeft, Theme.TextBright, GameFont.Medium);
+            float top = inner.y + 34f;
+            Rect grid = new Rect(inner.x, top, inner.width, Mathf.Max(20f, inner.yMax - top));
+
+            List<SkillDef> skills = DefDatabase<SkillDef>.AllDefsListForReading.FindAll(sd => sd.pawnCreatorSummaryVisible);
+            if (skills.Count == 0)
+            {
+                return true;
+            }
+            const int columns = 4;
+            int rows = Mathf.CeilToInt(skills.Count / (float)columns);
+            float cellWidth = grid.width / columns;
+            float cellHeight = grid.height / rows;
+            for (int i = 0; i < skills.Count; i++)
+            {
+                SkillDef skill = skills[i];
+                int column = i / rows;
+                int row = i % rows;
+                Rect cell = new Rect(grid.x + column * cellWidth, grid.y + row * cellHeight,
+                    cellWidth - 6f, Mathf.Min(cellHeight - 2f, 26f));
+                Pawn owner = BestOwner(skill);
+                int level = owner?.skills?.GetSkill(skill)?.Level ?? 0;
+                CoreWidgets.BarRow(cell, CoreWidgets.Icon(CharacterPanel.IconName(skill)), Theme.TextGreen,
+                    skill.LabelCap, Mathf.Min(90f, cell.width * 0.45f), level.ToString(), 26f, level / 20f, 6f);
+            }
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Failsafe.Caught(ex);
+            return false;
+        }
+    }
+
+    private static Pawn BestOwner(SkillDef skill)
+    {
+        Pawn best = null;
+        int bestLevel = -1;
+        List<Pawn> pawns = Find.GameInitData?.startingAndOptionalPawns;
+        if (pawns == null)
+        {
+            return null;
+        }
+        foreach (Pawn pawn in pawns)
+        {
+            if (pawn?.skills == null)
+            {
+                continue;
+            }
+            int level = pawn.skills.GetSkill(skill).Level;
+            if (level > bestLevel)
+            {
+                bestLevel = level;
+                best = pawn;
+            }
+        }
+        return best;
     }
 }
