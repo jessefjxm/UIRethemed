@@ -89,7 +89,7 @@ internal static class DialogFrame
             ? box.title
             : window is Dialog_MessageBox ? "Confirm".Translate().ToString() : TitleFor(window);
         CoreWidgets.TitleBar(new Rect(rect.x, rect.y, rect.width, TitleHeight), IconFor(window),
-            title, 0f, () => window.Close(), null, null, 0f);
+            title, 1f, () => window.Close(), null, null, 0f);
         SeriesUi.FooterBar(rect, FooterHeight);
         foot = new Rect(rect.x + SidePad, rect.yMax - FooterHeight, rect.width - SidePad * 2f, FooterHeight);
         body = new Rect(rect.x + SidePad, rect.y + TitleHeight + 12f, rect.width - SidePad * 2f,
@@ -168,6 +168,11 @@ internal static class DialogFrame
             // so the content is moved under the title bar rather than redrawn.
             if (__instance is Dialog_FactionDuringLanding)
             {
+                // The list gets the same panel the pages use, so it is a block and not rows on a table.
+                Rect list = new Rect(inRect.x + SidePad - 6f, inRect.y + TitleHeight + 2f,
+                    inRect.width - (SidePad - 6f) * 2f, inRect.height - TitleHeight - FooterHeight - 2f);
+                Rounded.Fill(list, Theme.BGLight);
+                Rounded.Border(list, Theme.HighlightGray);
                 inRect = new Rect(inRect.x + SidePad, inRect.y + TitleHeight + 8f,
                     inRect.width - SidePad * 2f, inRect.height - TitleHeight - FooterHeight - 8f);
                 Foot(__instance, foot, "Close".Translate().ToString(), 180f, false);

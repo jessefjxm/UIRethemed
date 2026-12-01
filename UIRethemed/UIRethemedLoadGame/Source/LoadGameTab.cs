@@ -88,8 +88,10 @@ internal static class LoadGameTab
     /// <summary>The dialog's foot: its name at the left, one chip at the right that closes it.</summary>
     public static void Footer(Rect window, string title, Action onClose)
     {
-        Rect footer = new Rect(window.x + SeriesUi.Pad, window.yMax - FooterHeight - 10f,
-            window.width - SeriesUi.Pad * 2f, FooterHeight);
+        const float fh = 38f;
+        SeriesUi.FooterBar(window, SeriesUi.FooterBand);
+        Rect footer = new Rect(window.x + SeriesUi.Pad, window.yMax - SeriesUi.FooterBand + (SeriesUi.FooterBand - fh) / 2f,
+            window.width - SeriesUi.Pad * 2f, fh);
         if (!title.NullOrEmpty())
         {
             Theme.LabelTruncated(new Rect(footer.x + 2f, footer.y, footer.width - 170f, footer.height), title,

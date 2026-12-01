@@ -250,8 +250,10 @@ internal static class ScenarioTab
     /// </summary>
     public static void Footer(Page_ScenarioEditor page, Rect window, string nextLabel, string midLabel, Action midAct)
     {
-        Rect footer = new Rect(window.x + SeriesUi.Pad, window.yMax - SeriesUi.FooterHeight - 12f,
-            window.width - SeriesUi.Pad * 2f, SeriesUi.FooterHeight);
+        SeriesUi.FooterBar(window, SeriesUi.FooterBand);
+        const float fh = 38f;
+        Rect footer = new Rect(window.x + SeriesUi.Pad, window.yMax - SeriesUi.FooterBand + (SeriesUi.FooterBand - fh) / 2f,
+            window.width - SeriesUi.Pad * 2f, fh);
         if (SeriesUi.Chip(new Rect(footer.x, footer.y, FooterWidth, footer.height), "Back".Translate().ToString()))
         {
             Back(page);

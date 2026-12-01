@@ -545,3 +545,20 @@ credits 列表为空，所以只剩标题行。与本系列无关。
 7. 图7 风格（分组标题 + 行 + 分隔线 + 绿点单选）：高级设定弹窗已按此实现 ✓
 
 `docs/` 补了三个新截图（advanced / factions / messagebox）。已交第五轮独立审核。
+
+### 7.22 第五轮审核的五条必改（2026-12-01 16:5x）
+
+审核结论「不能交付」，必改 5 条，处理如下：
+
+1. **CE 两个勾选框**（原以为没生效，其实是我自己画的 TickRow，位置压在标题栏）：
+   改为画在**标题栏内部**（`xMax-316 / y+9`，两颗并排），不再压内容与关闭按钮。
+2. **三个弹窗标题栏缺绿色下划线**：`CoreWidgets.TitleBar(..., age)` 传了 `0f`，`Accent()` 按 `age/0.4` 插值 → 不画。
+   改传 `1f`，弹窗标题栏现在与页面一致（截图确认「高级设定」「派系」都有绿线）。
+3. **底栏口径三套并存**：`SeriesUi` 统一 `FooterBand = 58`，按钮槽 = 58 带内居中 38px；
+   Scenario / Options / LoadGame 改用它，ModsConfig 的按钮 26 → 38。
+4. **派系列表无外框**：`DialogFrame` 里给列表加了 `BGLight` 面 + `138` 边（截图确认有一整块面板）。
+5. **LoadGame 两张 docs 图文相反**：已对调文件名（`loadgame.png` = RimSaves 那条，`loadgame-vanilla.png` = 原版窗口）。
+
+顺带：`SeriesUi` 六份重新同步，`FooterBarHeight`/`FooterBand`/`FooterSlot` 都在里面。
+
+待办（下一轮）：复验标题栏里的勾选框位置、Options/ModsConfig 新底栏；滚条、MessageBox 高度自适应、`(无)` 等细节留给打磨轮。

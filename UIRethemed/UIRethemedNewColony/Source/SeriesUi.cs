@@ -16,6 +16,19 @@ internal static class SeriesUi
     public const float ChipGap = 8f;
     public const float FooterHeight = 38f;
 
+    /// <summary>The foot every themed page shares: a 58 px band with 38 px buttons level in it.</summary>
+    public const float FooterBarHeight = 58f;
+
+    public const float FooterBand = FooterBarHeight;
+
+    /// <summary>A button slot, centred in the foot band.</summary>
+    public static Rect FooterSlot(Rect window, float width, float x)
+    {
+        const float height = 38f;
+        float y = window.yMax - FooterBand + (FooterBand - height) / 2f;
+        return new Rect(x, y, width, height);
+    }
+
     /// <summary>A window: the theme's fill and outline, at the whole window rect (margin is 0).</summary>
     public static void Window(Rect rect)
     {
@@ -189,9 +202,7 @@ internal static class SeriesUi
     /// A strip of the theme's surface along the bottom of a window, so the chips of its foot read as
     /// buttons instead of floating on the window's own fill.
     /// </summary>
-    public const float FooterBarHeight = 58f;
-
-    public static void FooterBar(Rect window, float height = FooterBarHeight)
+    public static void FooterBar(Rect window, float height = 58f)
     {
         Rect bar = new Rect(window.x, window.yMax - height, window.width, height);
         Rounded.Fill(bar, Theme.BGLight, Corners.Bottom);

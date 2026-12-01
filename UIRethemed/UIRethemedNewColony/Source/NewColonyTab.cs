@@ -186,7 +186,7 @@ internal static class NewColonyTab
         NewColonyScope.On = true;
         if (window is Page_ConfigureStartingPawns)
         {
-            DrawApparelToggles(main: PageMain(page, rect));
+            DrawApparelToggles(rect);
         }
     }
 
@@ -194,9 +194,9 @@ internal static class NewColonyTab
     /// The two switches the character page keeps for showing headgear and apparel, drawn in the
     /// theme's own ticks at the top right of the content area instead of over the title bar.
     /// </summary>
-    private static void DrawApparelToggles(Rect main)
+    private static void DrawApparelToggles(Rect window)
     {
-        if (!ModsConfig.IdeologyActive || main.width < 320f)
+        if (!ModsConfig.IdeologyActive || window.width < 480f)
         {
             return;
         }
@@ -209,14 +209,16 @@ internal static class NewColonyTab
                 return;
             }
             // The page owns the flags; the theme only draws and flips them.
-            Rect box = new Rect(main.xMax - 172f, main.y + 10f, 160f, 26f);
+            // In the title bar's own band, left of the gear and the close button: the page's top right
+            // is the theme's, and the switches belong with the window furniture, not over the content.
+            Rect box = new Rect(window.xMax - 316f, window.y + 9f, 92f, 24f);
             bool headValue = (bool)head.GetValue(Find.WindowStack.currentlyDrawnWindow);
             bool clothesValue = (bool)clothes.GetValue(Find.WindowStack.currentlyDrawnWindow);
             if (SeriesUi.TickRow(box, "ShowHeadgear".Translate().ToString(), ref headValue))
             {
                 head.SetValue(Find.WindowStack.currentlyDrawnWindow, headValue);
             }
-            box.y += 28f;
+            box.x += 104f;
             if (SeriesUi.TickRow(box, "ShowApparel".Translate().ToString(), ref clothesValue))
             {
                 clothes.SetValue(Find.WindowStack.currentlyDrawnWindow, clothesValue);

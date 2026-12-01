@@ -86,8 +86,9 @@ internal static class OptionsTab
                 "UIRethemedCore_OpenSettings".Translate().ToString(), 0f);
             float top = bar.yMax + 6f;
             Rect body = new Rect(inner.x, top, inner.width, inner.yMax - top);
-            Rect footer = new Rect(body.x, body.yMax - FooterHeight, body.width, FooterHeight);
-            Rect main = new Rect(body.x, body.y, body.width, body.height - FooterHeight - 6f);
+            Rect footer = new Rect(body.x, body.yMax - SeriesUi.FooterBand + (SeriesUi.FooterBand - 38f) / 2f,
+                body.width, 38f);
+            Rect main = new Rect(body.x, body.y, body.width, body.height - SeriesUi.FooterBand - 6f);
             Rect side = new Rect(main.x, main.y, SideWidth, main.height);
             Rect content = new Rect(side.xMax + 6f, main.y, main.xMax - side.xMax - 6f, main.height);
             Sidebar(window, side);

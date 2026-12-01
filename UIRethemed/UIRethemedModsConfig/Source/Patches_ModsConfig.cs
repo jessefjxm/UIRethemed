@@ -53,7 +53,7 @@ internal static class Patch_PageModsConfig_DoWindowContents
 [HarmonyPatch(typeof(Page_ModsConfig), "DoModList")]
 internal static class Patch_PageModsConfig_DoModList
 {
-    private const float Head = 26f;
+    private const float Head = 38f;
     private static int column;
 
     public static void ResetFrame()
