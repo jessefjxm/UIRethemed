@@ -85,8 +85,11 @@ internal static class DialogFrame
     public static void Shell(Window window, Rect rect, out Rect body, out Rect foot)
     {
         SeriesUi.Window(rect);
+        string title = window is Dialog_MessageBox box && !box.title.NullOrEmpty()
+            ? box.title
+            : window is Dialog_MessageBox ? "Confirm".Translate().ToString() : TitleFor(window);
         CoreWidgets.TitleBar(new Rect(rect.x, rect.y, rect.width, TitleHeight), IconFor(window),
-            TitleFor(window), 0f, () => window.Close(), null, null, 0f);
+            title, 0f, () => window.Close(), null, null, 0f);
         SeriesUi.FooterBar(rect, FooterHeight);
         foot = new Rect(rect.x + SidePad, rect.yMax - FooterHeight, rect.width - SidePad * 2f, FooterHeight);
         body = new Rect(rect.x + SidePad, rect.y + TitleHeight + 12f, rect.width - SidePad * 2f,
@@ -188,6 +191,7 @@ internal static class DialogFrame
     /// </summary>
     private static void MessageBox(Dialog_MessageBox box, Rect body, Rect foot)
     {
+        Color old = GUI.color;
         float buttons = 0f;
         Rect text = new Rect(body.x + 4f, body.y + 2f, body.width - 8f, body.height);
         if (box.image != null)
@@ -244,13 +248,10 @@ internal static class DialogFrame
         }
     }
 
+    /// <summary>A button that throws something away: the theme's own red accent, not a washed chip.</summary>
     private static bool Destructive(Rect rect, string label, bool expired)
     {
-        Color old = GUI.color;
-        GUI.color = expired ? new Color(1f, 0.42f, 0.42f) : new Color(1f, 0.42f, 0.42f, 0.5f);
-        bool hit = SeriesUi.Chip(rect, label);
-        GUI.color = old;
-        return hit;
+        return CoreWidgets.Button(rect, label, null, Theme.TextRed, expired, null, GameFont.Small, null, false, true);
     }
 
     /// <summary>

@@ -504,3 +504,20 @@ credits 列表为空，所以只剩标题行。与本系列无关。
 
 仍欠：创建角色页对 Character Editor 的反向覆盖（左上宇航员图标、右上两个勾选框、右下浮动按钮）、
 图7 那种分组在其它页面上的普及、提示框的实机验证。
+
+### 7.19 提示框、角色页与 Character Editor 的反向覆盖（2026-12-01 16:0x）
+
+1. **提示框（`Dialog_MessageBox`）实机验证通过**：标题栏（图标 +「确认」）、正文 16px 边距、底栏左右两颗按钮
+   垂直居中；主操作是绿色 primary，危险操作走 `Theme.TextRed`（截图：退出确认、污染地形确认）。
+   还修了一个只有实机才看得到的坑：`Widgets.LabelScrollable` 会遗留 `GUI.color`，导致后面的按钮发灰
+   ——画正文前保存、画按钮前还原。
+2. **创建角色页**：
+   - 原生「展示头饰 / 展示服装」两个勾选框原本画在窗口右上角（压标题栏），现在由主题改画在内容区右上，
+     用 `SeriesUi.TickRow`；原版 `DrawApparelOptions` 在作用域内跳过。
+   - **Character Editor** 的 `CEditor.AddCharacterEditorButton`（左上角宇航员图标 + 右下角浮动按钮）在作用域内跳过，
+     改由主题在底栏「返回」右侧提供一颗「角色编辑器」chip，通过反射 `CharacterEditor.CEditor.API` /
+     `StartEditor(Pawn)` 打开，不硬依赖那个 mod。
+3. 实机截图确认：标题栏正常、底栏三颗按钮等高居中、CE 的图标与浮动按钮不再出现。
+
+**待验证**：那颗「角色编辑器」chip（API 入口这一版才改对，还没实机跑到）；
+角色页的分区块边框（`DrawMenuSection` 已改成画主题面板）在这页的效果还要再看一次。

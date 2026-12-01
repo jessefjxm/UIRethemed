@@ -184,6 +184,48 @@ internal static class NewColonyTab
             () => Failsafe.Later(() => Find.WindowStack.Add(new Dialog_ModSettings(UIRethemedNewColonyMod.Instance))),
             "UIRethemedCore_OpenSettings".Translate().ToString(), 0f);
         NewColonyScope.On = true;
+        if (window is Page_ConfigureStartingPawns)
+        {
+            DrawApparelToggles(main: PageMain(page, rect));
+        }
+    }
+
+    /// <summary>
+    /// The two switches the character page keeps for showing headgear and apparel, drawn in the
+    /// theme's own ticks at the top right of the content area instead of over the title bar.
+    /// </summary>
+    private static void DrawApparelToggles(Rect main)
+    {
+        if (!ModsConfig.IdeologyActive || main.width < 320f)
+        {
+            return;
+        }
+        try
+        {
+            FieldInfo head = AccessTools.Field(typeof(Page_ConfigureStartingPawns), "renderHeadgear");
+            FieldInfo clothes = AccessTools.Field(typeof(Page_ConfigureStartingPawns), "renderClothes");
+            if (head == null || clothes == null)
+            {
+                return;
+            }
+            // The page owns the flags; the theme only draws and flips them.
+            Rect box = new Rect(main.xMax - 150f, main.y + 4f, 142f, 26f);
+            bool headValue = (bool)head.GetValue(Find.WindowStack.currentlyDrawnWindow);
+            bool clothesValue = (bool)clothes.GetValue(Find.WindowStack.currentlyDrawnWindow);
+            if (SeriesUi.TickRow(box, "ShowHeadgear".Translate().ToString(), ref headValue))
+            {
+                head.SetValue(Find.WindowStack.currentlyDrawnWindow, headValue);
+            }
+            box.y += 28f;
+            if (SeriesUi.TickRow(box, "ShowApparel".Translate().ToString(), ref clothesValue))
+            {
+                clothes.SetValue(Find.WindowStack.currentlyDrawnWindow, clothesValue);
+            }
+        }
+        catch (Exception ex)
+        {
+            Failsafe.Caught(ex);
+        }
     }
 
     /// <summary>
@@ -212,6 +254,14 @@ internal static class NewColonyTab
         if (SeriesUi.Chip(new Rect(rect.x + pad, y, w, h), "Back".Translate().ToString()))
         {
             Navigate(page, "CanDoBack", "DoBack");
+        }
+        if (page is Page_ConfigureStartingPawns && CharacterEditorBridge.Available)
+        {
+            Rect editor = new Rect(rect.x + pad + w + 10f, y, w, h);
+            if (SeriesUi.Chip(editor, "角色编辑器"))
+            {
+                CharacterEditorBridge.Open();
+            }
         }
         if (nextLabel != null)
         {

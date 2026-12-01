@@ -32,6 +32,7 @@ public class UIRethemedNewColonyMod : Mod
         }
         try
         {
+            CharacterEditorBridge.Apply(harmony);
             DialogFrame.Apply(harmony);
         }
         catch (System.Exception ex)
