@@ -259,7 +259,10 @@ internal static class NewColonyTab
         }
         if (page is Page_ConfigureStartingPawns && CharacterEditorBridge.Available)
         {
-            Rect editor = new Rect(rect.x + pad + w + 10f, y, w, h);
+            // The page centres its own xenotype button; the theme's editor chip sits right beside it so
+            // the pair reads as one centred group.
+            float midLeft = rect.x + rect.width / 2f - w / 2f;
+            Rect editor = new Rect(midLeft - w - 8f, y, w, h);
             if (SeriesUi.Chip(editor, "角色编辑器"))
             {
                 CharacterEditorBridge.Open();

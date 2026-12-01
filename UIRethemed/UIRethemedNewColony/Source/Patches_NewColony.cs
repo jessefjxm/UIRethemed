@@ -58,7 +58,10 @@ internal static class Patch_Page_GetMainRect
         {
             // GetMainRect already reserves 45 px for the page's own title line, which is where the
             // theme's title bar sits; adding the bar's height again left a 45 px empty band.
-            __result = GenUI.ContractedBy(__result, SeriesUi.Pad);
+            // A little more side room on the character page: its labels are drawn hard against the
+            // page's edge and read as if they were squeezed into the frame.
+            float side = __instance is Page_ConfigureStartingPawns ? SeriesUi.Pad + 6f : SeriesUi.Pad;
+            __result = GenUI.ContractedBy(__result, side);
         }
     }
 }
@@ -300,5 +303,19 @@ internal static class Patch_ConfigureStartingPawns_DrawXenotypeEditorButton
         {
             Failsafe.Caught(ex);
         }
+    }
+}
+
+/// <summary>The character page's card, drawn by the theme when the page is themed.</summary>
+[HarmonyPatch(typeof(CharacterCardUtility), nameof(CharacterCardUtility.DrawCharacterCard))]
+internal static class Patch_CharacterCardUtility_DrawCharacterCard_Themed
+{
+    private static bool Prefix(Rect rect, Pawn pawn)
+    {
+        if (!NewColonyScope.On)
+        {
+            return true;
+        }
+        return !CharacterPanel.Draw(rect, pawn);
     }
 }

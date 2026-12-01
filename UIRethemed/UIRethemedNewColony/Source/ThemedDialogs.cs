@@ -117,7 +117,7 @@ internal static class DialogFrame
     /// <summary>A centred button at the bottom of the foot; the height is the bar's, so it sits level.</summary>
     public static bool Foot(Window window, Rect foot, string label, float width, bool primary)
     {
-        Rect slot = new Rect(foot.center.x - width / 2f, foot.y + (foot.height - 38f) / 2f, width, 38f);
+        Rect slot = new Rect(foot.center.x - width / 2f, foot.y + (foot.height - 38f) / 2f - 6f, width, 38f);
         if (!(primary ? SeriesUi.Primary(slot, label) : SeriesUi.Chip(slot, label)))
         {
             return false;
@@ -199,7 +199,9 @@ internal static class DialogFrame
                 // The list gets the same panel the pages use, so it is a block and not rows on a table.
                 Rect list = new Rect(inRect.x + SidePad - 6f, inRect.y + TitleHeight + 2f,
                     inRect.width - (SidePad - 6f) * 2f, inRect.height - TitleHeight - FooterHeight - 2f);
-                Rounded.Fill(list, Theme.BGLight);
+                // The rows draw their own alt backgrounds; the plate under them stays the window colour
+                // so the part below the last row does not turn into a lighter grey block.
+                Rounded.Fill(list, Theme.BG);
                 Rounded.Border(list, Theme.HighlightGray);
                 inRect = new Rect(inRect.x + SidePad, inRect.y + TitleHeight + 8f,
                     inRect.width - SidePad * 2f, inRect.height - TitleHeight - FooterHeight - 8f);
@@ -236,9 +238,18 @@ internal static class DialogFrame
             text.height -= 280f;
         }
         text.height -= 8f;
-        Vector2 scroll = MessageBoxScroll.Get(box);
-        Widgets.LabelScrollable(text, box.text, ref scroll, false, false);
-        MessageBoxScroll.Set(box, scroll);
+        // Short texts get a plain label: a scrollbar next to two lines looks broken.
+        float needed = Text.CalcHeight(box.text, text.width - 16f);
+        if (needed <= text.height + 1f)
+        {
+            Widgets.Label(new Rect(text.x, text.y, text.width - 16f, text.height), box.text);
+        }
+        else
+        {
+            Vector2 scroll = MessageBoxScroll.Get(box);
+            Widgets.LabelScrollable(text, box.text, ref scroll, false, false);
+            MessageBoxScroll.Set(box, scroll);
+        }
 
         string a = box.buttonAText;
         float aw = 180f;
