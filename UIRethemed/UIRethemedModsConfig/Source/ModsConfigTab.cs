@@ -58,15 +58,17 @@ internal static class ModsConfigTab
     /// <summary>The window and its title bar; the page lays out below it.</summary>
     public static float BandTop = -1f;
 
+    public static float BandTopLocal = -1f;
+
     /// <summary>
     /// The page's own button row sits flush with its bottom edge; the theme pulls it up into the
     /// shared 58 px foot and gives it the same 38 px height as every other page.
     /// </summary>
     public static Rect Level(Rect rect)
     {
-        if (BandTop > 0f && rect.y >= BandTop - 8f)
+        if (BandTopLocal > 0f && rect.y >= BandTopLocal - 8f)
         {
-            return new Rect(rect.x, BandTop + (SeriesUi.FooterBand - 38f) / 2f, rect.width, 38f);
+            return new Rect(rect.x, BandTopLocal + (SeriesUi.FooterBand - 38f) / 2f, rect.width, 38f);
         }
         return rect;
     }

@@ -599,3 +599,12 @@ MOD 配置详情里「游戏版本 17,16,15,14,13,12」是**红色**：那是页
    `newcolony-pawns.png`（勾选框只一对、四颗按钮同排）、`loadgame*.png` 全部用当前构建重拍并拍到窗口底边。
 
 仍待补拍：`newcolony-messagebox.png`（审核说那张还是旧的）。
+
+### 7.26 最后一批证据与第七轮审核（2026-12-01 17:1x）
+
+- **MessageBox 高度自适应已实机验证**：退出确认框现在只有一行文字那么高（标题栏 + 正文 + 58px 底栏），
+  窗口下沿在画面内，危险操作按钮是主题红。`docs/newcolony-messagebox.png` 已更新。
+- **ModsConfig 底栏**：上一版的 `Level(rect)` 用窗口坐标比较，但页面自己的按钮行是在 `Widgets.BeginGroup(rect)` 里画的，
+  坐标空间不同所以没生效。改成同时记录 `BandTopLocal`（= BandTop - rect.y）并按 group 局部坐标比较；
+  已编译装机，**尚未截到新图**（这一条只有代码证据）。
+- 已交第七轮审核做最终判定。

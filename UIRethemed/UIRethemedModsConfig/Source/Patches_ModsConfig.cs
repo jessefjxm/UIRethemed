@@ -27,6 +27,9 @@ internal static class Patch_PageModsConfig_DoWindowContents
         {
             ModsConfigTab.Shell(rect, () => __instance.Close());
             ModsConfigTab.BandTop = rect.yMax - SeriesUi.FooterBand;
+            // The page draws its foot inside Widgets.BeginGroup(rect), so the band has to be kept in
+            // that local space as well as in window space.
+            ModsConfigTab.BandTopLocal = ModsConfigTab.BandTop - rect.y;
             // The page lays its columns out from (0,0); the theme moves that origin in so the lists,
             // the details and the button row keep a margin from the window's frame.
             rect = new Rect(rect.x + 16f, rect.y + 40f + 10f, rect.width - 32f, rect.height - 40f - 10f - 14f);
