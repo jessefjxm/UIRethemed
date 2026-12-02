@@ -36,27 +36,29 @@ internal static class CharacterPanel
             // longer drawn (CharacterPage lays this pane out), so the strip above the header is free
             // for the block's own second-level heading.
             SeriesUi.Surface(rect, Theme.BG, Color.Lerp(Theme.BG, Theme.HighlightGray, 0.45f));
-            Rect inner = new Rect(rect.x + 6f, rect.y + 6f, rect.width - 12f, rect.height - 12f);
-            Rect heading = new Rect(inner.x, inner.y, inner.width, 24f);
+            // The card's own layout, the one the player drew in the layout workbench: header strip on
+            // top, backstory and traits in the left column, skills filling the right one. The blocks
+            // are placed from the card's edges so the same numbers hold at any window size.
+            Rect heading = new Rect(rect.x + 10f, rect.y + 2f, rect.width - 20f, 24f);
             Headings.Secondary(heading, "user", "UIRethemedNewColony_Character".Translate().ToString());
-            float headerY = heading.yMax + 8f;
-            Header(new Rect(inner.x, headerY, inner.width, HeaderHeight), pawn);
+            Header(new Rect(rect.x + 10f, rect.y + 22f, rect.width - 20f, HeaderHeight), pawn);
 
-            float leftWidth = Mathf.Round(inner.width * 0.42f);
-            float columnY = headerY + HeaderHeight + Gap;
-            Rect left = new Rect(inner.x, columnY, leftWidth, inner.yMax - columnY);
-            Rect right = new Rect(left.xMax + Gap, left.y, inner.width - leftWidth - Gap, left.height);
-
-            // Left column: the pawn's backstory, then the traits under it; the skills fill the right
-            // column. The backstory block takes a fixed slice of the column and the traits block hugs
-            // its chips, so neither can push the other out of the card.
-            float bioHeight = Mathf.Clamp(120f + DisabledCount(pawn) * 8f, 150f, left.height * 0.5f);
-            Rect bio = new Rect(left.x, left.y, left.width, bioHeight);
+            const float PadLeft = 10f;
+            const float PadRight = 14f;
+            const float Bottom = 14f;
+            const float Top = 130f;
+            float bioW = Mathf.Min(208f, (rect.width - PadLeft - PadRight - Gap) * 0.5f);
+            Rect bio = new Rect(rect.x + PadLeft, rect.y + Top, bioW, 200f);
+            if (bio.yMax > rect.yMax - Bottom - 84f)
+            {
+                bio.height = Mathf.Max(84f, rect.yMax - Bottom - 84f - bio.y);
+            }
+            Rect traitsBlock = new Rect(rect.x + PadLeft, bio.yMax + Gap, bioW - 4f,
+                Mathf.Max(84f, rect.yMax - Bottom - bio.yMax - Gap));
+            Rect right = new Rect(bio.xMax + Gap, rect.y + Top, rect.xMax - PadRight - bio.xMax - Gap,
+                rect.yMax - Bottom - rect.y - Top);
             Block(bio, "Backstory".Translate().ToString(), out Rect bioBody);
             Background(bioBody, pawn);
-            float traitsHeight = Mathf.Clamp(34f + TraitChipsHeight(pawn, left.width - 16f), 84f,
-                Mathf.Max(84f, left.yMax - bio.yMax - Gap));
-            Rect traitsBlock = new Rect(left.x, bio.yMax + Gap, left.width, traitsHeight);
             Block(traitsBlock, "Traits".Translate().ToString(), out Rect traitBody);
             TraitChips(traitBody, pawn);
             Skills(right, pawn);
@@ -107,10 +109,10 @@ internal static class CharacterPanel
             Failsafe.Caught(ex);
         }
         float x = portrait.xMax + 10f;
-        Rect name = new Rect(x, rect.y + 2f, rect.width - HeaderHeight - 10f, 36f);
+        Rect name = new Rect(x, rect.y + 4f, rect.width - HeaderHeight - 10f, 36f);
         Theme.LabelTruncated(name, pawn.LabelShortCap, TextAnchor.MiddleLeft, Theme.TextBright, GameFont.Medium);
 
-        float chipY = rect.y + 42f;
+        float chipY = rect.yMax + 2f;
         string gender = pawn.gender == Gender.Female ? "Female".Translate().ToString() : "Male".Translate().ToString();
         x = ChipAt(x, chipY, "gender-" + (pawn.gender == Gender.Female ? "female" : "male"), gender);
         x = ChipAt(x, chipY, "calendar-dots", pawn.ageTracker.AgeBiologicalYears.ToString());
@@ -342,6 +344,12 @@ internal static class TeamSkillPanel
     /// <summary>Bottom of the card as last drawn, so the panel below never runs under it.</summary>
     public static float LastBottom;
 
+    /// <summary>
+    /// The exact rect the page worked out for the panel this frame (the player's layout); when it is
+    /// set the panel is drawn there and the old corner-fitting calculation is skipped.
+    /// </summary>
+    public static Rect? NextRect;
+
     /// <summary>The pawn the page has selected; its own share of each skill is the green part.</summary>
     private static Pawn Selected()
     {
@@ -380,13 +388,24 @@ internal static class TeamSkillPanel
             // of empty panel under the grid and a different gap on the right.
             Rect window = NewColonyTab.LastWindow;
             float height = 6f + 24f + 4f + rows * cellHeight + 6f;
-            Rect panel = new Rect(rect.x + 17f, rect.yMax - height, rect.width - 34f, height);
-            if (window.height > 1f)
+            Rect panel;
+            if (NextRect.HasValue)
             {
-                panel.xMax = Mathf.Min(panel.xMax, window.xMax - 10f);
-                // The page hands the summary a rect that stops well above the foot: the panel is
-                // moved down to ten pixels above the buttons instead, so the gap under it is gone.
-                panel.y = window.yMax - SeriesUi.FooterBarHeight - 10f - height;
+                // The player's layout: the page computes this rect from the window's grid.
+                panel = NextRect.Value;
+                NextRect = null;
+                height = panel.height;
+            }
+            else
+            {
+                panel = new Rect(rect.x + 17f, rect.yMax - height, rect.width - 34f, height);
+                if (window.height > 1f)
+                {
+                    panel.xMax = Mathf.Min(panel.xMax, window.xMax - 10f);
+                    // The page hands the summary a rect that stops well above the foot: the panel is
+                    // moved down to ten pixels above the buttons instead, so the gap under it is gone.
+                    panel.y = window.yMax - SeriesUi.FooterBarHeight - 10f - height;
+                }
             }
             LastTop = panel.y;
             LastHeight = height;
@@ -402,7 +421,13 @@ internal static class TeamSkillPanel
             Rounded.Border(panel, SeriesUi.PanelEdge);
             Rect head = new Rect(panel.x + 6f, panel.y + 6f, panel.width - 12f, 24f);
             Headings.Secondary(head, "users-three", "UIRethemedNewColony_TeamSkillTotal".Translate().ToString());
-            Rect grid = new Rect(panel.x + 10f, head.yMax + 4f, panel.width - 20f, rows * cellHeight);
+            float gridY = head.yMax + 4f;
+            float spare = panel.yMax - 8f - (gridY + rows * cellHeight);
+            if (spare > 4f)
+            {
+                gridY += Mathf.Min(spare, 10f);
+            }
+            Rect grid = new Rect(panel.x + 10f, gridY, panel.width - 20f, rows * cellHeight);
             float cellWidth = grid.width / columns;
             Pawn selected = Selected();
             List<Pawn> pawns = Find.GameInitData?.startingAndOptionalPawns;
@@ -535,29 +560,36 @@ internal static class CharacterPage
         Color oldColor = GUI.color;
         try
         {
-            Rect area = pane.ContractedBy(17f);
-            // The summary below is pinned to the window's corner and only as tall as its grid, so the
-            // card takes the room it frees instead of leaving a gap above it.
-            if (TeamSkillPanel.LastTop > area.y)
-            {
-                area.yMax = Mathf.Min(area.yMax, TeamSkillPanel.LastTop - 12f);
-            }
-            TeamSkillPanel.LastBottom = area.yMax;
-            if (area.width < 460f || area.height < 260f)
+            // The page grid the player laid out: list column, card, health/relations, then the team
+            // summary across the card and the right column, ten-odd pixels above the foot band.
+            Rect win = NewColonyTab.LastWindow;
+            float w = win.width > 200f ? win.width : pane.width + 140f;
+            float h = win.height > 200f ? win.height : pane.height + 127f;
+            const float Inset = 16f;
+            const float Top = 52f;
+            const float ListWidth = 134f;
+            const float CardWidth = 462f;
+            const float TeamHeight = 104f;
+            float cardX = Inset + ListWidth + Gutter;
+            float rightX = cardX + CardWidth + Gutter;
+            float rightW = w - Inset - rightX;
+            float teamBottom = h - SeriesUi.FooterBarHeight - 14f;
+            float cardBottom = teamBottom - TeamHeight - Gutter;
+            if (rightW < 180f || cardBottom - Top < 260f)
             {
                 return false;
             }
-            float cardWidth = Mathf.Min(530f, Mathf.Round(area.width * 0.55f));
-            Rect card = new Rect(area.x, area.y, cardWidth, area.height);
+            Rect card = new Rect(cardX, Top, CardWidth, cardBottom - Top);
+            Rect health = new Rect(rightX, Top, rightW, Mathf.Min(300f, (cardBottom - Top) * 0.62f));
+            Rect relations = new Rect(rightX, health.yMax + Gutter, rightW, cardBottom - health.yMax - Gutter);
             if (!CharacterPanel.Draw(card, pawn))
             {
                 return false;
             }
-            Rect right = new Rect(card.xMax + Gutter, area.y, area.xMax - card.xMax - Gutter, area.height);
-            if (right.width > 180f)
-            {
-                RightColumn(right, pawn);
-            }
+            RightColumn(health, relations, pawn);
+            TeamSkillPanel.LastBottom = cardBottom;
+            TeamSkillPanel.LastTop = teamBottom - TeamHeight;
+            TeamSkillPanel.NextRect = new Rect(cardX, cardBottom + Gutter, w - Inset - cardX, TeamHeight);
             return true;
         }
         catch (Exception ex)
@@ -573,7 +605,7 @@ internal static class CharacterPage
         }
     }
 
-    private static void RightColumn(Rect rect, Pawn pawn)
+    private static void RightColumn(Rect healthRect, Rect relationRect, Pawn pawn)
     {
         List<ThingDefCount> possessions = null;
         try
@@ -586,24 +618,23 @@ internal static class CharacterPage
         }
         bool relations = SocialCardUtility.AnyRelations(pawn);
         bool hasThings = possessions != null && possessions.Count > 0;
-        int blocks = 1 + (relations ? 1 : 0) + (hasThings ? 1 : 0);
-        float gap = 8f;
-        float height = (rect.height - gap * (blocks - 1)) / blocks;
+        const float gap = 8f;
 
-        Rect health = new Rect(rect.x, rect.y, rect.width, height);
+        Rect health = healthRect;
         Rect healthBody = Block(health, "first-aid", "Health".Translate().ToString());
 
-        float y = health.yMax + gap;
         Rect relationBlock = default(Rect);
-        if (relations)
-        {
-            relationBlock = new Rect(rect.x, y, rect.width, height);
-            y = relationBlock.yMax + gap;
-        }
         Rect thingsBlock = default(Rect);
         if (hasThings)
         {
-            thingsBlock = new Rect(rect.x, y, rect.width, height);
+            float half = (relationRect.height - gap) * 0.62f;
+            relationBlock = new Rect(relationRect.x, relationRect.y, relationRect.width, half);
+            thingsBlock = new Rect(relationRect.x, relationBlock.yMax + gap, relationRect.width,
+                relationRect.yMax - relationBlock.yMax - gap);
+        }
+        else
+        {
+            relationBlock = relationRect;
         }
         // The bodies are worked out before anything is drawn so one block never paints over another.
         Rect relationBody = relations ? Block(relationBlock, "chats", "Relations".Translate().ToString()) : default(Rect);
@@ -620,12 +651,14 @@ internal static class CharacterPage
         }
     }
 
-    /// <summary>A block: the series' second-level heading, then its body.</summary>
+    /// <summary>
+    /// A block: the same lifted panel and title strip the card's own blocks use, so health and
+    /// relations look like the blocks beside them instead of bare headings on the window body.
+    /// </summary>
     private static Rect Block(Rect rect, string icon, string title)
     {
-        Rect head = new Rect(rect.x, rect.y, rect.width, Head);
-        Headings.Secondary(head, icon, title);
-        return new Rect(rect.x, head.yMax + 6f, rect.width, rect.height - Head - 6f);
+        Rect body = CoreWidgets.Panel(rect, title, CoreWidgets.Icon(icon), out Rect bar, 0);
+        return new Rect(body.x + 8f, body.y + 6f, body.width - 16f, body.height - 10f);
     }
 
     private static void Things(Rect rect, List<ThingDefCount> items)
