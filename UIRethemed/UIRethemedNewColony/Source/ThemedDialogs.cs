@@ -107,6 +107,35 @@ internal static class DialogFrame
         __result = new Vector2(Mathf.Max(__result.x, 880f), __result.y);
     }
 
+    /// <summary>How many factions the list will draw, by the same rule it uses.</summary>
+    private static int FactionCount()
+    {
+        try
+        {
+            bool showAll = false;
+            Type utility = AccessTools.TypeByName("RimWorld.FactionUIUtility");
+            FieldInfo field = utility == null ? null : AccessTools.Field(utility, "showAll");
+            if (field != null && Prefs.DevMode)
+            {
+                showAll = Convert.ToBoolean(field.GetValue(null));
+            }
+            int count = 0;
+            foreach (Faction faction in Find.FactionManager.AllFactionsInViewOrder)
+            {
+                if ((!faction.IsPlayer && !faction.Hidden) || showAll)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+        catch (Exception ex)
+        {
+            Failsafe.Caught(ex);
+            return 0;
+        }
+    }
+
     public const float FooterHeight = 58f;
     public const float SidePad = 16f;
 
@@ -202,25 +231,29 @@ internal static class DialogFrame
             // so the content is moved under the title bar rather than redrawn.
             if (__instance is Dialog_FactionDuringLanding)
             {
-                // Three heights stack here, and the plate has to end on the third:
-                //   window             - what we hold
-                //   minus title bar and foot - the rect the list is handed
-                //   minus CloseButSize  - what FactionUIUtility actually draws in (it draws from the
-                //                         group's own corner, so this is also its bottom edge)
-                // The plate used to run to the rect we hand over, which left a strip of empty panel
-                // under the last row that the player reads as a hole. It now stops on the list's own
-                // bottom edge and the foot takes everything below it: no empty band, no clipped row.
+                // Three heights stack here: the window, the rect the list is handed (window minus
+                // title bar and foot), and what FactionUIUtility draws in (that rect minus
+                // CloseButSize). Its rows start one caption line below the group's origin and are a
+                // fixed 80 px, which on a short list leaves a band of empty panel under the last row
+                // - the hole the player kept pointing at, and the window cannot be made shorter after
+                // it opens. So the rows are spread to fill the panel instead: same row, more pitch.
                 Rect window = inRect;
                 float listHeight = window.height - TitleHeight - FooterHeight - 2f;
-                float plate = Mathf.Max(90f, listHeight - Window.CloseButSize.y - TitleHeight);
-                Rect list = new Rect(0f, TitleHeight, window.width, plate);
+                float rowsBottom = window.height - FooterHeight;
+                int rows = FactionCount();
+                float pitch = rows > 0
+                    ? Mathf.Clamp(Mathf.Floor((rowsBottom - 76f - 6f) / rows), 80f, 130f)
+                    : 80f;
+                Patch_FactionUIUtility_DrawFactionRow.Pitch = pitch;
+                // The list is a child panel: it keeps a margin from the window's frame on every side.
+                Rect list = new Rect(8f, TitleHeight + 2f, window.width - 16f, window.height - TitleHeight - 10f);
                 // The rows draw their own alt backgrounds; the plate under them is the page's own
                 // panel colour so the list reads as a block and not as rows on the window.
-                Rounded.Fill(list, Theme.BGLight, Corners.Top);
-                Rounded.Border(list, Theme.HighlightGray, Corners.Top);
-                // No footer strip: the pages do not have one either, and a strip in the same panel
-                // colour as the plate just looked like the list had not ended. What is left below the
-                // plate is the window's own surface, which is what every themed page does.
+                Rounded.Fill(list, Theme.BGLight);
+                Rounded.Border(list, Theme.HighlightGray);
+                // The foot is repainted over the panel's lower edge: whichever number the window ends
+                // up at, there is no strip left between the list and the button.
+                SeriesUi.FooterBar(window, FooterHeight);
                 inRect = new Rect(0f, 0f, window.width, listHeight);
                 Foot(__instance, foot, "Close".Translate().ToString(), 180f, false);
                 return true;
@@ -559,6 +592,24 @@ internal static class MessageBoxScroll
         catch
         {
             return 0f;
+        }
+    }
+}
+
+/// <summary>
+/// The faction rows keep the game's own drawing; only their pitch is the theme's, so a short list
+/// fills its panel instead of stopping early and leaving a band of nothing under the last row.
+/// </summary>
+[HarmonyPatch(typeof(FactionUIUtility), "DrawFactionRow")]
+internal static class Patch_FactionUIUtility_DrawFactionRow
+{
+    internal static float Pitch = 80f;
+
+    private static void Postfix(ref float __result)
+    {
+        if (NewColonyTab.On && Pitch > 80f)
+        {
+            __result = Pitch;
         }
     }
 }
