@@ -321,11 +321,18 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
 `SeriesUi.Radio(rect, chosen, disabled)` 画成主题的圆角方块，选中时中间填 `HighlightGreen`。
 实测：叙述者页「普通模式」点选后变绿。截图 `docs/newcolony-storyteller.png`。
 
+### 滑条：已改成主题样式（12-02 12:55 实机验证）
+
+`Widgets.HorizontalSlider` 用 **postfix 重绘**：原函数照旧处理拖拽与取值，主题只把它画出来的
+那条细线盖掉、按返回值重画「底槽 + 绿色进度 + 白滑块」。这样**拖拽行为一点没动**，也不用
+重写 `GUI.HorizontalSlider` 的交互。用 `DialogScope.On` 限定只在我们自己的对话框里生效。
+异象设置里三条滑条实测已是主题样式。截图 `docs/newcolony-anomaly.png`。
+
 ### 仍未做
 
 - 「选择AI故事叙述者」**页面本身**（`Page_SelectStoryteller` 的立绘列、难度单选）仍是原版控件；
   窗体和页脚是主题的，中间内容没接管。
-- 异象设置里的**滑条**仍是原版（`Listing_Standard.Slider`，本模组没接管——接管它的是 Options 那个模组）。
+- 叙述者左侧立绘列的**选中高亮框**是画在立绘纹理上的（美术层），不打算动。
 
 ## 8. 审核机制（用户很看重）
 
