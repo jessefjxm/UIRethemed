@@ -204,6 +204,19 @@ internal static class SeriesUi
         Theme.LabelTruncated(rect, text, TextAnchor.MiddleLeft, Theme.TextDim);
     }
 
+    /// <summary>A second-level heading: icon, words and a hairline, on the panel colour.</summary>
+    public static void Heading(Rect rect, string icon, string title)
+    {
+        Rounded.Fill(rect, Color.Lerp(Theme.BG, Theme.BGLight, 0.6f));
+        Color old = GUI.color;
+        GUI.color = Theme.TextDim;
+        GUI.DrawTexture(new Rect(rect.x + 4f, rect.center.y - 8f, 16f, 16f), CoreWidgets.Icon(icon));
+        GUI.color = old;
+        Theme.LabelTruncated(new Rect(rect.x + 26f, rect.y, rect.width - 30f, rect.height), title,
+            TextAnchor.MiddleLeft, Theme.TextBright);
+        Rounded.Fill(new Rect(rect.x, rect.yMax - 1f, rect.width, 1f), Theme.HighlightGray);
+    }
+
     /// <summary>
     /// A strip of the theme's surface along the bottom of a window, so the chips of its foot read as
     /// buttons instead of floating on the window's own fill.

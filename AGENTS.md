@@ -57,6 +57,12 @@
   `testdataAssign` 与 `testdataMainMenu` 的 `ModsConfig` 都已加入。
 - **Harmony 参数名**：这些 Page 的 `DoWindowContents` 参数名有 `rect` 也有 `inRect`，prefix 用位置参数 `Rect __0`；
   用命名参数会抛 `Parameter not found`（`PatchPages` 已逐页 try/catch）。
+- ⚠ **不要用 `harmony.PatchAll(assembly)`**（2026-12-02 真因）：一个类绑定失败（歧义重载就够）会让它
+  停在那一类，**后面所有 `[HarmonyPatch]` 类全部不挂**，表现为「改了实机完全没变化」。改成逐类
+  `harmony.CreateClassProcessor(type).Patch()` + 每类 try/catch；检测特性用
+  `GetCustomAttributes(typeof(HarmonyPatch), true).Length > 0`（`GetCustomAttribute<T>()` 在「一类挂两个特性」时会抛）。
+  同名多载的方法（`Widgets.HorizontalSlider`）必须写**完整参数表**。
+  实机「没变化」先查 `Player.log` 的 `could not apply its patches` / `patch class ... failed` / `Ambiguous match`。
 - 主菜单要**不带 autostart** 的档才能看到：`testdataMainMenu`（只有 Config/）；从游戏内退出到主菜单会卡清图。
 - `Page_ScenarioEditor` 没有 `PostOpen`（是 `PreOpen`）；patch 不存在的方法会让整个 `PatchAll` 失效——新模组都包 try/catch。
 - 游戏内「查看剧本」是 ScenarioAmender 的 `Page_MidGameEditor : Page_ScenarioEditor`，类型判断要用 `is`。

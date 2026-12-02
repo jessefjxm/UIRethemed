@@ -27,6 +27,9 @@ internal static class Patch_PageModsConfig_DoWindowContents
         {
             ModsConfigTab.Shell(rect, () => __instance.Close());
             SeriesUi.FooterBar(rect, SeriesUi.FooterBand);
+            // The band is a fill, so it paints over the window's own outline; without this the page
+            // ends in a flat strip with no frame under the bottom row of buttons.
+            Rounded.WindowBorder(rect, Corners.All);
             // The page lays its columns out from (0,0); the theme moves that origin in so the lists,
             // the details and the button row keep a margin from the window's frame.
             // Leave the foot band empty: the page lays its own button row out from the bottom edge of
@@ -129,7 +132,7 @@ internal static class Patch_PageModsConfig_DoModRow
 [HarmonyPatch(typeof(Page_ModsConfig), "DoModInfo")]
 internal static class Patch_PageModsConfig_DoModInfo
 {
-    private static void Prefix(Rect r)
+    private static void Prefix(ref Rect r)
     {
         if (!ModsConfigScope.On)
         {
@@ -137,8 +140,14 @@ internal static class Patch_PageModsConfig_DoModInfo
         }
         try
         {
-            // The details stop above the foot row, or the panel runs under the buttons.
-            SeriesUi.Panel(new Rect(r.x - 5f, r.y - 5f, r.width + 10f, r.height + 10f - 46f), 8f);
+            // The page starts the details at the group's own top; a panel drawn five pixels above it
+            // was clipped, which is why the card had no top corners. The group also moves down six
+            // pixels: the preview is drawn at the group's own y, so it used to cover the card's top
+            // edge and its corners. Shrinking the group puts the card's bottom clear of the foot
+            // band as well - the card used to run four pixels into it.
+            r.y += 6f;
+            r.height -= 22f;
+            SeriesUi.Panel(new Rect(r.x - 5f, r.y - 6f, r.width + 10f, r.height + 6f - 40f), 8f);
         }
         catch (Exception ex)
         {
@@ -275,6 +284,20 @@ internal static class Patch_Widgets_ButtonText
             __result = SeriesUi.Primary(rect, label);
             return false;
         }
+        // The details' two actions are laid out by the page's own WidgetRow, which stops flush with
+        // the card's right edge. The theme gives them their own small chips, one step in from the
+        // edge and a little lower than the name heading, so they read as part of the card instead of
+        // sitting on its border.
+        string disable = "Disable".Translate().ToString();
+        string enable = "Enable".Translate().ToString();
+        string more = "MoreActions".Translate().ToString();
+        if (label == disable || label == enable || label == more)
+        {
+            Rect chip = new Rect(rect.x - 8f, rect.y + 3f, rect.width - 2f, rect.height - 8f);
+            Texture2D icon = CoreWidgets.Icon(label == more ? "dots-three" : (label == enable ? "check-circle" : "prohibit"));
+            __result = SeriesUi.Chip(chip, label, icon);
+            return false;
+        }
         __result = SeriesUi.Chip(rect, label, null, active);
         return false;
     }
@@ -328,13 +351,36 @@ internal static class Patch_QuickSearchWidget_OnGUI
     }
 }
 
+/// <summary>
+/// The selected mod's name. The page draws it with the string overload of Widgets.Label (ModMetaData
+/// .Name is a string), so the heading is drawn here rather than in the TaggedString patch.
+/// </summary>
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(string) })]
+internal static class Patch_Widgets_Label_String
+{
+    private static bool Prefix(Rect rect, string label)
+    {
+        if (!ModsConfigScope.On || label.NullOrEmpty())
+        {
+            return true;
+        }
+        if (Text.Font == GameFont.Medium && Mathf.Approximately(rect.height, 40f) && rect.width > 200f &&
+            !label.Contains("\n"))
+        {
+            SeriesUi.Heading(new Rect(rect.x, rect.y, rect.width, 34f), "package", label.StripTags());
+            return false;
+        }
+        return true;
+    }
+}
+
 /// <summary>The page's own "Disabled / Enabled" labels are replaced by the panel heading strips.</summary>
 [HarmonyPatch(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(TaggedString) })]
 internal static class Patch_Widgets_Label_Tagged
 {
     // The patched method takes a TaggedString; the prefix must take the same type or Harmony
     // refuses to bind the argument (and then the whole PatchAll is lost).
-    private static bool Prefix(TaggedString label)
+    private static bool Prefix(Rect rect, TaggedString label)
     {
         if (!ModsConfigScope.On)
         {
@@ -345,6 +391,18 @@ internal static class Patch_Widgets_Label_Tagged
         {
             return true;
         }
-        return !(text == "Disabled".Translate().ToString() || text == "Enabled".Translate().ToString());
+        if (text == "Disabled".Translate().ToString() || text == "Enabled".Translate().ToString())
+        {
+            return false;
+        }
+        // The selected mod's name is the page's only Medium-font label in a 40 px line. The theme
+        // draws that line as a second-level heading instead of the game's plain title.
+        if (Text.Font == GameFont.Medium && Mathf.Approximately(rect.height, 40f) && rect.width > 200f &&
+            !text.Contains("\n"))
+        {
+            SeriesUi.Heading(new Rect(rect.x, rect.y, rect.width, 34f), "package", text);
+            return false;
+        }
+        return true;
     }
 }

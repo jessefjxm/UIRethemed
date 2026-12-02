@@ -537,8 +537,14 @@ internal static class Patch_Widgets_RadioButtonDraw
 /// <summary>
 /// The slider, in the theme's shapes. The game's own drawing stays in charge of the drag - this only
 /// repaints over the track it left behind, so grabbing and dragging behave exactly as before.
+/// The overload has to be named by its full parameter list: Widgets has two HorizontalSlider methods,
+/// and a bare name throws an ambiguous match that used to abort every patch class after this one.
 /// </summary>
-[HarmonyPatch(typeof(Widgets), nameof(Widgets.HorizontalSlider))]
+[HarmonyPatch(typeof(Widgets), "HorizontalSlider", new[]
+{
+    typeof(Rect), typeof(float), typeof(float), typeof(float), typeof(bool),
+    typeof(string), typeof(string), typeof(string), typeof(float)
+})]
 internal static class Patch_Widgets_HorizontalSlider
 {
     private static void Postfix(Rect rect, float value, float min, float max, ref float __result)

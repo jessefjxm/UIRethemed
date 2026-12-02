@@ -1,3 +1,5 @@
+using System;
+using System.Reflection;
 using HarmonyLib;
 using UIRethemed.Core;
 using UnityEngine;
@@ -24,7 +26,26 @@ public class UIRethemedNewColonyMod : Mod
         Harmony harmony = new Harmony(HarmonyId);
         try
         {
-            harmony.PatchAll(typeof(UIRethemedNewColonyMod).Assembly);
+            // One patch class that cannot bind (an ambiguous method name is enough) used to take the
+            // rest of the list down with it: PatchAll stops at the first throwing class. Applying the
+            // classes one by one means a bad one costs only itself.
+            foreach (Type type in typeof(UIRethemedNewColonyMod).Assembly.GetTypes())
+            {
+                // Some classes carry more than one [HarmonyPatch] attribute (a target and a method,
+                // for instance), so this must count them rather than ask for a single one.
+                if (type.GetCustomAttributes(typeof(HarmonyPatch), true).Length == 0)
+                {
+                    continue;
+                }
+                try
+                {
+                    harmony.CreateClassProcessor(type).Patch();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("[UI Rethemed - New Colony] patch class " + type.Name + " failed: " + ex);
+                }
+            }
         }
         catch (System.Exception ex)
         {

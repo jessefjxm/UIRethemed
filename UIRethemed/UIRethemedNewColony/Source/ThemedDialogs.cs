@@ -256,27 +256,21 @@ internal static class DialogFrame
                     inRect.width - SidePad * 2f, inRect.height - TitleHeight - 20f + eaten);
                 return true;
             }
-            if (__instance is Dialog_FactionDuringLanding)
+            if (__instance is Dialog_FactionDuringLanding faction)
             {
                 // The list draws from the group's own corner: a 50 px caption strip, one text line,
-                // then 80 px a row, and it stops at (rect height - CloseButSize). So with the window
-                // at H, the rows end at H - 98; the old fixed 684 left 80 px of nothing under a short
-                // list. FactionSize sizes the window to the rows (174 + 80 each), which puts the last
-                // row exactly on the foot; this only has to hand the list the room below its title bar.
+                // then 80 px a row, and it stops at (rect height - CloseButSize). The theme gives it a
+                // plate from the title bar to the foot band, paints the column headings over the
+                // game's caption strip once the list is drawn (FactionBar), and gives the window the
+                // exact height the rows need, so a short list has no scroll bar to sit anywhere.
                 Rect window = inRect;
-                Rounded.Fill(new Rect(8f, TitleHeight + 2f, window.width - 16f, window.height - TitleHeight - FooterHeight - 6f),
-                    Theme.BGLight);
-                Rounded.Border(new Rect(8f, TitleHeight + 2f, window.width - 16f, window.height - TitleHeight - FooterHeight - 6f),
-                    Theme.HighlightGray);
-                // The list's own caption row sits inside the plate but only its right end carries text,
-                // which read as an empty bar above the first faction. A secondary heading fills it the
-                // way every other panel in the theme does.
-                Headings.Secondary(new Rect(14f, TitleHeight + 6f, window.width - 28f, 26f), "users-three",
-                    "Factions".Translate().ToString());
-                // The list stops at (height - CloseButSize), so handing it the window minus 18 px puts
-                // its last row exactly on the foot band instead of 40 px above it.
-                // The list's own bottom is (rect height - CloseButSize); four px above it keeps the
-                // rows clear of the panel's lower border, which used to show a sliver of content.
+                Rect plate = new Rect(8f, TitleHeight + 2f, window.width - 16f,
+                    window.height - TitleHeight - FooterHeight - 6f);
+                Rounded.Fill(plate, Theme.BGLight);
+                Rounded.Border(plate, Theme.HighlightGray);
+                FactionBar.Remember(faction, window, plate);
+                // The list stops at (height - CloseButSize), so handing it the window minus 26 px puts
+                // its bottom just inside the plate instead of leaving a sliver of content below it.
                 inRect = new Rect(0f, 0f, window.width, window.height - 26f);
                 Foot(__instance, foot, "Close".Translate().ToString(), 180f, false);
                 return true;
@@ -523,8 +517,20 @@ internal static class DialogFrame
         return Widgets.ButtonInvisible(row);
     }
 
-    public static Exception FrameFinalizer(Exception __exception)
+    public static Exception FrameFinalizer(Window __instance, Exception __exception)
     {
+        try
+        {
+            if (__instance is Dialog_FactionDuringLanding)
+            {
+                FactionBar.Draw();
+            }
+        }
+        catch (Exception ex)
+        {
+            Failsafe.Caught(ex);
+        }
+        FactionBar.Drawing = false;
         DialogScope.On = false;
         Theme.Reset();
         return __exception;
@@ -628,9 +634,10 @@ internal static class MessageBoxScroll
 [HarmonyPatch(typeof(Dialog_FactionDuringLanding), "InitialSize", MethodType.Getter)]
 internal static class Patch_DialogFaction_InitialSize
 {
-    // 50 px captions + one text line + CloseButSize, plus the 58 px foot: with the window at this
-    // height the list's rows end exactly where the foot band starts.
-    private const float Above = 50f + 26f + 40f + 18f;
+    // 76 px from the window's top to the first row (50 px caption strip + one text line), the
+    // CloseButSize the dialog always subtracts, and the 26 px the themed frame keeps for its foot.
+    // With the window at this height the rows fill the plate exactly and no scroll bar is needed.
+    private const float Above = 76f + 40f + 26f;
 
     private static void Postfix(ref Vector2 __result)
     {
@@ -646,10 +653,10 @@ internal static class Patch_DialogFaction_InitialSize
                 return;
             }
             float height = Above + rows * 80f;
-            // Never taller than the game's own window: a list that needs more rows than fit just
-            // scrolls, and a scrolling viewport is always full, so there is no band to leave either.
-            float max = Mathf.Min(__result.y, UI.screenHeight - 110f);
-            __result = new Vector2(__result.x, Mathf.Clamp(height, 380f, max));
+            // A list that fits the screen should not get a scroll bar just because the game's own
+            // window was 684 tall; only the screen limits it. Past that the list scrolls, as before.
+            float max = UI.screenHeight - 110f;
+            __result = new Vector2(__result.x, Mathf.Clamp(height, 380f, Mathf.Max(380f, max)));
         }
         catch (Exception ex)
         {
@@ -659,9 +666,10 @@ internal static class Patch_DialogFaction_InitialSize
 }
 
 /// <summary>
-/// FactionUIUtility lays its scroll view out from the group's own corner, so its scroll bar lands on
-/// the panel's border. Handing it a narrower rect moves the bar inside the panel. It lives out here
-/// rather than beside the dialog's own parts because a nested patched class is easy to leave out.
+/// FactionUIUtility lays its scroll view out from the group's own corner, so its scroll bar landed on
+/// the panel's border. The theme draws its own bar (FactionBar) and hides the game's; handing the
+/// list a narrower rect keeps the rows clear of the theme's bar. It lives out here rather than beside
+/// the dialog's own parts because a nested patched class is easy to leave out.
 /// </summary>
 [HarmonyPatch(typeof(FactionUIUtility), nameof(FactionUIUtility.DoWindowContents))]
 internal static class Patch_FactionUIUtility_FillRect
@@ -674,14 +682,199 @@ internal static class Patch_FactionUIUtility_FillRect
         }
         try
         {
-                // RimWorld's BeginScrollView draws the bar to the RIGHT of the rect it is given, 16 px
-            // wide, so the rect has to lose that 16 px plus the margin the bar keeps from the panel's
-            // border. Shrinking by the bar's width alone leaves it straddling the border.
-            fillRect = new Rect(fillRect.x, fillRect.y, Mathf.Max(200f, fillRect.width - 44f), fillRect.height);
+            // The theme's bar sits 8 px inside the plate's right edge and is 12 px wide; the rows
+            // stop 36 px before the window's right edge so nothing runs under it.
+            FactionBar.Drawing = true;
+            fillRect = new Rect(fillRect.x, fillRect.y, Mathf.Max(200f, fillRect.width - 36f), fillRect.height);
         }
         catch (Exception ex)
         {
             Failsafe.Caught(ex);
+        }
+    }
+
+    private static void Postfix()
+    {
+        FactionBar.Drawing = false;
+    }
+}
+
+/// <summary>
+/// The list's own rows are drawn by the game; only its scroll bar is replaced by the theme's, so the
+/// game's bar is switched off for exactly that one scroll view.
+/// </summary>
+[HarmonyPatch(typeof(Widgets), "BeginScrollView")]
+internal static class Patch_Widgets_BeginScrollView
+{
+    private static void Prefix(ref bool showScrollbars)
+    {
+        if (FactionBar.Drawing && DialogScope.On)
+        {
+            showScrollbars = false;
+        }
+    }
+}
+
+/// <summary>
+/// The rows' alternating tint stops where the view rect stops; the theme's bar is further right, so
+/// that tint is widened to reach the plate's edge instead of ending in a seam under the bar.
+/// </summary>
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.DrawLightHighlight))]
+internal static class Patch_Widgets_DrawLightHighlight_Faction
+{
+    private static void Prefix(ref Rect rect)
+    {
+        if (FactionBar.Drawing)
+        {
+            rect.width += 40f;
+        }
+    }
+}
+
+/// <summary>
+/// The faction list's header row and its scroll bar. The game's caption strip ("EnemyOf" and an empty
+/// bar) is painted over after the list has drawn, with the theme's secondary headings spread over the
+/// columns; the bar is drawn from the plate's own top edge, inside its right border, and drives the
+/// list's own scroll position.
+/// </summary>
+internal static class FactionBar
+{
+    private const float BarWidth = 12f;
+    private const float BarInset = 8f;
+    private const float BarTop = 6f;
+
+    /// <summary>True only while FactionUIUtility draws, so the game's scroll bar can be skipped.</summary>
+    internal static bool Drawing;
+
+    private static bool pending;
+    private static Dialog_FactionDuringLanding dialog;
+    private static Rect window;
+    private static Rect plate;
+    private static bool dragging;
+    private static float grab;
+
+    private static readonly FieldInfo ScrollField =
+        AccessTools.Field(typeof(Dialog_FactionDuringLanding), "scrollPosition");
+
+    private static readonly FieldInfo HeightField =
+        AccessTools.Field(typeof(Dialog_FactionDuringLanding), "scrollViewHeight");
+
+    public static void Remember(Dialog_FactionDuringLanding instance, Rect windowRect, Rect plateRect)
+    {
+        dialog = instance;
+        window = windowRect;
+        plate = plateRect;
+        pending = true;
+        Drawing = false;
+    }
+
+    public static void Draw()
+    {
+        if (!pending || dialog == null || ScrollField == null || HeightField == null)
+        {
+            pending = false;
+            return;
+        }
+        pending = false;
+        Drawing = false;
+
+        Rect head = new Rect(plate.x + 1f, plate.y + 1f, plate.width - 2f, 33f);
+        Rounded.Fill(head, Color.Lerp(Theme.BG, Theme.BGLight, 0.6f));
+        // The columns are the ones DrawFactionRow uses: name block (90..390), info (40), ideo (60),
+        // relation (70), natural goodwill (54), then the hostile factions. The headings keep those
+        // widths; the wide name and enemy headings get the icons, the narrow ones the same band and
+        // hairline without one.
+        Headings.Secondary(new Rect(plate.x + 6f, head.y, 396f, head.height), "users-three",
+            "Factions".Translate().ToString());
+        float x = 430f;
+        if (ModsConfig.IdeologyActive && !Find.IdeoManager.classicMode)
+        {
+            Column(new Rect(x, head.y, 62f, head.height), "atom", "Ideo".Translate().ToString());
+            x += 62f;
+        }
+        Column(new Rect(x, head.y, 70f, head.height), "handshake", "Relations".Translate().ToString());
+        x += 70f;
+        // "Goodwill" needs three words' room plus its icon; the heading is allowed to run a little
+        // into the enemy column, which starts where the row's icons do.
+        Column(new Rect(x, head.y, 78f, head.height), "heart", "Goodwill".Translate().ToString());
+        x += 78f;
+        Column(new Rect(x, head.y, Mathf.Max(80f, plate.xMax - 6f - x), head.height), "skull",
+            "EnemyOf".Translate().ToString().TrimEnd(':', '：'));
+        Rounded.Border(plate, Theme.HighlightGray);
+        Bar();
+    }
+
+    /// <summary>A heading that is allowed to be narrower than an icon plus its words.</summary>
+    private static void Column(Rect rect, string icon, string title)
+    {
+        Rounded.Fill(rect, Color.Lerp(Theme.BG, Theme.BGLight, 0.6f));
+        float textX = rect.x + 8f;
+        if (icon != null)
+        {
+            Color old = GUI.color;
+            GUI.color = Theme.TextDim;
+            GUI.DrawTexture(new Rect(rect.x + 4f, rect.center.y - 8f, 16f, 16f), CoreWidgets.Icon(icon));
+            GUI.color = old;
+            textX = rect.x + 26f;
+        }
+        Theme.LabelTruncated(new Rect(textX, rect.y, Mathf.Max(0f, rect.xMax - textX - 4f), rect.height),
+            title, TextAnchor.MiddleLeft, Theme.TextBright);
+        Rounded.Fill(new Rect(rect.x, rect.yMax - 1f, rect.width, 1f), Theme.HighlightGray);
+    }
+
+    private static void Bar()
+    {
+        float content = Convert.ToSingle(HeightField.GetValue(dialog));
+        // The list's viewport: from the first row to the rect the dialog hands FactionUIUtility
+        // (window height - 26 - 40), measured from the window's top.
+        float viewH = window.height - 26f - 40f - 76f;
+        float trackH = plate.height - BarTop * 2f;
+        if (content <= viewH + 0.5f || viewH <= 40f || trackH <= 40f)
+        {
+            return;
+        }
+        Vector2 pos = (Vector2)ScrollField.GetValue(dialog);
+        float thumbH = Mathf.Min(trackH, Mathf.Max(30f, Mathf.Round(trackH * viewH / content)));
+        float span = Mathf.Max(0.01f, content - viewH);
+        float t = Mathf.Clamp01(pos.y / span);
+        Rect track = new Rect(plate.xMax - BarInset - BarWidth, plate.y + BarTop, BarWidth, trackH);
+        Rect thumb = new Rect(track.x, track.y + (trackH - thumbH) * t, BarWidth, thumbH);
+        Rounded.Fill(track, Theme.BGDark);
+        Rounded.Fill(thumb, Color.Lerp(Theme.HighlightGray, Theme.BGLight, 0.2f));
+        Rounded.Border(thumb, Theme.HighlightGray);
+
+        // The game's bar is off for this list, so this one has to drag it too. The list's own scroll
+        // position is the only state: the thumb is a view of it, never a second copy.
+        Event e = Event.current;
+        if (e == null)
+        {
+            return;
+        }
+        Rect hit = new Rect(track.x - 4f, track.y, track.width + 8f, track.height);
+        if (e.type == EventType.MouseDown && e.button == 0 && hit.Contains(e.mousePosition))
+        {
+            if (thumb.Contains(e.mousePosition))
+            {
+                dragging = true;
+                grab = e.mousePosition.y - thumb.y;
+            }
+            else
+            {
+                pos.y = Mathf.Clamp01((e.mousePosition.y - track.y - thumbH / 2f) / Mathf.Max(1f, trackH - thumbH)) * span;
+                ScrollField.SetValue(dialog, pos);
+            }
+            e.Use();
+        }
+        else if (dragging && e.type == EventType.MouseDrag && e.button == 0)
+        {
+            float y = e.mousePosition.y - grab - track.y;
+            pos.y = Mathf.Clamp01(y / Mathf.Max(1f, trackH - thumbH)) * span;
+            ScrollField.SetValue(dialog, pos);
+            e.Use();
+        }
+        else if (e.type == EventType.MouseUp)
+        {
+            dragging = false;
         }
     }
 }
