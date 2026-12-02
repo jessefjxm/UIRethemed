@@ -200,24 +200,28 @@ internal static class DialogFrame
             }
             // The faction list keeps the game's own rows: it is a scroll view of many custom cells,
             // so the content is moved under the title bar rather than redrawn.
-            if (__instance is Dialog_FactionDuringLanding faction)
+            if (__instance is Dialog_FactionDuringLanding)
             {
-                // FactionUIUtility lays its list out from the window's own corner and only reads the
-                // size of the rect it is handed, so the plate and the list have to share one rect.
-                // The plate stops at the last row and the foot takes the rest: a plate that ran on to
-                // the window's edge under a short list left a band of empty panel the player read as
-                // a hole, and the window cannot be made shorter after it opens.
-                float listHeight = inRect.height - TitleHeight - FooterHeight - 2f;
-                // The plate runs to the foot. Stopping it at the list's viewport instead cut the
-                // last faction in half: the list's rows are laid out from the window's own corner,
-                // not from below the title bar, so the two do not line up.
-                float plate = listHeight;
-                Rect list = new Rect(0f, TitleHeight, inRect.width, plate);
+                // Three heights stack here, and the plate has to end on the third:
+                //   window             - what we hold
+                //   minus title bar and foot - the rect the list is handed
+                //   minus CloseButSize  - what FactionUIUtility actually draws in (it draws from the
+                //                         group's own corner, so this is also its bottom edge)
+                // The plate used to run to the rect we hand over, which left a strip of empty panel
+                // under the last row that the player reads as a hole. It now stops on the list's own
+                // bottom edge and the foot takes everything below it: no empty band, no clipped row.
+                Rect window = inRect;
+                float listHeight = window.height - TitleHeight - FooterHeight - 2f;
+                float plate = Mathf.Max(90f, listHeight - Window.CloseButSize.y - TitleHeight);
+                Rect list = new Rect(0f, TitleHeight, window.width, plate);
                 // The rows draw their own alt backgrounds; the plate under them is the page's own
                 // panel colour so the list reads as a block and not as rows on the window.
                 Rounded.Fill(list, Theme.BGLight, Corners.Top);
                 Rounded.Border(list, Theme.HighlightGray, Corners.Top);
-                inRect = new Rect(0f, 0f, inRect.width, listHeight);
+                // No footer strip: the pages do not have one either, and a strip in the same panel
+                // colour as the plate just looked like the list had not ended. What is left below the
+                // plate is the window's own surface, which is what every themed page does.
+                inRect = new Rect(0f, 0f, window.width, listHeight);
                 Foot(__instance, foot, "Close".Translate().ToString(), 180f, false);
                 return true;
             }
