@@ -53,7 +53,11 @@ internal static class Patch_DialogFileList_DoWindowContents
                 // RimSaves lays its own panels out from the bottom, so it keeps the full height below
                 // the title bar: shrinking it pulled its folder button up on top of the info text. The
                 // theme's foot is then drawn without a band, or it would cover that button.
-                inRect = new Rect(0f, 0f, window.width - 16f, window.height - 56f);
+                // Full height: RimSaves derives its bottom area (the name field / save / cancel row)
+                // from this rect, and the info panel is what is left between the preview and that row.
+                // Handing it 56 px less squeezed the info panel to about 85 px, so the preview text
+                // ran out of the panel and over the buttons below it.
+                inRect = new Rect(0f, 0f, window.width - 16f, window.height);
                 bandless = true;
             }
             else

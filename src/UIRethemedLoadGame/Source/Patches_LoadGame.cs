@@ -1,0 +1,283 @@
+using System;
+using HarmonyLib;
+using RimWorld;
+using UIRethemed.Core;
+using UnityEngine;
+using Verse;
+
+namespace UIRethemedLoadGame;
+
+/// <summary>
+/// The load / save dialog's frame. It runs before RimSaves' own prefix (which draws the whole dialog
+/// itself and returns false), so the theme draws the window and title bar first, hands RimSaves the
+/// room below the title bar, and lets it draw every row and button exactly as it always did.
+/// </summary>
+[HarmonyPatch(typeof(Dialog_FileList), "DoWindowContents")]
+internal static class Patch_DialogFileList_DoWindowContents
+{
+    private static Dialog_FileList footerOn;
+    private static Rect footerRect;
+    private static bool bandless;
+    private static bool shifted;
+    private static Action footerClose;
+
+    [HarmonyPriority(800)]
+    private static bool Prefix(Dialog_FileList __instance, ref Rect inRect)
+    {
+        if (!LoadGameTab.Themed(__instance))
+        {
+            return true;
+        }
+        __instance.doWindowBackground = false;
+        __instance.doCloseX = false;
+        __instance.doCloseButton = false;
+        try
+        {
+            Rect window = inRect;
+            string title = LoadGameTab.TitleFor(__instance);
+            if (Foreign(__instance))
+            {
+                // RimSaves paints the whole dialog itself from its own corner and ignores the x/y of
+                // the rect it is handed, so it used to run flush into the window frame with no title
+                // bar and its foot outside the band. The theme pushes its drawing into the content
+                // area with a group, and hands it a rect that stops above the foot.
+                LoadGameTab.Shell(window, title, () => __instance.Close());
+                GUI.BeginGroup(new Rect(0f, 0f, UI.screenWidth, UI.screenHeight));
+                GUI.matrix = Matrix4x4.TRS(new Vector3(8f, 46f, 0f), Quaternion.identity, Vector3.one);
+                shifted = true;
+                footerOn = __instance;
+                // The foot is drawn after RimSaves paints, and `windowRect` is not the rect it was
+                // drawn in - anchoring the band and the chip to it put them past the window's edge.
+                footerRect = window;
+                footerClose = () => __instance.Close();
+                // RimSaves lays its own panels out from the bottom, so it keeps the full height below
+                // the title bar: shrinking it pulled its folder button up on top of the info text. The
+                // theme's foot is then drawn without a band, or it would cover that button.
+                // Full height: RimSaves derives its bottom area (the name field / save / cancel row)
+                // from this rect, and the info panel is what is left between the preview and that row.
+                // Handing it 56 px less squeezed the info panel to about 85 px, so the preview text
+                // ran out of the panel and over the buttons below it.
+                inRect = new Rect(0f, 0f, window.width - 16f, window.height);
+                bandless = true;
+            }
+            else
+            {
+                LoadGameTab.Shell(window, title, () => __instance.Close());
+                LoadGameTab.Footer(window, null, () => __instance.Close());
+                inRect = new Rect(inRect.x, inRect.y + 48f, inRect.width, inRect.height - 48f - 46f);
+            }
+            LoadGameScope.On = true;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Failsafe.Caught(ex);
+            LoadGameScope.On = false;
+            return true;
+        }
+    }
+
+    private static bool? rimSaves;
+
+    /// <summary>
+    /// Whether RimSaves draws this dialog. It does not add a subclass for that - it patches
+    /// <c>Dialog_FileList.DoWindowContents</c> itself and repaints the whole window, so RimWorld's own
+    /// save and load dialogs are just as much "its" as the ones it ships. Detecting it by the
+    /// dialog's namespace sent those two down the normal path, where the theme drew a title bar and
+    /// RimSaves then painted straight over it.
+    /// </summary>
+    internal static bool Foreign(Dialog_FileList instance)
+    {
+        if (rimSaves == null)
+        {
+            rimSaves = AccessTools.TypeByName("aRandomKiwi.ARS.Dialog_FileList_Patch") != null;
+        }
+        return rimSaves.Value;
+    }
+
+    private static Exception Finalizer(Exception __exception)
+    {
+        if (shifted)
+        {
+            shifted = false;
+            try
+            {
+                GUI.matrix = Matrix4x4.identity;
+                GUI.EndGroup();
+            }
+            catch (Exception ex)
+            {
+                Failsafe.Caught(ex);
+            }
+        }
+        if (footerOn != null)
+        {
+            try
+            {
+                LoadGameTab.Footer(footerRect, null, footerClose, bandless);
+            }
+            catch (Exception ex)
+            {
+                Failsafe.Caught(ex);
+            }
+            footerOn = null;
+            footerClose = null;
+        }
+        LoadGameTab.Done();
+        return __exception;
+    }
+}
+
+/// <summary>The theme's window fills the whole window rect, so the game's margin is off.</summary>
+[HarmonyPatch(typeof(Window), "Margin", MethodType.Getter)]
+internal static class Patch_Window_Margin
+{
+    private static void Postfix(Window __instance, ref float __result)
+    {
+        // Only the game's own dialog is drawn at the whole window rect; RimSaves draws from the
+        // window's corner, so it keeps the margin that gives its content room from the frame.
+        if (__instance is Dialog_FileList list && LoadGameTab.Themed(list) &&
+            !Patch_DialogFileList_DoWindowContents.Foreign(list))
+        {
+            __result = 0f;
+        }
+    }
+}
+
+[HarmonyPatch(typeof(Window), "PostOpen")]
+internal static class Patch_Window_PostOpen
+{
+    private static void Postfix(Window __instance)
+    {
+        if (LoadGameTab.Themed(__instance))
+        {
+            __instance.doWindowBackground = false;
+            __instance.drawShadow = false;
+            LoadGameTab.Opened();
+        }
+    }
+}
+
+/// <summary>The rows: the game's alternating rows and the theme's green for the picked one.</summary>
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.DrawAltRect))]
+internal static class Patch_Widgets_DrawAltRect
+{
+    private static bool Prefix(Rect rect)
+    {
+        if (!LoadGameScope.On)
+        {
+            return true;
+        }
+        Rounded.Fill(rect, new Color(1f, 1f, 1f, 0.045f));
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.DrawLightHighlight))]
+internal static class Patch_Widgets_DrawLightHighlight
+{
+    private static bool Prefix(Rect rect)
+    {
+        if (!LoadGameScope.On)
+        {
+            return true;
+        }
+        Rounded.Fill(rect, new Color(1f, 1f, 1f, 0.035f));
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.DrawHighlightSelected))]
+internal static class Patch_Widgets_DrawHighlightSelected
+{
+    private static bool Prefix(Rect rect)
+    {
+        if (!LoadGameScope.On)
+        {
+            return true;
+        }
+        // The green has to cover the row the background fills, or it reads as a frame inside a
+        // frame: same rect, only the border is pulled in by a pixel so it does not bleed.
+        Rounded.Fill(rect, Color.Lerp(Theme.BG, Theme.HighlightGreen, 0.30f));
+        Rounded.Border(GenUI.ContractedBy(rect, 1f), Theme.HighlightGreen);
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.DrawHighlightIfMouseover))]
+internal static class Patch_Widgets_DrawHighlightIfMouseover
+{
+    private static bool Prefix(Rect rect)
+    {
+        if (!LoadGameScope.On)
+        {
+            return true;
+        }
+        if (Mouse.IsOver(rect))
+        {
+            Rounded.Fill(rect, new Color(1f, 1f, 1f, 0.05f));
+        }
+        return false;
+    }
+}
+
+/// <summary>The dialog's own sections and any window background another mod draws inside it.</summary>
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.DrawWindowBackground), new[] { typeof(Rect) })]
+internal static class Patch_Widgets_DrawWindowBackground
+{
+    private static bool Prefix(Rect rect)
+    {
+        if (!LoadGameScope.On)
+        {
+            return true;
+        }
+        Rounded.Fill(rect, Theme.BGLight);
+        Rounded.Border(rect, Theme.BGDark);
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.DrawMenuSection))]
+internal static class Patch_Widgets_DrawMenuSection
+{
+    private static bool Prefix(Rect rect)
+    {
+        if (!LoadGameScope.On)
+        {
+            return true;
+        }
+        SeriesUi.Panel(rect, 5f);
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.ButtonText),
+    new[] { typeof(Rect), typeof(string), typeof(bool), typeof(bool), typeof(bool), typeof(TextAnchor?) })]
+internal static class Patch_Widgets_ButtonText
+{
+    private static bool Prefix(Rect rect, string label, bool drawBackground, bool doMouseoverSound, bool active,
+        TextAnchor? overrideTextAnchor, ref bool __result)
+    {
+        if (!LoadGameScope.On || !drawBackground)
+        {
+            return true;
+        }
+        __result = SeriesUi.Chip(rect, label, null, active);
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.CheckboxLabeled))]
+internal static class Patch_Widgets_CheckboxLabeled
+{
+    private static bool Prefix(Rect rect, string label, ref bool checkOn, bool disabled, Texture2D texChecked,
+        Texture2D texUnchecked, bool placeCheckboxNearText, bool paintable)
+    {
+        if (!LoadGameScope.On)
+        {
+            return true;
+        }
+        SeriesUi.TickRow(rect, label, ref checkOn);
+        return false;
+    }
+}

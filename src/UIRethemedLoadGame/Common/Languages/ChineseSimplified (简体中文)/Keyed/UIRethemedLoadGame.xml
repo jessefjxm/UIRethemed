@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UIRethemedLoadGame_ModName>UI Rethemed - Load Game（读档）</UIRethemedLoadGame_ModName>
+  <UIRethemedLoadGame_TabPart>读档</UIRethemedLoadGame_TabPart>
+  <UIRethemedLoadGame_Settings_Dialog>这个窗口</UIRethemedLoadGame_Settings_Dialog>
+  <UIRethemedLoadGame_Settings_On>主题化</UIRethemedLoadGame_Settings_On>
+  <UIRethemedLoadGame_Settings_Off>游戏原版</UIRethemedLoadGame_Settings_Off>
+  <UIRethemedLoadGame_Settings_Theme>用主题绘制读档/存档窗口</UIRethemedLoadGame_Settings_Theme>
+  <UIRethemedLoadGame_Settings_ThemeTip>关掉就回到游戏原版的窗口，和装本模组之前一样。</UIRethemedLoadGame_Settings_ThemeTip>
+  <UIRethemedLoadGame_Settings_Hint>存档列表、载入按钮、删除与搜索都还是游戏（或 RimSaves）自己的；改的只是它们被画出来的样子。</UIRethemedLoadGame_Settings_Hint>
+</LanguageData>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>UI Rethemed - Load Game（读档）</name>
+  <author>Local</author>
+  <packageId>local.UIRethemedLoadGame</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>LazyFridayStudio.UIRethemed.Core</packageId>
+      <displayName>UI Rethemed - Core</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3832843406</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>LazyFridayStudio.UIRethemed.Core</li>
+    <li>arandomkiwi.rimsaves</li>
+    <li>Local.UIRethemed.ChinesePack</li>
+  </loadAfter>
+  <description>读档 / 存档窗口的 UI Rethemed 风格重制：主题圆角窗口、蜂巢标题栏与关闭按钮，底部是主题的「取消」，
+窗口里的存档列表、每行的「载入」按钮、删除按钮、搜索框都换成主题控件。
+
+**兼容 RimSaves**：装 RimSaves 时，这个窗口由 RimSaves 自己整幅绘制（文件夹、预览图、分栏、Lite 模式等），
+本模组不接管它的绘制，只在它前面画主题窗口与标题栏、把可用区域让给它，并用作用域把它的按钮/行高亮画成主题样式。
+RimSaves 的每个功能都仍然可用。
+
+需要 UI Rethemed - Core。可随时在设置里关掉，恢复游戏原版。
+
+只支持 RimWorld 1.7。</description>
+</ModMetaData>

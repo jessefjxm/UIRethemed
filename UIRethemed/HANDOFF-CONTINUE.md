@@ -45,9 +45,13 @@
 `Rect(0, 230, 335, 400 - ___bottomAreaHeight)` + `Widgets.BeginScrollView(Rect(5, 235, 330, 395 - h))`，
 内容用 `Listing_Standard` 画 `ARS_SavePreview*`（存档大小/种子/…/最近事件，最后是带颜色的逐行事件）。
 主题给它的是 `inRect = (0, 0, window.width-16, window.height-56)` 再整体平移 (8,46)、`bandless`。
-怀疑点：面板/滚动视图用**硬编码 0/230/400**，而主题传的 rect 高度改了 `___bottomAreaHeight` 的基准；
-面板高亮结束处和滚动视图裁剪区对不上，事件行就画到了面板外。下一步：在 prefix 里把
-`___bottomAreaHeight` / 传进去的 rect 打日志，量出面板与滚动视图的真实 yMax 再定改法。
+**2026-12-02 22:20 已改并实机对照**：`___bottomAreaHeight` 是从传进去的 rect 算的，主题少给 56px →
+底部区更高 → 信息面板只剩约 85px（滚动条 85 高），预览文本自然溢出到下面按钮区。现在传**整高**
+（`window.height`），信息区涨到约 180px（滚动条 180 高），实机 `保存` 对话框已确认。
+⚠️ 还没用「带预览数据的存档」复验：本轮存了 `testdataAssign/Saves/uifix.rws`（RimSaves 同时写了
+`RimSaves/Previews/uifix.dat`），下次打开保存对话框选中它，就能看到 种子/剧本/最近事件 那一长串，
+确认不再溢出。注意信息面板底纹是 `Widgets.DrawLightHighlight`，在主题黑底上几乎看不见——玩家图中
+"红框"指的就是这块；如仍觉得没有边界，可另行补一条 `SeriesUi.PanelEdge` 的边。
 
 ### 2.4 长列表的自绘滚动条交互仍未实测
 
