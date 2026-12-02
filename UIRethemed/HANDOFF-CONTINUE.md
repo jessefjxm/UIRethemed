@@ -13,7 +13,7 @@
 已装机、源码与装机 DLL 哈希一致。**12-02 13:40 第六轮反馈的四类问题已在本轮修完并在座位里截图验证**
 （派系顶部栏与滚动条、MOD 配置页四条、角色页右列）。剩下的只有下面 §2 三条尾巴。
 
-- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `405b233c9c4c`，`UIRethemedModsConfig.dll` = `1714203cb12e`，
+- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `2c90085c0010`，`UIRethemedModsConfig.dll` = `1714203cb12e`，
   `UIRethemedLoadGame.dll` = `aec88f18dd0a`
 - 代码仓：<https://github.com/jessefjxm/UIRethemed>（分支 `main`）；工作区 `src/<mod>/` 与仓库副本
   `UIRethemed/<mod>/` 两份要一起改。
@@ -100,6 +100,20 @@
    - 卡片与团队面板之间那 55px 的空档：页面把肖像区在 summary 条处截断，而主题把 summary 面板钉到了
      页脚上方，于是卡片停在原处。现在 `DrawPortraitArea` 的 prefix 把卡片 rect 的底拉到
      「窗口底 - 页脚带 - 10 - 面板高 - 12」，卡片和面板之间只留 12px。
+8. **角色页按玩家的最终版布局（19:47 的 JSON）**：
+   - 玩家用 `tools/character-layout.html` 拖出最终版（`D:\Downloads\character-layout.json`），坐标是
+     1010×820 画布：list 16,52,134,700 / card 162,52,462,580 / bio 172,182,208,200 / traits 172,394,204,224 /
+     skills 392,182,218,436 / health 636,52,358,300 / relations 636,364,354,268 / team 162,644,832,104 /
+     footer 0,762,1010,58。
+   - `CharacterPage.Draw` 改成按窗口算这张网格：`cardX = 16+134+12`、`rightX = cardX+462+12`、
+     `teamBottom = H-58-14`、`cardBottom = teamBottom-104-12`；健康高度 `min(300, 卡片高*0.62)`，关系占其余；
+     财产生成时把关系区 62/38 分给「关系 / 财产」。
+   - `CharacterPanel.Draw` 卡片内固定块：头部条 130、背景故事 208×200、特性在背景下、技能在右列；
+     头部只留 性别/年龄/种系（幼年标签已删）。
+   - 健康/关系/财产块改成和卡片内块同一种「抬升面板 + 标题条」样式（`CoreWidgets.Panel`），不再是裸标题。
+   - ⚠️ 游戏里这页窗口实际约 1010×725（1080p），画布是 820：所以竖直方向不是像素照搬，而是按
+     「卡片顶对齐列表/健康、卡片底 = 团队面板顶 - 12、团队面板 = 页脚带上方 14+104」这套关系落地，
+     窗口越矮卡片越矮（19:58 实拍 `newcolony-pawns.png`）。
 
 ---
 
