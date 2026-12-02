@@ -471,3 +471,51 @@ internal static class Patch_CharacterCardUtility_DrawCharacterCard_Themed
         return !CharacterPanel.Draw(rect, pawn);
     }
 }
+
+/// <summary>
+/// The pawn list draws its rows from the page's own origin, so the page's gutter never reaches it:
+/// the headings and the cards ran into the window's left frame. A group shifts just that list.
+/// </summary>
+[HarmonyPatch(typeof(Page_ConfigureStartingPawns), "DrawPawnList")]
+internal static class Patch_ConfigureStartingPawns_DrawPawnList
+{
+    private const float Shift = 12f;
+
+    private static bool open;
+
+    private static void Prefix()
+    {
+        if (!NewColonyScope.On)
+        {
+            return;
+        }
+        try
+        {
+            GUI.BeginGroup(new Rect(0f, 0f, UI.screenWidth, UI.screenHeight));
+            GUI.matrix = Matrix4x4.TRS(new Vector3(Shift, 0f, 0f), Quaternion.identity, Vector3.one);
+            open = true;
+        }
+        catch (Exception ex)
+        {
+            Failsafe.Caught(ex);
+        }
+    }
+
+    private static void Finalizer()
+    {
+        if (!open)
+        {
+            return;
+        }
+        open = false;
+        try
+        {
+            GUI.matrix = Matrix4x4.identity;
+            GUI.EndGroup();
+        }
+        catch (Exception ex)
+        {
+            Failsafe.Caught(ex);
+        }
+    }
+}
