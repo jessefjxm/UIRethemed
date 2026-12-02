@@ -23,11 +23,19 @@
 - 收尾：杀掉自己起的进程（`seat_kill_process`），`seat_lease action=release`；
   不要 `anode quit` / `seat_stop`（会关掉座位里所有 agent 的程序）。
 
-## 2. Waves 兼容包（2026-11-30）
+## 2. 邻图视觉兼容包（原名 Waves 兼容；2026-12-02 改名 1.1.0）
 
-- 源码 `src/RimExodusWaves/`，装机 `Mods/RimExodusWaves`，packageId `RimExodus.WavesCompat`。
-- 交接/原理/未完成项：`..\交接-2026-11-30-Waves兼容.md`。
-- 测试档模板：`testdataWaves/`（= testdata19 的 Config + 无名安息处1.rws 作 autostart）。
+- 源码 `src/RimExodusWaves/`，装机 `Mods/RimExodusWaves`，packageId `RimExodus.WavesCompat`
+  （**不改**，避免存档/ModsConfig 把本包当成另一个 mod）；显示名 `RimExodus Visual Compat — 邻图视觉兼容`。
+- 一个包管所有"只画当前地图"的视觉层：Waves 浪面、Living Waters 河流、原版积雪、
+  Weather Reimagined 雪檐；外加 Waves 的 beyond-map 岸线（**休眠邻图也回答**）。
+- 交接/原理/未完成项：`..\交接-2026-11-30-Waves兼容.md`（§11 = 2026-12-02 改名与实机验证）。
+- **邻居地图不被天气 tick → 邻图 `snowGrid` 恒为 0**：冬天"只有当前地图有雪、邻图黑"不是层没画，
+  补 `SectionLayer_Snow` 也画不出不存在的雪；要根治得镜像雪深或自绘雪层（未做）。天气 SkyOverlay
+  （雨/雪/雾）由 `CameraDriver → Find.CurrentMap.weatherManager` 只画当前图，引擎限制，不修。
+- 测试档模板：`testdataWaves/`（旧）、`testdataSeam/`（2026-12-02 全量 Config + Autosave-5 作 autostart）。
+- `Mods/ZZWorkshopFix` / `_attic/wsfix-devmod/` 是推工坊描述用的 **dev 工具**，不是内容 mod；
+  用完从 `Mods/` 移走，别留在用户的 mod 列表里。
 - 发布物：Steam 创意工坊 `3848620944`；GitHub <https://github.com/jessefjxm/RimExodusWaves>。
 - **下次发 mod / 改工坊描述 / 建仓库先读 `..\交接-2026-11-30-Waves兼容.md` §8–§10**：
   工坊描述**分语言**（`SetItemUpdateLanguage` + 每种语言一次 Submit，`?l=` 校验）、
@@ -142,8 +150,60 @@
   ⚠️ 游戏里点「更新到 Steam 创意工坊」会**把默认标题改回 `About.xml` 的 `<name>`**——内容更新完记得再推一次英文（标题+说明）。
 - 预览图就是 `About/Preview.png`（1280×720 PNG）；工坊 Gallery 多图只能网页手动加。
 
+## 2.5 无边世界并入 RimExodus（2026-12-02）
+
+- 源码/分支：`src/RimExodus` 的 `feature/endless-view`（5 个提交，基线上游 `8b3c18e`）。上游作者已在
+  1.1.9 收了 Borderless 的 native 帧修复（`SeamlessNativeRenderFrame` + `THIRD_PARTY_NOTICES` + 鸣谢），
+  本轮只补剩余能力，并新增「无边世界」设置页（连续摄像头/覆盖守卫/自动铺图/可见邻圈/家园圈/
+  接缝扣留/近战兜底/特殊树）。
+- 交接（逐项处置、与 Borderless 的差异、构建/实机流程、PR 文案草案、未验证项）：
+  `..\交接-2026-12-02-无边世界并入RimExodus.md`。
+- **给上游提 PR 的可复用流程/踩坑**（fork 回滚、按仓库架构移植、总开关默认关、本机无 gh 时用
+  GCM token + GitHub API 开 PR、作者是中国人只写中文）：`..\本机档案\16-上游PR与GitHub贡献流程.md`。
+- fork `jessefjxm/RimExodus` 已强制回滚到上游 `8b3c18e`（旧失败尝试只留在本地
+  `archive/failed-attempts-20261202` 与 `_attic/RimExodus-fork-failed-attempts-20261202/`）；
+  `feature/endless-view` 已推送，PR **#6** <https://github.com/Laurence-042/RimExodus/pull/6>
+  （base `8b3c18e`，6 提交；后续补丁继续推同一分支即可更新 PR）。
+- 实机测试档 `testdataEndless/`；`RimWorld\Mods\RimExodus` + `RimWorld\Mods\RimExodusFramework`
+  的 About 已由用户改成正式 id（`RimExodus.SeamlessWorld` / `RimExodus.Framework`，同名覆盖 Steam 原版），
+  是本地副装、不是正式发布物。起游戏照 §1：座位 + `steam_launch 294100 -quicktest -savedatafolder=...`。
+- **无边世界总开关默认关**（2026-12 用户定夺）；本机已把默认档 + `testdataSeam` + `testdataEndless`
+  的 `Mod_RimExodus_RimExodusMod.xml` 写成 `endlessWorldEnabled=True`，并迁移了旧的
+  `borderPreloadDistance=10 / frameworkBackendEnabled=True / dormancyThrottlePercent=5`。
+  Borderless 侧只有 `normalizeNeighborOffsets=True`，该功能未移植。
+- **本机不能开第二个 Anode 座位**（`D:\Program\Anode\docs\DEVELOPMENT-TESTING.md`：一个 Windows
+  会话只有一个 child session；dev 通道与 main 互斥；只有另一台机器/VM 能同时跑两个座位）。
+  多会话测试只能共享当前座位 + `D:\Program\Anode\seat-clean.ps1` 清进程；
+  **不要杀别的对话起的 RimWorld / 别的 `-savedatafolder=` 实例**，只杀自己的 pid。
+
 ## 3. 旧规矩（仍有效）
 
+- **提交信息一律用中文**（用户 2026-12-02 定夺）：本工作区后续代码提交的 subject 和 body 都写中文；
+  已存在的英文提交不追改（除非用户要求）。给中文作者提 PR 时，PR 标题与正文同理只写中文。
 - 本机禁永久删除：临时产物 `mv` 进 `_attic/`，不要 `rm`。
 - 构建 RimExodus 1.7 用 `dotnet build ... -p:RimWorldDir="D:\program\steam\steamapps\common\RimWorld"`
   （见 `交接-2026-11-29-第五次.md §1`）。
+
+## 4. 并行会话的游戏验证必须排队（2026-12-02 起）
+
+> 完整设计、状态机、失败处置、双会话时间线：`交接-2026-12-02-排队验证流程.md`；
+> 脚本在 `tools\verify-queue\`（已做语法解析与本地队列 selftest，**尚未实机跑过**）。
+
+- 任何要起 RimWorld 的验证，先跑
+  `pwsh -NoProfile -File "D:\工作综合区\rimworld-mod-lab\tools\verify-queue\enqueue.ps1" ...`
+  拿 ticket；**不得**绕过队列直接 `steam_launch`。
+- 只有 ticket 是队首、且 `verify.ps1 -Action gate` 返回 0 的会话，才能
+  `mcp__anode__seat_lease action=acquire`；gate 之前拿 lease 视为违规。
+- lease 只用于：`seat_exec` 启动 `run-job.ps1 -Mode watch` → 等 `watch-ready`（≤20s）
+  → `steam_launch` → **立刻** `seat_lease action=release`。
+  **不得**持 lease 编译、部署、读日志、等加载或思考。
+- 同一时刻只允许一个 RimWorld。起测前 `status.ps1` 看所有 session 的 `-savedatafolder`；
+  桌面实例、别人的实例都不杀，只操作本 ticket `game.json` 里的 pid。
+- 每次验证一个 `runs\<ticket>\`；判定先看 `result.json` 和 `summary.md`，
+  不要只看共享的 `Player.log`。`Player.log` 启动时会轮转为 `Player-prev.log`；
+  `log.integrity != ok` 时结论只能按 `inconclusive/manual`。
+- 失败/超时：先 `status.ps1`，再 `verify.ps1 -Action reap -Fix`；
+  需要清进程走 `verify.ps1 -Action cleanup-plan` 的 MCP 步骤。
+  不要 `anode quit` / `seat_stop`；不要删 `runs\`。
+- 每个会话用自己的 worktree/副本（`D:\工作综合区\rimworld-mod-lab-worktrees\<session>\`），
+  不要直接改 `RimWorld\Mods\<mod>`；部署只由 `verify.ps1 -Action prepare` 做。
