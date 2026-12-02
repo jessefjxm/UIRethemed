@@ -47,23 +47,13 @@ internal static class CharacterPanel
             Rect left = new Rect(inner.x, columnY, leftWidth, inner.yMax - columnY);
             Rect right = new Rect(left.xMax + Gap, left.y, inner.width - leftWidth - Gap, left.height);
 
-            // Left column flows: background block, then the trait block right under it. The trait
-            // block keeps a floor of its own - a tall background list used to take the whole column
-            // and the traits ended up as an empty title strip.
-            const float MinTraits = 84f;
-            float y = left.y;
-            float bgWant = 96f + DisabledCount(pawn) * 4f + 96f;
-            float bgHeight = Mathf.Clamp(bgWant, 120f, Mathf.Max(120f, left.height - MinTraits - Gap));
-            Rect bg = new Rect(left.x, y, left.width, bgHeight);
-            Block(bg, "Backstory".Translate().ToString(), out Rect bgBody);
-            Background(bgBody, pawn);
-            y = bg.yMax + Gap;
-            if (y + MinTraits - 14f < left.yMax)
-            {
-                Rect traits = new Rect(left.x, y, left.width, left.yMax - y);
-                Block(traits, "Traits".Translate().ToString(), out Rect traitBody);
-                TraitChips(traitBody, pawn);
-            }
+            // The card keeps the trait block on the left and the skills on the right. The pawn's
+            // backstory used to sit above the traits and, on a pawn with many backstory details, the
+            // trait block ended up outside the card; the page's own left list carries that story now.
+            float traitsHeight = Mathf.Clamp(34f + TraitChipsHeight(pawn, left.width - 16f), 90f, left.height);
+            Rect traitsBlock = new Rect(left.x, left.y, left.width, traitsHeight);
+            Block(traitsBlock, "Traits".Translate().ToString(), out Rect traitBody);
+            TraitChips(traitBody, pawn);
             Skills(right, pawn);
             return true;
         }
@@ -203,6 +193,22 @@ internal static class CharacterPanel
         return y + 26f;
     }
 
+    /// <summary>How tall the trait chips will be when wrapped at this width.</summary>
+    private static float TraitChipsHeight(Pawn pawn, float width)
+    {
+        if (pawn?.story?.traits == null)
+        {
+            return 0f;
+        }
+        float total = 0f;
+        foreach (Trait trait in pawn.story.traits.allTraits)
+        {
+            total += CoreWidgets.Width(trait.LabelCap, GameFont.Small) + 26f;
+        }
+        int rows = Mathf.Max(1, Mathf.CeilToInt(total / Mathf.Max(1f, width)));
+        return rows * 28f + 4f;
+    }
+
     private static void TraitChips(Rect rect, Pawn pawn)
     {
         float x = rect.x;
@@ -225,6 +231,12 @@ internal static class CharacterPanel
             Rounded.Fill(chip, Color.Lerp(Theme.BGLight, tint, 0.18f));
             Rounded.Border(chip, tint);
             Theme.LabelTruncated(chip.ContractedBy(6f), label, TextAnchor.MiddleCenter, Theme.TextBright);
+            if (Mouse.IsOver(chip))
+            {
+                TooltipHandler.TipRegion(chip, new TipSignal(
+                    label.Colorize(ColoredText.TipSectionTitleColor) + "\n\n" + trait.def.description,
+                    trait.def.shortHash * 7919));
+            }
             x += width + 6f;
         }
     }
@@ -355,19 +367,20 @@ internal static class TeamSkillPanel
                 return true;
             }
             const int columns = 4;
-            const float cellHeight = 24f;
+            const float cellHeight = 22f;
             int rows = Mathf.CeilToInt(skills.Count / (float)columns);
             // The panel hugs its content and sits in the corner: 10 px from the window's bottom and
             // right, the same on both. It used to fill whatever the page handed it, which left a band
             // of empty panel under the grid and a different gap on the right.
             Rect window = NewColonyTab.LastWindow;
-            float height = 8f + 26f + 6f + rows * cellHeight + 8f;
+            float height = 6f + 24f + 4f + rows * cellHeight + 6f;
             Rect panel = new Rect(rect.x + 17f, rect.yMax - height, rect.width - 34f, height);
             if (window.height > 1f)
             {
                 panel.xMax = Mathf.Min(panel.xMax, window.xMax - 10f);
-                // 10 px from the right, and just clear of the foot band so the buttons keep their room.
-                panel.yMax = window.yMax - SeriesUi.FooterBarHeight - 6f;
+                // The page hands the summary a rect that stops well above the foot: the panel is
+                // moved down to ten pixels above the buttons instead, so the gap under it is gone.
+                panel.y = window.yMax - SeriesUi.FooterBarHeight - 10f - height;
             }
             LastTop = panel.y;
             // The card above grows down to LastTop, but that value is one frame old; when the page's
@@ -380,9 +393,9 @@ internal static class TeamSkillPanel
             }
             Rounded.Fill(panel, Theme.BGLight);
             Rounded.Border(panel, SeriesUi.PanelEdge);
-            Rect head = new Rect(panel.x + 6f, panel.y + 6f, panel.width - 12f, 26f);
+            Rect head = new Rect(panel.x + 6f, panel.y + 6f, panel.width - 12f, 24f);
             Headings.Secondary(head, "users-three", "UIRethemedNewColony_TeamSkillTotal".Translate().ToString());
-            Rect grid = new Rect(panel.x + 10f, head.yMax + 6f, panel.width - 20f, rows * cellHeight);
+            Rect grid = new Rect(panel.x + 10f, head.yMax + 4f, panel.width - 20f, rows * cellHeight);
             float cellWidth = grid.width / columns;
             Pawn selected = Selected();
             List<Pawn> pawns = Find.GameInitData?.startingAndOptionalPawns;

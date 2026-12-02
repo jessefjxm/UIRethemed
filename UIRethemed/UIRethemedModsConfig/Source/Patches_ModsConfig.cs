@@ -34,8 +34,10 @@ internal static class Patch_PageModsConfig_DoWindowContents
             // the details and the button row keep a margin from the window's frame.
             // Leave the foot band empty: the page lays its own button row out from the bottom edge of
             // this rect, so a shorter rect is what puts that row inside the band.
+            // Eight pixels more than the band needs: the page's own bottom row ended fourteen
+            // pixels above the window's edge, which read as if it sat on the frame.
             rect = new Rect(rect.x + 16f, rect.y + 40f + 10f, rect.width - 32f,
-                rect.height - 40f - 10f - (SeriesUi.FooterBand - 44f));
+                rect.height - 40f - 10f - (SeriesUi.FooterBand - 36f));
             Patch_PageModsConfig_DoModList.ResetFrame();
             ModsConfigScope.On = true;
             return true;
@@ -68,7 +70,7 @@ internal static class Patch_PageModsConfig_DoModList
         column = 0;
     }
 
-    private static void Prefix(Rect modListArea)
+    private static void Prefix(ref Rect modListArea)
     {
         if (!ModsConfigScope.On)
         {
@@ -79,8 +81,13 @@ internal static class Patch_PageModsConfig_DoModList
             // The page puts its two columns four pixels apart, and a panel reaching five pixels out of
             // each column then overlaps its neighbour by six: the pair read as one slab with a seam.
             // The panels stop two pixels inside their columns instead, so the two cards have a gutter.
-            Rect panel = new Rect(modListArea.x + 2f, modListArea.y - 5f - Head, modListArea.width - 4f,
-                modListArea.height + 10f + Head);
+            // The list also loses twelve pixels at the bottom: the rows used to run four pixels into
+            // the foot band, so the panel under them reached past the band's top edge.
+            Rect area = new Rect(modListArea.x, modListArea.y, modListArea.width,
+                Mathf.Max(60f, modListArea.height - 12f));
+            // The panel starts at the header strip instead of five pixels above it: at y-5-Head its
+            // top edge sat three pixels inside the search box above.
+            Rect panel = new Rect(area.x + 2f, area.y - Head, area.width - 4f, area.height + Head + 4f);
             SeriesUi.Panel(panel, 5f);
             Rect head = new Rect(panel.x + 5f, panel.y + 5f, panel.width - 10f, Head - 6f);
             Rounded.Fill(head, Theme.BGDark);
@@ -88,6 +95,7 @@ internal static class Patch_PageModsConfig_DoModList
             Theme.LabelTruncated(new Rect(head.x + 8f, head.y, head.width - 16f, head.height), caption,
                 TextAnchor.MiddleLeft, Theme.TextBright);
             column++;
+            modListArea = area;
         }
         catch (Exception ex)
         {
@@ -147,6 +155,10 @@ internal static class Patch_PageModsConfig_DoModInfo
             // band as well - the card used to run four pixels into it.
             r.y += 6f;
             r.height -= 22f;
+            // The page's group clips at the content edge, and the panel used to reach five pixels past
+            // it: the fill was cut there and its right border disappeared. Six pixels less on the
+            // right puts the whole card, border included, inside the clip.
+            r.width -= 6f;
             SeriesUi.Panel(new Rect(r.x - 5f, r.y - 6f, r.width + 10f, r.height + 6f - 40f), 8f);
         }
         catch (Exception ex)
@@ -404,5 +416,36 @@ internal static class Patch_Widgets_Label_Tagged
             return false;
         }
         return true;
+    }
+}
+
+
+/// <summary>
+/// The source icon on every row (Steam workshop / mods folder) is drawn at 24 px, which is the whole
+/// 26 px row and starts on the list panel's border. The theme draws it at 16 px, six pixels in, and
+/// keeps the tooltip and the click the icon always had.
+/// </summary>
+[HarmonyPatch(typeof(ContentSourceUtility), nameof(ContentSourceUtility.DrawContentSource))]
+internal static class Patch_ContentSource_DrawContentSource
+{
+    private static bool Prefix(Rect r, ContentSource source, Action clickAction)
+    {
+        if (!ModsConfigScope.On)
+        {
+            return true;
+        }
+        Rect icon = new Rect(r.x + 6f, r.y + r.height / 2f - 8f, 16f, 16f);
+        GUI.DrawTexture(icon, source.GetIcon());
+        if (Mouse.IsOver(icon))
+        {
+            TooltipHandler.TipRegion(icon,
+                () => "Source".Translate() + ": " + source.HumanLabel(), (int)(r.x + r.y * 56161f));
+            Widgets.DrawHighlight(icon);
+        }
+        if (clickAction != null && Widgets.ButtonInvisible(icon))
+        {
+            clickAction();
+        }
+        return false;
     }
 }

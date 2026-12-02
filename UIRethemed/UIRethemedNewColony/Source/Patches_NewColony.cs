@@ -497,6 +497,9 @@ internal static class Patch_ConfigureStartingPawns_DrawPawnList
     // The cards already sit 4 px inside the list, so this plus that is the ~20 px the column needed
     // to stop looking glued to the panel's border.
     private const float Inset = 16f;
+    // Only the top and bottom keep the full inset: the cards have to fill the panel's width, and the
+    // 16 px sides left a blank strip to the right of every pawn card.
+    private const float SideInset = 6f;
 
     private static void Prefix(ref Rect rect)
     {
@@ -506,7 +509,8 @@ internal static class Patch_ConfigureStartingPawns_DrawPawnList
         }
         try
         {
-            rect = new Rect(rect.x + Inset, rect.y + Inset, rect.width - Inset * 2f, rect.height - Inset * 2f);
+            rect = new Rect(rect.x + SideInset, rect.y + Inset, rect.width - SideInset * 2f,
+                rect.height - Inset * 2f);
         }
         catch (Exception ex)
         {
