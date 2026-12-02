@@ -13,7 +13,7 @@
 已装机、源码与装机 DLL 哈希一致。**12-02 13:40 第六轮反馈的四类问题已在本轮修完并在座位里截图验证**
 （派系顶部栏与滚动条、MOD 配置页四条、角色页右列）。剩下的只有下面 §2 三条尾巴。
 
-- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `aba1fca3d817`，`UIRethemedModsConfig.dll` = `1714203cb12e`，
+- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `4747aa8d7ec6`，`UIRethemedModsConfig.dll` = `1714203cb12e`，
   `UIRethemedLoadGame.dll` = `aec88f18dd0a`
 - 代码仓：<https://github.com/jessefjxm/UIRethemed>（分支 `main`）；工作区 `src/<mod>/` 与仓库副本
   `UIRethemed/<mod>/` 两份要一起改。
@@ -39,7 +39,17 @@
 可能是 `SeriesUi.Click` 里的 `Mouse.IsOver` 被 `Mouse.IsInputBlockedNow` 挡住（`mouseOverScrollViewStack`
 或 `windowStack.CurrentWindowGetsInput`），下次先打日志确认；在此之前别动这段。
 
-### 2.3 长列表的自绘滚动条交互仍未实测
+### 2.3 存档预览信息栏溢出（玩家 20:26 图）
+
+已定位到代码：RimSaves 的 `Dialog_FileList.DoWindowContents` 里，预览面板是
+`Rect(0, 230, 335, 400 - ___bottomAreaHeight)` + `Widgets.BeginScrollView(Rect(5, 235, 330, 395 - h))`，
+内容用 `Listing_Standard` 画 `ARS_SavePreview*`（存档大小/种子/…/最近事件，最后是带颜色的逐行事件）。
+主题给它的是 `inRect = (0, 0, window.width-16, window.height-56)` 再整体平移 (8,46)、`bandless`。
+怀疑点：面板/滚动视图用**硬编码 0/230/400**，而主题传的 rect 高度改了 `___bottomAreaHeight` 的基准；
+面板高亮结束处和滚动视图裁剪区对不上，事件行就画到了面板外。下一步：在 prefix 里把
+`___bottomAreaHeight` / 传进去的 rect 打日志，量出面板与滚动视图的真实 yMax 再定改法。
+
+### 2.4 长列表的自绘滚动条交互仍未实测
 
 测试档的派系都放得下，不出滚动条；「DEV: Show all」的勾选框也没点中。
 下次弄一个 12+ 派系的档，确认：①滚轮；②拖 thumb；③点轨道；④拖动时 thumb 跟随。
@@ -120,11 +130,18 @@
    - 团队面板不再用页面给的整宽 summary 条，改成按窗口网格（`x = 16+134+12`，右到内边，`y = 底-58-14-104`）；
    - 主题页脚按钮（角色编辑器/异种人编辑器）改用**窗口**底边算 y（原来用页面内缩 rect，高 16px）；
    - 右内边距：窗口 rect 含 6px 边框，健康面板原来离内沿只有 4px，现在 `w-(16+6)` → 约 10px，和左侧 12px 基本对称。
-10. **测试加速：F10**（`TestEntry.cs`）：Dev mode 下在**已开局**的游戏里按 F10 直接打开 `Page_ConfigureStartingPawns`
-    （用 `Current.Game.InitData` 的起始小人）。主菜单里没有 `Current.Game`，所以只在一局里有效。
-    ⚠️ 这个 hook 第一版在 `Root.Update` 里读 `Event.current`，**每帧抛异常把主菜单卡死**（点击/ESC 全无反应、
-    截图三连一模一样的 sha）；改成 `Input.GetKeyDown(KeyCode.F10)` 后正常。`Root.Update` 在 `Root_Entry`/`Root_Play`
-    里都被 override，所以两个类都要挂。
+10. **测试加速：试过、暂时拿掉了**（`TestEntry.cs` 已移到 `_attic/TestEntry.cs.attempt-20261202`）。
+    结论先记下，别再踩：
+    - 这个引擎（Waylith）的 IMGUI **不喂 `UnityEngine.Input`**：在 `Root.Update` 里 `Input.GetKeyDown` 永远 false；
+      `Root.Update` 在 `Root_Entry`/`Root_Play` 里都被 override，要挂两个类。
+    - 在 `Root.Update` 里读 `Event.current` 会**每帧抛异常把主菜单卡死**（点击、ESC 全无反应，连续截图 sha 一模一样）。
+    - 纯 **F10 是游戏自己的截图键**（dev 模式），Ctrl+Alt+F10 也照样触发截图。
+    - 走 `UIRoot_Entry.UIRootOnGUI` 的 prefix 能拿到 `Event.current`，但**主菜单里 `Current.Game` 是 null**；
+      为开页临时 `new Game()` + `GeneratePawn` 会踩别的 mod：AlienRace 的 `PawnGenerator` prefix 读
+      `Faction.OfPlayerSilentFail → Find.FactionManager`，没有 world 直接 NPE。
+    - 在一局里从 OnGUI 里 push 页面（marker 文件自动开）把渲染搞成整屏黑（5.6 GB 内存那局）。
+    **要再做**：改成「进一局后由玩家手动点一个调试按钮」，或者在 `Page_ConfigureStartingPawns` 自己的 `DoWindowContents` 里
+    读一个开关，不要在 OnGUI 时序里 push 窗口。
 
 ---
 
