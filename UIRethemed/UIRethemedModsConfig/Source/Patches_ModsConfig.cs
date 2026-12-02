@@ -34,10 +34,10 @@ internal static class Patch_PageModsConfig_DoWindowContents
             // the details and the button row keep a margin from the window's frame.
             // Leave the foot band empty: the page lays its own button row out from the bottom edge of
             // this rect, so a shorter rect is what puts that row inside the band.
-            // Eight pixels more than the band needs: the page's own bottom row ended fourteen
-            // pixels above the window's edge, which read as if it sat on the frame.
+            // The page lays its own bottom row out from this rect's bottom edge; the band needs 44
+            // of it (30 px row + 14 above and below), which is what puts the row level in the band.
             rect = new Rect(rect.x + 16f, rect.y + 40f + 10f, rect.width - 32f,
-                rect.height - 40f - 10f - (SeriesUi.FooterBand - 36f));
+                rect.height - 40f - 10f - (SeriesUi.FooterBand - 44f));
             Patch_PageModsConfig_DoModList.ResetFrame();
             ModsConfigScope.On = true;
             return true;
@@ -83,11 +83,14 @@ internal static class Patch_PageModsConfig_DoModList
             // The panels stop two pixels inside their columns instead, so the two cards have a gutter.
             // The list also loses twelve pixels at the bottom: the rows used to run four pixels into
             // the foot band, so the panel under them reached past the band's top edge.
-            Rect area = new Rect(modListArea.x, modListArea.y, modListArea.width,
+            // Eight pixels off the right as well: the scroll bar is drawn inside the list's right
+            // edge, and with the full width it sat on the panel's border.
+            Rect area = new Rect(modListArea.x, modListArea.y, Mathf.Max(60f, modListArea.width - 8f),
                 Mathf.Max(60f, modListArea.height - 12f));
             // The panel starts at the header strip instead of five pixels above it: at y-5-Head its
             // top edge sat three pixels inside the search box above.
-            Rect panel = new Rect(area.x + 2f, area.y - Head, area.width - 4f, area.height + Head + 4f);
+            Rect panel = new Rect(modListArea.x + 2f, area.y - Head, modListArea.width - 4f,
+                area.height + Head + 4f);
             SeriesUi.Panel(panel, 5f);
             Rect head = new Rect(panel.x + 5f, panel.y + 5f, panel.width - 10f, Head - 6f);
             Rounded.Fill(head, Theme.BGDark);

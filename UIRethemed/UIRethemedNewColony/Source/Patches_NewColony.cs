@@ -101,8 +101,11 @@ internal static class Patch_Widgets_ButtonText
         {
             return rect;
         }
-        rect.y -= Mathf.Round((SeriesUi.FooterBarHeight - rect.height) / 2f);
-        return rect;
+        // Every button on the foot line gets the theme's height and the same centre, so the page's
+        // own 30 px buttons and the theme's 40 px ones sit in one row instead of two heights.
+        const float height = 40f;
+        return new Rect(rect.x, window.yMax - SeriesUi.FooterBarHeight + (SeriesUi.FooterBarHeight - height) / 2f,
+            rect.width, height);
     }
 
 }

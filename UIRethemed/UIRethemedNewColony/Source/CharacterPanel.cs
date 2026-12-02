@@ -47,11 +47,16 @@ internal static class CharacterPanel
             Rect left = new Rect(inner.x, columnY, leftWidth, inner.yMax - columnY);
             Rect right = new Rect(left.xMax + Gap, left.y, inner.width - leftWidth - Gap, left.height);
 
-            // The card keeps the trait block on the left and the skills on the right. The pawn's
-            // backstory used to sit above the traits and, on a pawn with many backstory details, the
-            // trait block ended up outside the card; the page's own left list carries that story now.
-            float traitsHeight = Mathf.Clamp(34f + TraitChipsHeight(pawn, left.width - 16f), 90f, left.height);
-            Rect traitsBlock = new Rect(left.x, left.y, left.width, traitsHeight);
+            // Left column: the pawn's backstory, then the traits under it; the skills fill the right
+            // column. The backstory block takes a fixed slice of the column and the traits block hugs
+            // its chips, so neither can push the other out of the card.
+            float bioHeight = Mathf.Clamp(120f + DisabledCount(pawn) * 8f, 150f, left.height * 0.5f);
+            Rect bio = new Rect(left.x, left.y, left.width, bioHeight);
+            Block(bio, "Backstory".Translate().ToString(), out Rect bioBody);
+            Background(bioBody, pawn);
+            float traitsHeight = Mathf.Clamp(34f + TraitChipsHeight(pawn, left.width - 16f), 84f,
+                Mathf.Max(84f, left.yMax - bio.yMax - Gap));
+            Rect traitsBlock = new Rect(left.x, bio.yMax + Gap, left.width, traitsHeight);
             Block(traitsBlock, "Traits".Translate().ToString(), out Rect traitBody);
             TraitChips(traitBody, pawn);
             Skills(right, pawn);
@@ -113,10 +118,8 @@ internal static class CharacterPanel
         {
             x = ChipAt(x, chipY, "dna", pawn.genes.XenotypeLabelCap);
         }
-        if (pawn.story != null && pawn.story.Childhood != null)
-        {
-            ChipAt(x, chipY, "book-open", pawn.story.Childhood.TitleCapFor(pawn.gender));
-        }
+        // The childhood chip is deliberately not drawn: the header keeps gender / age / xenotype,
+        // and the backstory block below carries the title.
     }
 
     private static float ChipAt(float x, float y, string icon, string label)

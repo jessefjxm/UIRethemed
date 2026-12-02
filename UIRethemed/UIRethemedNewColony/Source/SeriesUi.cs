@@ -16,8 +16,8 @@ internal static class SeriesUi
     public const float ChipGap = 8f;
     public const float FooterHeight = 38f;
 
-    /// <summary>The foot every themed page shares: a 50 px band with 40 px buttons level in it.</summary>
-    public const float FooterBarHeight = 50f;
+    /// <summary>The foot every themed page shares: a 58 px band with 40 px buttons level in it.</summary>
+    public const float FooterBarHeight = 58f;
 
     public const float FooterBand = FooterBarHeight;
 
