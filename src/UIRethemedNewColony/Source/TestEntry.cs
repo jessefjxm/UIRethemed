@@ -50,7 +50,29 @@ internal static class TestEntry
                 return;
             }
             GameInitData data = Find.GameInitData;
-            if (data?.startingAndOptionalPawns == null || data.startingAndOptionalPawns.Count == 0)
+            if (data == null)
+            {
+                // A loaded save does not carry InitData - it only exists while a new game is being
+                // built. The page reads Find.GameInitData, so give the running game a throw-away one
+                // filled from the colony (nothing else reads it after the load).
+                data = new GameInitData();
+                Current.Game.InitData = data;
+                Log.Message("[UI Rethemed - New Colony] test GameInitData created for the loaded colony");
+            }
+            // A loaded save carries no starting pawns, or only the ones it kept: the page's list is
+            // exactly what the player would see, so fill it with the colony's own free colonists.
+            if (data.startingAndOptionalPawns == null)
+            {
+                data.startingAndOptionalPawns = new System.Collections.Generic.List<Pawn>();
+            }
+            if (data.startingAndOptionalPawns.Count == 0)
+            {
+                foreach (Pawn pawn in Find.CurrentMap.mapPawns.FreeColonists)
+                {
+                    data.startingAndOptionalPawns.Add(pawn);
+                }
+            }
+            if (data.startingAndOptionalPawns.Count == 0)
             {
                 return;
             }

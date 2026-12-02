@@ -13,7 +13,7 @@
 已装机、源码与装机 DLL 哈希一致。**12-02 13:40 第六轮反馈的四类问题已在本轮修完并在座位里截图验证**
 （派系顶部栏与滚动条、MOD 配置页四条、角色页右列）。剩下的只有下面 §2 三条尾巴。
 
-- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `8a8bd0e0147c`，`UIRethemedModsConfig.dll` = `1714203cb12e`，
+- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `92b472fc9b6d`，`UIRethemedModsConfig.dll` = `1714203cb12e`，
   `UIRethemedLoadGame.dll` = `aec88f18dd0a`
 - 代码仓：<https://github.com/jessefjxm/UIRethemed>（分支 `main`）；工作区 `src/<mod>/` 与仓库副本
   `UIRethemed/<mod>/` 两份要一起改。
@@ -156,7 +156,15 @@
       从 `Root_Play.Update`（不是 OnGUI）里 push 页面。代码已装进 `8a8bd0e0`，但**还没在「读档进一局」的场景里验证过**。
     - 实测发现：手动存档在**增量地图生成期间会被 RimExodus 拒绝**（`存档已被拒绝`，
       `Patches_IncrementalMapGen...BlockDuringGeneration`），而存档窗口一开游戏就暂停 → 地图永远生成不完 →
-      一直拒。要存档必须先关窗、取消暂停、等 `正生成地图…` 走完再存。所以「读档进一局」这条路本轮没打通。
+      一直拒。要存档必须先关窗、取消暂停、等 `正生成地图…` 走完再存。
+    - **2026-12-02 22:16 打通了**：用现成的 `testdataAssign`（自带 `Saves/autostart.rws`，ModsConfig 已含
+      `local.UIRethemedNewColony`）+ `-uitabletest` 启动 → 游戏自动读档 → 我的 hook 在 `Root_Play.Update` 里
+      发现 `Find.GameInitData == null`（**读档后 InitData 不存在**），就新建一个并把 `CurrentMap` 的
+      `FreeColonists` 填进 `startingAndOptionalPawns`、设 `startingPawnCount`，然后 push 页面。
+      证据：`tools/verify-queue/runs/20261202T221450034-e0f5-UIRethemedNewColony/screenshots/t+0090s.png`
+      （页面已开、显示存档里的 BigVee/Leonid）。**从启动到页面出现约 90 秒**，比走新建殖民地流程（3～4 分钟）快一半以上。
+    - ⚠️ 这次 run-job 的 marker（`character page opened`）没命中，`Player.log` 里也 grep 不到那行日志（页面却确实开了），
+      原因未查明；做自动化验证时 marker 换成别的可靠标记，或改用 MCP 截图判据。
 
 ---
 
