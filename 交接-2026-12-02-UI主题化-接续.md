@@ -13,7 +13,7 @@
 已装机、源码与装机 DLL 哈希一致。**12-02 13:40 第六轮反馈的四类问题已在本轮修完并在座位里截图验证**
 （派系顶部栏与滚动条、MOD 配置页四条、角色页右列）。剩下的只有下面 §2 三条尾巴。
 
-- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `8387b58dd267`，`UIRethemedModsConfig.dll` = `adf1bc1cbd30`，
+- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `8387b58dd267`，`UIRethemedModsConfig.dll` = `392e41705864`，
   `UIRethemedLoadGame.dll` = `aec88f18dd0a`
 - 代码仓：<https://github.com/jessefjxm/UIRethemed>（分支 `main`）；工作区 `src/<mod>/` 与仓库副本
   `UIRethemed/<mod>/` 两份要一起改。
@@ -83,7 +83,8 @@ prefix 返回 false 影响了选中态绘制**——下次到这一页先用鼠�
      group 再下移 6 px、缩短 22 px，让预览图不再盖住面板顶边，面板底边上抬到页脚带上方 12 px；
    - 模组名：`ModMetaData.Name` 是 `string`，走 `Widgets.Label(Rect,string)` 重载，
      新加 `Patch_Widgets_Label_String` 把 Medium 字体、40 px 高的那一行换成 `Headings.Secondary` 样式；
-   - 「禁用 / 高级…」两个按钮：向右内缩 8 px、加图标（prohibit / dots-three）、用 chip 画；
+   - 「禁用 / 高级…」两个按钮：向右内缩 8 px、用 chip 画（**不要加图标**：WidgetRow 的宽度是按
+     纯文字算的，加 18 px 图标会把「禁用」「高级…」挤成「…」「高…」——本轮踩过一次）；
    - 页脚：`SeriesUi.FooterBar` 后补 `Rounded.WindowBorder(rect)`，底边窗框不再被灰带盖掉。
 4. **角色页右列**：本轮没改代码；上一轮 `CharacterPage.RightColumn` 的改动在实测里已经是
    「健康 / 关系 两块铺满右列 + 团队技能总和吸底」，与用户 13:40 图5 的问题对上了。

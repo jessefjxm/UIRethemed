@@ -285,17 +285,17 @@ internal static class Patch_Widgets_ButtonText
             return false;
         }
         // The details' two actions are laid out by the page's own WidgetRow, which stops flush with
-        // the card's right edge. The theme gives them their own small chips, one step in from the
-        // edge and a little lower than the name heading, so they read as part of the card instead of
-        // sitting on its border.
+        // the card's right edge. The theme gives them its own chips, one step in from the edge and a
+        // little shorter, so they sit inside the card instead of on its border. No icon: WidgetRow
+        // works out the widths from the words alone, and the icon would take the room the words need
+        // (the first attempt printed "…" and "高…").
         string disable = "Disable".Translate().ToString();
         string enable = "Enable".Translate().ToString();
         string more = "MoreActions".Translate().ToString();
         if (label == disable || label == enable || label == more)
         {
-            Rect chip = new Rect(rect.x - 8f, rect.y + 3f, rect.width - 2f, rect.height - 8f);
-            Texture2D icon = CoreWidgets.Icon(label == more ? "dots-three" : (label == enable ? "check-circle" : "prohibit"));
-            __result = SeriesUi.Chip(chip, label, icon);
+            Rect chip = new Rect(rect.x - 8f, rect.y + 3f, rect.width, rect.height - 8f);
+            __result = SeriesUi.Chip(chip, label);
             return false;
         }
         __result = SeriesUi.Chip(rect, label, null, active);
