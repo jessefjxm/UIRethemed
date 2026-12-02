@@ -249,6 +249,18 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
 验证截图：`UIRethemedLoadGame/docs/loadgame.png`（载入框、autostart 一行被选中，绿框铺满整行、右下角有「取消」）。
 ⚠️ 测试档 `testdataNoLoadProgress/Saves` 里为了出列表，从 `testdata19` 拷了一份 `autostart.rws`。
 
+## 7.8 角色页三条收尾（12-02 11:20）
+
+1. **「已选择」压住面板上边框** + **左右 margin 不一样** ⇒ 同一个根因：
+   上一轮用 `GUI.matrix` 把列表内容右移 12px，但**画面板的是页面自己**（在 group 外面），
+   于是内容往里挪了、面板没动 —— 左边多一截、右边被裁掉，标题还压在边框上。
+   现在改成在 `DrawPawnList` 的 prefix 里把**传进去的 rect 四边各内缩 5px**（不再动 matrix）：
+   滚动视图照旧把内容裁到这个 rect，于是四边 margin 相同（~5px），标题落到边框下方。
+2. **团队技能面板底边侵占按钮区** ⇒ `DrawSkillSummaries` 的 rect 改成 `y-16, height-26`
+   （顶边上去 16、底边也上去 26），面板与按钮行之间现在留 ~17px。
+
+实测截图：`UIRethemedNewColony/docs/newcolony-pawns.png`。
+
 ## 8. 审核机制（用户很看重）
 
 每个模组 `docs/*.png` 是实机截图，**截图时间必须晚于 DLL 时间**，否则审核会判「证据不成立」。
