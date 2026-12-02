@@ -314,11 +314,18 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
 - 实测 7 个派系：面板 228..1200、滚动条 1192..1204 在面板内、行铺到面板底、关闭紧贴其下。
   截图 `docs/newcolony-factions.png`。
 
+### 单选按钮：已改成主题样式（12-02 12:45 实机验证）
+
+叙述者页和异象设置里的单选圆点，原来都是游戏的白圈。两者最终都落在
+`Widgets.RadioButtonDraw(x, y, chosen, disabled)` 这一个绘制点上，所以只补这一处：
+`SeriesUi.Radio(rect, chosen, disabled)` 画成主题的圆角方块，选中时中间填 `HighlightGreen`。
+实测：叙述者页「普通模式」点选后变绿。截图 `docs/newcolony-storyteller.png`。
+
 ### 仍未做
 
 - 「选择AI故事叙述者」**页面本身**（`Page_SelectStoryteller` 的立绘列、难度单选）仍是原版控件；
   窗体和页脚是主题的，中间内容没接管。
-- 异象设置里的**单选圆点与滑条**仍是原版（`Listing_Standard` 控件，本模组没接管）。
+- 异象设置里的**滑条**仍是原版（`Listing_Standard.Slider`，本模组没接管——接管它的是 Options 那个模组）。
 
 ## 8. 审核机制（用户很看重）
 
