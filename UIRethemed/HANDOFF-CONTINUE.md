@@ -172,6 +172,21 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
 
 ---
 
+## 7.5 存档 / 读档对话框（RimSaves）——**没解决，但查到了新线索**
+
+用户的第三张图说它「崩坏得很厉害」。这轮做了两件事：
+
+1. 把 foreign 分支改成 `Shell`（带标题栏）+ `GUI.BeginGroup`+`GUI.matrix` 把 RimSaves 的整幅自绘
+   推进内容区（提交 `dcadce0`）。**实机看没有任何变化**：没有标题栏、内容仍从窗框左上角开始、
+   矩阵位移也没生效。
+2. 在 `Patch_DialogFileList_DoWindowContents` 的 prefix 最前面加了一次性 `Log.Message`，
+   重编译装机后开「保存」对话框，**日志里一条都没有**（玩家日志的 mtime 停在启动那一刻）。
+
+结论（待验证）：这个 mod 的 `DoWindowContents` 补丁在这个安装里**根本没有跑**；
+但对话框里的按钮确实是主题样式——那多半来自 Core 自己的 `Widgets.ButtonText` 补丁，不是本模组。
+下一步要查的是**本模组到底有没有被加载**（`About.xml` 的依赖、`Mods/UIRethemedLoadGame` 的 DLL
+是否被 RimSaves 覆盖、Logs 目录里有没有它的加载报错），而不是继续调几何。
+
 ## 8. 审核机制（用户很看重）
 
 每个模组 `docs/*.png` 是实机截图，**截图时间必须晚于 DLL 时间**，否则审核会判「证据不成立」。
