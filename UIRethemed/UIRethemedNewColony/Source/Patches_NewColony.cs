@@ -456,8 +456,9 @@ internal static class Patch_StartingPawnUtility_DrawSkillSummaries
         }
         // The page leaves a gap between the card and the summary; the panel is lifted into it so
         // the two blocks read as one column instead of the summary floating below the card.
-        const float Lift = 16f;
-        rect = new Rect(rect.x, rect.y - Lift, rect.width, rect.height + Lift);
+        // Up into the gap above it, and its bottom up as well: the page hands the panel a rect that
+        // runs into the foot, and the summary panel was covering the top of the button row.
+        rect = new Rect(rect.x, rect.y - 16f, rect.width, rect.height - 26f);
         return !TeamSkillPanel.Draw(rect);
     }
 }
@@ -477,17 +478,18 @@ internal static class Patch_CharacterCardUtility_DrawCharacterCard_Themed
 }
 
 /// <summary>
-/// The pawn list draws its rows from the page's own origin, so the page's gutter never reaches it:
-/// the headings and the cards ran into the window's left frame. A group shifts just that list.
+/// The pawn list draws its rows from the page's own origin and clips them to the rect it is given,
+/// which is the panel's own rect: the cards and the "selected" heading sat on the panel's border.
+/// Insetting the rect gives the list a margin on every side, the same amount, and leaves the
+/// heading clear of the border - a matrix shift moved the content but not the panel, so the margins
+/// came out uneven.
 /// </summary>
 [HarmonyPatch(typeof(Page_ConfigureStartingPawns), "DrawPawnList")]
 internal static class Patch_ConfigureStartingPawns_DrawPawnList
 {
-    private const float Shift = 12f;
+    private const float Inset = 5f;
 
-    private static bool open;
-
-    private static void Prefix()
+    private static void Prefix(ref Rect rect)
     {
         if (!NewColonyScope.On)
         {
@@ -495,27 +497,7 @@ internal static class Patch_ConfigureStartingPawns_DrawPawnList
         }
         try
         {
-            GUI.BeginGroup(new Rect(0f, 0f, UI.screenWidth, UI.screenHeight));
-            GUI.matrix = Matrix4x4.TRS(new Vector3(Shift, 0f, 0f), Quaternion.identity, Vector3.one);
-            open = true;
-        }
-        catch (Exception ex)
-        {
-            Failsafe.Caught(ex);
-        }
-    }
-
-    private static void Finalizer()
-    {
-        if (!open)
-        {
-            return;
-        }
-        open = false;
-        try
-        {
-            GUI.matrix = Matrix4x4.identity;
-            GUI.EndGroup();
+            rect = new Rect(rect.x + Inset, rect.y + Inset, rect.width - Inset * 2f, rect.height - Inset * 2f);
         }
         catch (Exception ex)
         {
