@@ -13,7 +13,7 @@
 已装机、源码与装机 DLL 哈希一致。**12-02 13:40 第六轮反馈的四类问题已在本轮修完并在座位里截图验证**
 （派系顶部栏与滚动条、MOD 配置页四条、角色页右列）。剩下的只有下面 §2 三条尾巴。
 
-- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `92b472fc9b6d`，`UIRethemedModsConfig.dll` = `1714203cb12e`，
+- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `2ddebebc6461`，`UIRethemedModsConfig.dll` = `1714203cb12e`，
   `UIRethemedLoadGame.dll` = `aec88f18dd0a`
 - 代码仓：<https://github.com/jessefjxm/UIRethemed>（分支 `main`）；工作区 `src/<mod>/` 与仓库副本
   `UIRethemed/<mod>/` 两份要一起改。
@@ -149,7 +149,12 @@
     **要再做**：改成「进一局后由玩家手动点一个调试按钮」，或者在 `Page_ConfigureStartingPawns` 自己的 `DoWindowContents` 里
     读一个开关，不要在 OnGUI 时序里 push 窗口。
 
-11. **命令行加速方案的实测结论（2026-12-02 21:50～22:10）**：
+11. **角色页窗口尺寸定成 1010×820**（2026-12-02 22:40，`PageSize.cs`）：
+    玩家拖的布局画布是 1010×820，而游戏默认给这页约 1018×725，纵向永远对不上。现在
+    `Patch_Page_InitialSize` 只对 `Page_ConfigureStartingPawns` 返回 1010×820（其余 Window 不变），
+    并夹到屏幕内（`Min(1010, screenW-40)` / `Min(820, screenH-40)`）；1080p 下就是 1010×820，
+    卡片/团队/页脚与 JSON 的绝对坐标一致；1280×720 下自动变 1010×680，整页仍在屏内（已实机验）。
+12. **命令行加速方案的实测结论（2026-12-02 21:50～22:10）**：
     - `GenCommandLine.CommandLineArgPassed("uitabletest")` 能读到 `-uitabletest`（`steam_launch` 的参数确实进了命令行，
       日志第一行可见）；`Root_Entry.Update`/`Root_Play.Update` 的 prefix 能正常跑（`Root.Update` 被 override，必须挂这两个）。
     - `-quicktest` 会在 ~60s 内自动建一局（`Root_Play.SetupForQuickTestPlay`：造 Game + 生成世界 + 随机落点），
