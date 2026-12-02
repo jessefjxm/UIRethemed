@@ -191,6 +191,36 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
 
 ⚠️ 仍要观察的：列表为空时内容区比较空（该档没有存档）；RimSaves 的分栏/预览在窄窗口下的表现没量。
 
+## 7.6 第四轮反馈（12-02 10:00）的处置
+
+### 图2 派系：已做两条，空带缩到约 35px 但没归零
+
+- **面板 margin**：列表底板改成 `(8, 标题栏+2, 宽-16, 高-标题栏-10)`，四角圆角 ——
+  这是用户第三次点名的「内部二级面板没 margin」。
+- **空带**：新增 `Patch_FactionUIUtility_DrawFactionRow`，postfix 改 `__result`（行的推进距离），
+  让固定 80px 的行按 `(可用高-76)/行数` 撑开（clamp 80..130），行距变大把面板填满；
+  底板铺到窗口底、页脚再用 `SeriesUi.FooterBar` 盖在它下半部，保证面板与按钮之间没有缝。
+  实测 6 个派系时行距 90、面板与页脚之间仍剩约 35px。**没归零**。
+- ⚠️ 为什么算不准：`Dialog_FactionDuringLanding.InitialSize` 固定 684，但列表实际作画区域是
+  `inRect` 再减 `Window.CloseButSize`(40)，而行从「组原点+50+一行字」开始；三次实测落点与按公式
+  算的差 20~80px 不等。要真归零只能接管整块列表（自己排行高与滚动）。
+
+### 图3 角色页：左列表右移已做，其余两条本轮未动
+
+- 新增 `Patch_ConfigureStartingPawns_DrawPawnList`：prefix 开 group + `GUI.matrix` 右移 12px，
+  finalizer 还原。列表从「贴窗框」变成离框 12px，实测生效（截图 `docs/newcolony-pawns.png`）。
+- 「团队技能面板压住下面面板边界」：本轮实测的构建里**没有复现**，面板四边都在界内；
+  怀疑用户那张图是旧构建。
+- 「跟上面『当前角色』之间有空格」：**未处理**。
+
+### 图1 存档：本轮未动
+
+用户提的三条都还没改：
+1. 选中行的绿框比行背景矮（像框套框）——要去查绿框是谁画的（我们的 patch 还是 RimSaves）。
+2. RimSaves 加的那个黄色文件夹按钮压住左侧「最近事件」文字——它在内容区底部左侧，被我们的
+   `matrix` 下移 46 后落到信息面板上了。
+3. 右下角「取消」不见了——`LoadGameTab.Footer` 在 finalizer 里画，可能被 `EndGroup` 之后的状态影响。
+
 ## 8. 审核机制（用户很看重）
 
 每个模组 `docs/*.png` 是实机截图，**截图时间必须晚于 DLL 时间**，否则审核会判「证据不成立」。
