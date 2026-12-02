@@ -296,12 +296,29 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
   同轮还把列表 rect 再收 8px（`h-26`），底部的 5px 露馅也没有了。
   ⚠️ 这两条**没进实机**（改完只验了存档框），下一轮看一眼。
 
-### 仍未开工
+### 异象设置对话框：已纳入主题（12-02 12:35 实机验证）
 
-- **「选择AI故事叙述者」和「异象设置」两个窗口完全没主题化**：它们不在现有六个模组的作用域里。
-  前者是 `Page_SelectStoryteller` 之外的独立对话框（标题「选择AI故事叙述者」，带立绘、
-  难度单选、异象设置按钮），后者是 Anomaly 的 `Dialog_AnomalySettings`。要做就得给它们新开
-  作用域 + 一套 Dialog 家具，属于新增模组的量。
+- `Dialog_AnomalySettings` 加进 `DialogFrame.Apply` 的补丁清单 + `Themed()` 的类型判断
+  （**两步都要**：只加补丁不加判断，prefix 会直接早退，实机就是白改了一轮）。
+- 它自己画标题、单选、滑条和两个按钮；主题只负责窗面 + 标题栏 + 把 body 移到标题栏下方。
+  自己那颗标题用 `DialogFrame.SwallowLabel` 吞掉一次（`Widgets.Label(Rect, TaggedString)` 里判），
+  否则会出现两个标题。
+- `doCloseX = false`，关闭交给标题栏。它的「接受」按钮在 body 底边，所以**不画页脚带**。
+- 仍留在原样的：单选圆点、滑条（那是 `Listing_Standard` 的控件，本模组没接管）。
+  截图 `UIRethemedNewColony/docs/newcolony-anomaly.png`。
+
+### 派系滚动条 + 底部露馅：已验证
+
+- `Patch_FactionUIUtility_FillRect` 收窄 `fillRect.width` 12px → 滚动条进到面板里。
+- 列表 rect 收到 `h-26`，底板在内容下方多留 4px → 底部不再露 5px 内容。
+- 实测 7 个派系：面板 228..1200、滚动条 1192..1204 在面板内、行铺到面板底、关闭紧贴其下。
+  截图 `docs/newcolony-factions.png`。
+
+### 仍未做
+
+- 「选择AI故事叙述者」**页面本身**（`Page_SelectStoryteller` 的立绘列、难度单选）仍是原版控件；
+  窗体和页脚是主题的，中间内容没接管。
+- 异象设置里的**单选圆点与滑条**仍是原版（`Listing_Standard` 控件，本模组没接管）。
 
 ## 8. 审核机制（用户很看重）
 
