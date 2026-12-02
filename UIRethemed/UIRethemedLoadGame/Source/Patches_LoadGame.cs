@@ -64,10 +64,22 @@ internal static class Patch_DialogFileList_DoWindowContents
         }
     }
 
+    private static bool? rimSaves;
+
+    /// <summary>
+    /// Whether RimSaves draws this dialog. It does not add a subclass for that - it patches
+    /// <c>Dialog_FileList.DoWindowContents</c> itself and repaints the whole window, so RimWorld's own
+    /// save and load dialogs are just as much "its" as the ones it ships. Detecting it by the
+    /// dialog's namespace sent those two down the normal path, where the theme drew a title bar and
+    /// RimSaves then painted straight over it.
+    /// </summary>
     internal static bool Foreign(Dialog_FileList instance)
     {
-        string space = instance.GetType().Namespace;
-        return !space.NullOrEmpty() && !space.StartsWith("RimWorld");
+        if (rimSaves == null)
+        {
+            rimSaves = AccessTools.TypeByName("aRandomKiwi.ARS.Dialog_FileList_Patch") != null;
+        }
+        return rimSaves.Value;
     }
 
     private static Exception Finalizer(Exception __exception)

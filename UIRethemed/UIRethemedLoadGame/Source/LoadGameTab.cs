@@ -61,7 +61,8 @@ internal static class LoadGameTab
         string name = window.GetType().Name;
         bool save = name.IndexOf("Save", StringComparison.OrdinalIgnoreCase) >= 0 &&
                     name.IndexOf("Load", StringComparison.OrdinalIgnoreCase) < 0;
-        return (save ? "SaveGame" : "LoadGame").Translate().ToString();
+        // "SaveGame" has no translation in 1.7 and came out as the raw key in the title bar.
+        return (save ? "Save".Translate() : "LoadGame".Translate()).ToString();
     }
 
     /// <summary>The window and its title bar, at the whole window rect.</summary>

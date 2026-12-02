@@ -172,20 +172,24 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
 
 ---
 
-## 7.5 存档 / 读档对话框（RimSaves）——**没解决，但查到了新线索**
+## 7.5 存档 / 读档对话框（RimSaves）——已修（12-02 09:05）
 
-用户的第三张图说它「崩坏得很厉害」。这轮做了两件事：
+用户第三张图说它「崩坏得很厉害」。根因找到并修掉了：
 
-1. 把 foreign 分支改成 `Shell`（带标题栏）+ `GUI.BeginGroup`+`GUI.matrix` 把 RimSaves 的整幅自绘
-   推进内容区（提交 `dcadce0`）。**实机看没有任何变化**：没有标题栏、内容仍从窗框左上角开始、
-   矩阵位移也没生效。
-2. 在 `Patch_DialogFileList_DoWindowContents` 的 prefix 最前面加了一次性 `Log.Message`，
-   重编译装机后开「保存」对话框，**日志里一条都没有**（玩家日志的 mtime 停在启动那一刻）。
+- RimSaves **不是**用子类接管，而是给 `Dialog_FileList.DoWindowContents` 挂 prefix 整幅自绘；
+  所以连 RimWorld 自己的 `Dialog_SaveFileList_Save` / `_Load` 也是它画的。
+- 而 `LoadGameTab.Foreign()` 以前靠**命名空间**判断（`!StartsWith("RimWorld")`），
+  于是原版命名空间的存档框走了「自家绘制」分支：主题画了标题栏，RimSaves 紧接着整幅重画盖掉它，
+  内容还从窗框左上角开始 —— 就是用户截图里的样子。
+- 现在改成**探测 RimSaves 的补丁类型**（`aRandomKiwi.ARS.Dialog_FileList_Patch` 存在即视为它接管），
+  所有 file list 对话框都走 `Shell`（标题栏）+ `GUI.BeginGroup`/`GUI.matrix` 把它的自绘推进内容区，
+  再给它一个减掉标题栏与页脚的 rect。
+- 顺手修了标题：`"SaveGame"` 在 1.7 没有翻译，标题栏里直接显示 key；改用 `"Save"`。
 
-结论（待验证）：这个 mod 的 `DoWindowContents` 补丁在这个安装里**根本没有跑**；
-但对话框里的按钮确实是主题样式——那多半来自 Core 自己的 `Widgets.ButtonText` 补丁，不是本模组。
-下一步要查的是**本模组到底有没有被加载**（`About.xml` 的依赖、`Mods/UIRethemedLoadGame` 的 DLL
-是否被 RimSaves 覆盖、Logs 目录里有没有它的加载报错），而不是继续调几何。
+实机验证：标题栏「保存」+ 图标 + 齿轮/关闭都在，内容落在标题栏之下，底部是主题页脚。
+截图 `UIRethemedLoadGame/docs/loadgame.png`（晚于 DLL）。
+
+⚠️ 仍要观察的：列表为空时内容区比较空（该档没有存档）；RimSaves 的分栏/预览在窄窗口下的表现没量。
 
 ## 8. 审核机制（用户很看重）
 
