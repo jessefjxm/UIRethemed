@@ -140,26 +140,6 @@ internal static class DialogFrame
     /// FactionUIUtility draws its scroll view from the group's own corner, so its scroll bar sat on
     /// the panel's border. Narrowing the rect it is handed brings the bar inside the panel.
     /// </summary>
-    [HarmonyPatch(typeof(FactionUIUtility), nameof(FactionUIUtility.DoWindowContents))]
-    internal static class Patch_FactionUIUtility_FillRect
-    {
-        private static void Prefix(ref Rect fillRect)
-        {
-            if (!NewColonyTab.On)
-            {
-                return;
-            }
-            try
-            {
-                fillRect = new Rect(fillRect.x, fillRect.y, Mathf.Max(200f, fillRect.width - 12f), fillRect.height);
-            }
-            catch (Exception ex)
-            {
-                Failsafe.Caught(ex);
-            }
-        }
-    }
-
     public const float FooterHeight = 58f;
     public const float SidePad = 16f;
 
@@ -268,8 +248,12 @@ internal static class DialogFrame
                     CoreWidgets.Icon("sliders"), "AnomalySettings".Translate().ToString(), 1f,
                     () => __instance.Close(), null, null, 0f);
                 SwallowLabel = true;
-                inRect = new Rect(inRect.x + SidePad, inRect.y + TitleHeight + 10f,
-                    inRect.width - SidePad * 2f, inRect.height - TitleHeight - 20f);
+                // The dialog still does `yMin += LineHeight + 10` after its own title, so the body
+                // starts that much higher: the space the swallowed title would have taken is exactly
+                // what left the hole under the title bar.
+                float eaten = Text.LineHeight + 10f;
+                inRect = new Rect(inRect.x + SidePad, inRect.y + TitleHeight + 8f - eaten,
+                    inRect.width - SidePad * 2f, inRect.height - TitleHeight - 20f + eaten);
                 return true;
             }
             if (__instance is Dialog_FactionDuringLanding)
@@ -284,6 +268,11 @@ internal static class DialogFrame
                     Theme.BGLight);
                 Rounded.Border(new Rect(8f, TitleHeight + 2f, window.width - 16f, window.height - TitleHeight - FooterHeight - 6f),
                     Theme.HighlightGray);
+                // The list's own caption row sits inside the plate but only its right end carries text,
+                // which read as an empty bar above the first faction. A secondary heading fills it the
+                // way every other panel in the theme does.
+                Headings.Secondary(new Rect(14f, TitleHeight + 6f, window.width - 28f, 26f), "users-three",
+                    "Factions".Translate().ToString());
                 // The list stops at (height - CloseButSize), so handing it the window minus 18 px puts
                 // its last row exactly on the foot band instead of 40 px above it.
                 // The list's own bottom is (rect height - CloseButSize); four px above it keeps the
@@ -661,6 +650,34 @@ internal static class Patch_DialogFaction_InitialSize
             // scrolls, and a scrolling viewport is always full, so there is no band to leave either.
             float max = Mathf.Min(__result.y, UI.screenHeight - 110f);
             __result = new Vector2(__result.x, Mathf.Clamp(height, 380f, max));
+        }
+        catch (Exception ex)
+        {
+            Failsafe.Caught(ex);
+        }
+    }
+}
+
+/// <summary>
+/// FactionUIUtility lays its scroll view out from the group's own corner, so its scroll bar lands on
+/// the panel's border. Handing it a narrower rect moves the bar inside the panel. It lives out here
+/// rather than beside the dialog's own parts because a nested patched class is easy to leave out.
+/// </summary>
+[HarmonyPatch(typeof(FactionUIUtility), nameof(FactionUIUtility.DoWindowContents))]
+internal static class Patch_FactionUIUtility_FillRect
+{
+    private static void Prefix(ref Rect fillRect)
+    {
+        if (!NewColonyTab.On)
+        {
+            return;
+        }
+        try
+        {
+                // RimWorld's BeginScrollView draws the bar to the RIGHT of the rect it is given, 16 px
+            // wide, so the rect has to lose that 16 px plus the margin the bar keeps from the panel's
+            // border. Shrinking by the bar's width alone leaves it straddling the border.
+            fillRect = new Rect(fillRect.x, fillRect.y, Mathf.Max(200f, fillRect.width - 44f), fillRect.height);
         }
         catch (Exception ex)
         {

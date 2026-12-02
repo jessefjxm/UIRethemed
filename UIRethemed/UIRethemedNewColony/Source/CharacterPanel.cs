@@ -321,6 +321,9 @@ internal static class TeamSkillPanel
     /// <summary>Top of the panel as last drawn, so the card above can grow into the freed room.</summary>
     public static float LastTop;
 
+    /// <summary>Bottom of the card as last drawn, so the panel below never runs under it.</summary>
+    public static float LastBottom;
+
     /// <summary>The pawn the page has selected; its own share of each skill is the green part.</summary>
     private static Pawn Selected()
     {
@@ -367,6 +370,14 @@ internal static class TeamSkillPanel
                 panel.yMax = window.yMax - SeriesUi.FooterBarHeight - 6f;
             }
             LastTop = panel.y;
+            // The card above grows down to LastTop, but that value is one frame old; when the page's
+            // own layout moved the panel down in between, the two overlapped. This is the other half
+            // of the same agreement: the panel never starts above the card's bottom.
+            float floor = TeamSkillPanel.LastBottom + 10f;
+            if (panel.y < floor && panel.yMax - floor >= 70f)
+            {
+                panel.y = floor;
+            }
             Rounded.Fill(panel, Theme.BGLight);
             Rounded.Border(panel, SeriesUi.PanelEdge);
             Rect head = new Rect(panel.x + 6f, panel.y + 6f, panel.width - 12f, 26f);
@@ -509,8 +520,9 @@ internal static class CharacterPage
             // card takes the room it frees instead of leaving a gap above it.
             if (TeamSkillPanel.LastTop > area.y)
             {
-                area.yMax = Mathf.Min(area.yMax, TeamSkillPanel.LastTop - 8f);
+                area.yMax = Mathf.Min(area.yMax, TeamSkillPanel.LastTop - 12f);
             }
+            TeamSkillPanel.LastBottom = area.yMax;
             if (area.width < 460f || area.height < 260f)
             {
                 return false;
