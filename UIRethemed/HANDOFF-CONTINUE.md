@@ -143,6 +143,17 @@
     **要再做**：改成「进一局后由玩家手动点一个调试按钮」，或者在 `Page_ConfigureStartingPawns` 自己的 `DoWindowContents` 里
     读一个开关，不要在 OnGUI 时序里 push 窗口。
 
+11. **命令行加速方案的实测结论（2026-12-02 21:50～22:00，代码在 `_attic/TestEntry.cs.cmdline-attempt-20261202`）**：
+    - `GenCommandLine.CommandLineArgPassed("uitabletest")` 能读到 `-uitabletest`（`steam_launch` 的参数确实进了命令行，
+      日志第一行可见）；`Root_Entry.Update`/`Root_Play.Update` 的 prefix 能正常跑（`Root.Update` 被 override，必须挂这两个）。
+    - `-quicktest` 会在 ~60s 内自动建一局（`Root_Play.SetupForQuickTestPlay`：造 Game + 生成世界 + 随机落点），
+      但**这局的 `GameInitData` 是半成品**：直接 `Find.WindowStack.Add(new Page_ConfigureStartingPawns())` 后，
+      页面自己的 `DoWindowContents` 每帧 NRE（`Assembly-CSharp` token 0x600bfc4+0x2b3），补了
+      `startingPawnCount / allowedDevelopmentalStages / starting*Required / playerFaction` 也仍然 NRE（4550 次）。
+    - 结论：**quicktest 到角色页这条路走不通**（页面依赖的正常建局流程不止这些字段，可能还有 Scenario/地图/派系相关状态）。
+      要么走正常的建局流程（3 分钟），要么改成「一局已经正常开局之后」再打开页面（那次在 OnGUI 里 push 把渲染搞黑了，
+      改成在 `Root_Play.Update` 里 push 还没验证过——这是下一个可试的点）。
+
 ---
 
 ## 3. 位置、构建、装机、实机验证
