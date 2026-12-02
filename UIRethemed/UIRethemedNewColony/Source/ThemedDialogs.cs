@@ -136,6 +136,30 @@ internal static class DialogFrame
         }
     }
 
+    /// <summary>
+    /// FactionUIUtility draws its scroll view from the group's own corner, so its scroll bar sat on
+    /// the panel's border. Narrowing the rect it is handed brings the bar inside the panel.
+    /// </summary>
+    [HarmonyPatch(typeof(FactionUIUtility), nameof(FactionUIUtility.DoWindowContents))]
+    internal static class Patch_FactionUIUtility_FillRect
+    {
+        private static void Prefix(ref Rect fillRect)
+        {
+            if (!NewColonyTab.On)
+            {
+                return;
+            }
+            try
+            {
+                fillRect = new Rect(fillRect.x, fillRect.y, Mathf.Max(200f, fillRect.width - 12f), fillRect.height);
+            }
+            catch (Exception ex)
+            {
+                Failsafe.Caught(ex);
+            }
+        }
+    }
+
     public const float FooterHeight = 58f;
     public const float SidePad = 16f;
 
@@ -243,7 +267,9 @@ internal static class DialogFrame
                     Theme.HighlightGray);
                 // The list stops at (height - CloseButSize), so handing it the window minus 18 px puts
                 // its last row exactly on the foot band instead of 40 px above it.
-                inRect = new Rect(0f, 0f, window.width, window.height - 18f);
+                // The list's own bottom is (rect height - CloseButSize); four px above it keeps the
+                // rows clear of the panel's lower border, which used to show a sliver of content.
+                inRect = new Rect(0f, 0f, window.width, window.height - 26f);
                 Foot(__instance, foot, "Close".Translate().ToString(), 180f, false);
                 return true;
             }
