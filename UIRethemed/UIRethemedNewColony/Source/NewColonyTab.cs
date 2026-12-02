@@ -265,15 +265,27 @@ internal static class NewColonyTab
         {
             Navigate(page, "CanDoBack", "DoBack");
         }
-        if (page is Page_ConfigureStartingPawns && CharacterEditorBridge.Available)
+        if (page is Page_ConfigureStartingPawns)
         {
-            // The page centres its own xenotype button; the theme's editor chip sits right beside it so
-            // the pair reads as one centred group.
-            float midLeft = rect.x + rect.width / 2f - w / 2f;
-            Rect editor = new Rect(midLeft - w - 8f, y, w, h);
-            if (FootChip(editor, "角色编辑器"))
+            // The page paints its own xenotype button at the window's bottom edge; the theme draws
+            // both of the character page's side actions in the foot instead, so the whole row shares
+            // one height and one line.
+            int count = (CharacterEditorBridge.Available ? 1 : 0) + (ModsConfig.BiotechActive ? 1 : 0);
+            float left = rect.x + rect.width / 2f - (count * w + (count - 1) * 8f) / 2f;
+            if (CharacterEditorBridge.Available)
             {
-                CharacterEditorBridge.Open();
+                if (FootChip(new Rect(left, y, w, h), "角色编辑器"))
+                {
+                    CharacterEditorBridge.Open();
+                }
+                left += w + 8f;
+            }
+            if (ModsConfig.BiotechActive)
+            {
+                if (FootChip(new Rect(left, y, w, h), "异种人编辑器"))
+                {
+                    OpenXenotypeEditor(page);
+                }
             }
         }
         if (nextLabel != null)
@@ -307,6 +319,28 @@ internal static class NewColonyTab
     /// A foot button that still fires when the page above it has already taken the mouse-down for
     /// itself - the ideo preset page's scroll view does, and its foot then looked dead.
     /// </summary>
+    /// <summary>
+    /// The xenotype editor, which the page used to draw itself: same dialog and same callback the
+    /// page opens, just reached from the theme's foot.
+    /// </summary>
+    private static void OpenXenotypeEditor(Page page)
+    {
+        try
+        {
+            FieldInfo indexField = AccessTools.Field(typeof(Page_ConfigureStartingPawns), "curPawnIndex");
+            int index = indexField == null ? 0 : Convert.ToInt32(indexField.GetValue(page));
+            Find.WindowStack.Add(new Dialog_CreateXenotype(index, () =>
+            {
+                CharacterCardUtility.cachedCustomXenotypes = null;
+                StartingPawnUtility.RandomizePawn(index);
+            }));
+        }
+        catch (Exception ex)
+        {
+            Failsafe.Caught(ex);
+        }
+    }
+
     private static bool FootChip(Rect slot, string label)
     {
         return SeriesUi.Chip(slot, label, clickable: false) || SeriesUi.Click(slot);

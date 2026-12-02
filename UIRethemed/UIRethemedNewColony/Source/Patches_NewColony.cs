@@ -60,7 +60,9 @@ internal static class Patch_Page_GetMainRect
             // theme's title bar sits; adding the bar's height again left a 45 px empty band.
             // A little more side room on the character page: its labels are drawn hard against the
             // page's edge and read as if they were squeezed into the frame.
-            float side = __instance is Page_ConfigureStartingPawns ? SeriesUi.Pad + 6f : SeriesUi.Pad;
+            // The pawn list draws its rows from the page's own origin, not from this rect, so the
+            // gutter is also what keeps its cards off the window's frame.
+            float side = __instance is Page_ConfigureStartingPawns ? SeriesUi.Pad + 12f : SeriesUi.Pad;
             __result = GenUI.ContractedBy(__result, side);
         }
     }
@@ -269,48 +271,17 @@ internal static class Patch_ConfigureStartingPawns_DrawApparelOptions
 /// below the theme's foot row (and its rounded corner outside the frame). Shifting the vanilla
 /// drawing inside a group lines it up without taking the button over.
 /// </summary>
+/// <summary>
+/// The page draws its own xenotype button flush with the window's bottom edge, at its own height,
+/// which next to the theme's foot read as a taller box than the chips beside it. The theme draws that
+/// button in the foot instead (NewColonyTab.Footer), so the row is one row.
+/// </summary>
 [HarmonyPatch(typeof(Page_ConfigureStartingPawns), "DrawXenotypeEditorButton")]
 internal static class Patch_ConfigureStartingPawns_DrawXenotypeEditorButton
 {
-    private static bool opened;
-
-    private static void Prefix()
+    private static bool Prefix()
     {
-        // Only open the group when the scope is on right now; the finalizer below uses this flag and
-        // NOT the scope, because the scope can be cleared in between - an unbalanced BeginGroup would
-        // leave the whole UI frozen and unclickable.
-        if (!NewColonyScope.On)
-        {
-            return;
-        }
-        try
-        {
-            GUI.BeginGroup(new Rect(0f, 0f, UI.screenWidth, UI.screenHeight));
-            GUI.matrix = Matrix4x4.TRS(new Vector3(0f, -10f, 0f), Quaternion.identity, Vector3.one);
-            opened = true;
-        }
-        catch (Exception ex)
-        {
-            Failsafe.Caught(ex);
-        }
-    }
-
-    private static void Finalizer()
-    {
-        if (!opened)
-        {
-            return;
-        }
-        opened = false;
-        try
-        {
-            GUI.matrix = Matrix4x4.identity;
-            GUI.EndGroup();
-        }
-        catch (Exception ex)
-        {
-            Failsafe.Caught(ex);
-        }
+        return !NewColonyScope.On;
     }
 }
 
@@ -372,7 +343,8 @@ internal static class Patch_Widgets_Label_String
             Busy = true;
             try
             {
-                Headings.Secondary(rect, text == "StartingPawnsSelected".Translate().ToString() ? "users" : "archive", text);
+                Rect band = new Rect(rect.x + 6f, rect.y, rect.width - 12f, rect.height);
+                Headings.Secondary(band, text == "StartingPawnsSelected".Translate().ToString() ? "users" : "archive", text);
             }
             finally
             {
@@ -452,6 +424,23 @@ internal static class Patch_Widgets_Label_Tagged
             Patch_Widgets_Label_String.Busy = false;
         }
         return false;
+    }
+}
+
+/// <summary>
+/// The page's right pane - the card and the three columns beside it - drawn by the theme, so the
+/// blocks start at the card's top instead of 100 px below it.
+/// </summary>
+[HarmonyPatch(typeof(StartingPawnUtility), nameof(StartingPawnUtility.DrawPortraitArea))]
+internal static class Patch_StartingPawnUtility_DrawPortraitArea
+{
+    private static bool Prefix(Rect rect, int pawnIndex, bool renderClothes, bool renderHeadgear)
+    {
+        if (!NewColonyScope.On)
+        {
+            return true;
+        }
+        return !CharacterPage.Draw(rect, pawnIndex, renderClothes, renderHeadgear);
     }
 }
 

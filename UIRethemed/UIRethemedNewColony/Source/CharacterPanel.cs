@@ -30,17 +30,21 @@ internal static class CharacterPanel
         Color oldColor = GUI.color;
         try
         {
-            // The page paints its own portrait above the card; the card is lifted to cover it, so the
-            // head no longer pokes out over the frame. The card itself is the page's own black body:
-            // only its blocks are lifted to the panel colour, which is what gives the page the
-            // black body / grey block / dark title strip order the series uses everywhere else.
-            Rect frame = new Rect(rect.x, rect.y - 26f, rect.width, rect.height + 26f);
-            SeriesUi.Surface(frame, Theme.BG, Color.Lerp(Theme.BG, Theme.HighlightGray, 0.45f));
-            Rect inner = new Rect(rect.x + 4f, rect.y + 4f, rect.width - 8f, rect.height - 8f);
-            Header(new Rect(inner.x, inner.y, inner.width, HeaderHeight), pawn);
+            // The card is the page's own black body: only its blocks are lifted to the panel colour,
+            // which is what gives the page the black body / grey block / dark title strip order the
+            // series uses everywhere else. The portrait that the lifted frame used to cover is no
+            // longer drawn (CharacterPage lays this pane out), so the strip above the header is free
+            // for the block's own second-level heading.
+            SeriesUi.Surface(rect, Theme.BG, Color.Lerp(Theme.BG, Theme.HighlightGray, 0.45f));
+            Rect inner = new Rect(rect.x + 6f, rect.y + 6f, rect.width - 12f, rect.height - 12f);
+            Rect heading = new Rect(inner.x, inner.y, inner.width, 24f);
+            Headings.Secondary(heading, "user", "UIRethemedNewColony_Character".Translate().ToString());
+            float headerY = heading.yMax + 8f;
+            Header(new Rect(inner.x, headerY, inner.width, HeaderHeight), pawn);
 
             float leftWidth = Mathf.Round(inner.width * 0.42f);
-            Rect left = new Rect(inner.x, inner.y + HeaderHeight + Gap, leftWidth, inner.yMax - inner.y - HeaderHeight - Gap);
+            float columnY = headerY + HeaderHeight + Gap;
+            Rect left = new Rect(inner.x, columnY, leftWidth, inner.yMax - columnY);
             Rect right = new Rect(left.xMax + Gap, left.y, inner.width - leftWidth - Gap, left.height);
 
             // Left column flows: background block, then the trait block right under it. The trait
@@ -319,17 +323,18 @@ internal static class TeamSkillPanel
         try
         {
             // The card above stops 21 px inside the page's own content origin; the summary lines up
-            // with it instead of running out to the window's edge, or the two read as one block.
+            // with it instead of running out to the window's edge, or the two read as one block. It
+            // also stops short of the foot, which the page's own 127 px row does not leave room for.
             if (rect.width > 260f)
             {
-                rect = new Rect(rect.x + 17f, rect.y, rect.width - 34f, rect.height);
+                rect = new Rect(rect.x + 17f, rect.y, rect.width - 34f, rect.height - 8f);
             }
             Rounded.Fill(rect, Theme.BGLight);
             Rounded.Border(rect, SeriesUi.PanelEdge);
-            Rect inner = rect.ContractedBy(10f);
-            Theme.LabelTruncated(new Rect(inner.x, inner.y, inner.width, 30f), "TeamSkills".Translate().ToString(),
-                TextAnchor.MiddleLeft, Theme.TextBright, GameFont.Medium);
-            float top = inner.y + 34f;
+            Rect head = new Rect(rect.x + 6f, rect.y + 6f, rect.width - 12f, 26f);
+            Headings.Secondary(head, "users-three", "TeamSkills".Translate().ToString());
+            Rect inner = new Rect(rect.x + 10f, head.yMax + 8f, rect.width - 20f, rect.yMax - head.yMax - 16f);
+            float top = inner.y;
             Rect grid = new Rect(inner.x, top, inner.width, Mathf.Max(20f, inner.yMax - top));
 
             List<SkillDef> skills = DefDatabase<SkillDef>.AllDefsListForReading.FindAll(sd => sd.pawnCreatorSummaryVisible);
@@ -388,5 +393,146 @@ internal static class TeamSkillPanel
             }
         }
         return best;
+    }
+}
+
+/// <summary>
+/// The page's right pane: the character card and, beside it, health, relations and possessions as
+/// their own blocks with second-level headings.
+///
+/// The game draws that pane itself (portrait, card, then three columns laid out from a point 100 px
+/// below the top, to clear the portrait) which left a hand's height of nothing above "Health" and no
+/// heading at all. Taking the pane over is what lets the three blocks start at the card's own top.
+/// </summary>
+internal static class CharacterPage
+{
+    private const float Gutter = 12f;
+    private const float Head = 28f;
+
+    public static bool Draw(Rect pane, int pawnIndex, bool renderClothes, bool renderHeadgear)
+    {
+        List<Pawn> pawns = Find.GameInitData?.startingAndOptionalPawns;
+        if (pawns == null || pawnIndex < 0 || pawnIndex >= pawns.Count)
+        {
+            return false;
+        }
+        Pawn pawn = pawns[pawnIndex];
+        if (pawn == null)
+        {
+            return false;
+        }
+        GameFont oldFont = Text.Font;
+        TextAnchor oldAnchor = Text.Anchor;
+        Color oldColor = GUI.color;
+        try
+        {
+            Rect area = pane.ContractedBy(17f);
+            if (area.width < 460f || area.height < 260f)
+            {
+                return false;
+            }
+            float cardWidth = Mathf.Min(530f, Mathf.Round(area.width * 0.55f));
+            Rect card = new Rect(area.x, area.y, cardWidth, area.height);
+            if (!CharacterPanel.Draw(card, pawn))
+            {
+                return false;
+            }
+            Rect right = new Rect(card.xMax + Gutter, area.y, area.xMax - card.xMax - Gutter, area.height);
+            if (right.width > 180f)
+            {
+                RightColumn(right, pawn);
+            }
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Failsafe.Caught(ex);
+            return false;
+        }
+        finally
+        {
+            Text.Font = oldFont;
+            Text.Anchor = oldAnchor;
+            GUI.color = oldColor;
+        }
+    }
+
+    private static void RightColumn(Rect rect, Pawn pawn)
+    {
+        List<ThingDefCount> possessions = null;
+        try
+        {
+            Find.GameInitData?.startingPossessions?.TryGetValue(pawn, out possessions);
+        }
+        catch
+        {
+            possessions = null;
+        }
+        bool relations = SocialCardUtility.AnyRelations(pawn);
+        bool hasThings = possessions != null && possessions.Count > 0;
+        int blocks = 1 + (relations ? 1 : 0) + (hasThings ? 1 : 0);
+        float gap = 8f;
+        float height = (rect.height - gap * (blocks - 1)) / blocks;
+
+        Rect health = new Rect(rect.x, rect.y, rect.width, height);
+        Rect healthBody = Block(health, "first-aid", "Health".Translate().ToString());
+
+        float y = health.yMax + gap;
+        Rect relationBlock = default(Rect);
+        if (relations)
+        {
+            relationBlock = new Rect(rect.x, y, rect.width, height);
+            y = relationBlock.yMax + gap;
+        }
+        Rect thingsBlock = default(Rect);
+        if (hasThings)
+        {
+            thingsBlock = new Rect(rect.x, y, rect.width, height);
+        }
+        // The bodies are worked out before anything is drawn so one block never paints over another.
+        Rect relationBody = relations ? Block(relationBlock, "chats", "Relations".Translate().ToString()) : default(Rect);
+        Rect thingsBody = hasThings ? Block(thingsBlock, "archive", "Possessions".Translate().ToString()) : default(Rect);
+
+        HealthCardUtility.DrawHediffListing(healthBody, pawn, showBloodLoss: true);
+        if (relations)
+        {
+            SocialCardUtility.DrawRelationsAndOpinions(relationBody, pawn);
+        }
+        if (hasThings)
+        {
+            Things(thingsBody, possessions);
+        }
+    }
+
+    /// <summary>A block: the series' second-level heading, then its body.</summary>
+    private static Rect Block(Rect rect, string icon, string title)
+    {
+        Rect head = new Rect(rect.x, rect.y, rect.width, Head);
+        Headings.Secondary(head, icon, title);
+        return new Rect(rect.x, head.yMax + 6f, rect.width, rect.height - Head - 6f);
+    }
+
+    private static void Things(Rect rect, List<ThingDefCount> items)
+    {
+        float y = rect.y;
+        foreach (ThingDefCount item in items)
+        {
+            if (y + 26f > rect.yMax)
+            {
+                return;
+            }
+            Rect row = new Rect(rect.x, y, rect.width, 26f);
+            try
+            {
+                Widgets.DefIcon(new Rect(row.x, row.y + 3f, 20f, 20f), item.ThingDef);
+            }
+            catch (Exception ex)
+            {
+                Failsafe.Caught(ex);
+            }
+            Theme.LabelTruncated(new Rect(row.x + 26f, row.y, row.width - 26f, row.height),
+                item.LabelCap, TextAnchor.MiddleLeft, Theme.TextSilver);
+            y += 26f;
+        }
     }
 }

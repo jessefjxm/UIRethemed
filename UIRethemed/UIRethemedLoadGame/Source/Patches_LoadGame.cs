@@ -16,6 +16,7 @@ namespace UIRethemedLoadGame;
 internal static class Patch_DialogFileList_DoWindowContents
 {
     private static Dialog_FileList footerOn;
+    private static bool shifted;
     private static Action footerClose;
 
     [HarmonyPriority(800)]
@@ -34,11 +35,17 @@ internal static class Patch_DialogFileList_DoWindowContents
             string title = LoadGameTab.TitleFor(__instance);
             if (Foreign(__instance))
             {
-                LoadGameTab.Frame(window);
-                // RimSaves paints the whole window itself (search, folders, preview), so the theme's
-                // foot is drawn after it, or its rows would cover the button.
+                // RimSaves paints the whole dialog itself from its own corner and ignores the x/y of
+                // the rect it is handed, so it used to run flush into the window frame with no title
+                // bar and its foot outside the band. The theme pushes its drawing into the content
+                // area with a group, and hands it a rect that stops above the foot.
+                LoadGameTab.Shell(window, title, () => __instance.Close());
+                GUI.BeginGroup(new Rect(0f, 0f, UI.screenWidth, UI.screenHeight));
+                GUI.matrix = Matrix4x4.TRS(new Vector3(8f, 46f, 0f), Quaternion.identity, Vector3.one);
+                shifted = true;
                 footerOn = __instance;
                 footerClose = () => __instance.Close();
+                inRect = new Rect(0f, 0f, window.width - 16f, window.height - 46f - SeriesUi.FooterBand - 8f);
             }
             else
             {
@@ -65,6 +72,19 @@ internal static class Patch_DialogFileList_DoWindowContents
 
     private static Exception Finalizer(Exception __exception)
     {
+        if (shifted)
+        {
+            shifted = false;
+            try
+            {
+                GUI.matrix = Matrix4x4.identity;
+                GUI.EndGroup();
+            }
+            catch (Exception ex)
+            {
+                Failsafe.Caught(ex);
+            }
+        }
         if (footerOn != null)
         {
             try

@@ -77,7 +77,6 @@ internal static class DialogFrame
         // is about 120 px wide, so every warning ended in an ellipsis. The faction list is a fixed
         // 684 px tall whatever it holds, which left a black band under the last row.
         SizeOf(harmony, "RimWorld.Dialog_AdvancedGameConfig", nameof(AdvancedSize));
-        SizeOf(harmony, "RimWorld.Dialog_FactionDuringLanding", nameof(FactionSize));
     }
 
     private static void SizeOf(Harmony harmony, string typeName, string postfix)
@@ -107,63 +106,6 @@ internal static class DialogFrame
         }
         __result = new Vector2(Mathf.Max(__result.x, 880f), __result.y);
     }
-
-    /// <summary>
-    /// A faction list with few rows shrinks to them; a long one keeps the game's own height and
-    /// scrolls. Growing past the game's size was tried and fills the screen, which is worse.
-    /// </summary>
-    public static void FactionSize(ref Vector2 __result)
-    {
-        if (!NewColonyTab.On)
-        {
-            return;
-        }
-        try
-        {
-            int rows = FactionRows();
-            if (rows <= 0)
-            {
-                return;
-            }
-            // FactionUIUtility lays the list out from the window's own corner: 50 px of column
-            // captions, one text line, then 80 px per faction, then the foot.
-            float content = 50f + Text.LineHeight + rows * 80f;
-            float height = content + FooterHeight + 12f;
-            __result = new Vector2(__result.x, Mathf.Clamp(height, 380f, __result.y));
-        }
-        catch (Exception ex)
-        {
-            Failsafe.Caught(ex);
-        }
-    }
-
-    private static int FactionRows()
-    {
-        bool showAll = false;
-        Type utility = AccessTools.TypeByName("RimWorld.FactionUIUtility");
-        FieldInfo field = utility == null ? null : AccessTools.Field(utility, "showAll");
-        if (field != null && Prefs.DevMode)
-        {
-            try
-            {
-                showAll = Convert.ToBoolean(field.GetValue(null));
-            }
-            catch
-            {
-                showAll = false;
-            }
-        }
-        int rows = 0;
-        foreach (Faction faction in Find.FactionManager.AllFactionsInViewOrder)
-        {
-            if ((!faction.IsPlayer && !faction.Hidden) || showAll)
-            {
-                rows++;
-            }
-        }
-        return rows;
-    }
-
 
     public const float FooterHeight = 58f;
     public const float SidePad = 16f;
@@ -258,14 +200,19 @@ internal static class DialogFrame
             }
             // The faction list keeps the game's own rows: it is a scroll view of many custom cells,
             // so the content is moved under the title bar rather than redrawn.
-            if (__instance is Dialog_FactionDuringLanding)
+            if (__instance is Dialog_FactionDuringLanding faction)
             {
                 // FactionUIUtility lays its list out from the window's own corner and only reads the
-                // size of the rect it is handed, so the plate and the list have to share one rect or
-                // the plate ends up a band wider than the scroll bar. The plate runs to the foot:
-                // stopping it at the list's viewport left a black band the scroll view does not paint.
+                // size of the rect it is handed, so the plate and the list have to share one rect.
+                // The plate stops at the last row and the foot takes the rest: a plate that ran on to
+                // the window's edge under a short list left a band of empty panel the player read as
+                // a hole, and the window cannot be made shorter after it opens.
                 float listHeight = inRect.height - TitleHeight - FooterHeight - 2f;
-                Rect list = new Rect(0f, TitleHeight, inRect.width, listHeight);
+                // The plate runs to the foot. Stopping it at the list's viewport instead cut the
+                // last faction in half: the list's rows are laid out from the window's own corner,
+                // not from below the title bar, so the two do not line up.
+                float plate = listHeight;
+                Rect list = new Rect(0f, TitleHeight, inRect.width, plate);
                 // The rows draw their own alt backgrounds; the plate under them is the page's own
                 // panel colour so the list reads as a block and not as rows on the window.
                 Rounded.Fill(list, Theme.BGLight, Corners.Top);
