@@ -13,7 +13,7 @@
 已装机、源码与装机 DLL 哈希一致。**12-02 13:40 第六轮反馈的四类问题已在本轮修完并在座位里截图验证**
 （派系顶部栏与滚动条、MOD 配置页四条、角色页右列）。剩下的只有下面 §2 三条尾巴。
 
-- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `4747aa8d7ec6`，`UIRethemedModsConfig.dll` = `1714203cb12e`，
+- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `8a8bd0e0147c`，`UIRethemedModsConfig.dll` = `1714203cb12e`，
   `UIRethemedLoadGame.dll` = `aec88f18dd0a`
 - 代码仓：<https://github.com/jessefjxm/UIRethemed>（分支 `main`）；工作区 `src/<mod>/` 与仓库副本
   `UIRethemed/<mod>/` 两份要一起改。
@@ -143,7 +143,7 @@
     **要再做**：改成「进一局后由玩家手动点一个调试按钮」，或者在 `Page_ConfigureStartingPawns` 自己的 `DoWindowContents` 里
     读一个开关，不要在 OnGUI 时序里 push 窗口。
 
-11. **命令行加速方案的实测结论（2026-12-02 21:50～22:00，代码在 `_attic/TestEntry.cs.cmdline-attempt-20261202`）**：
+11. **命令行加速方案的实测结论（2026-12-02 21:50～22:10）**：
     - `GenCommandLine.CommandLineArgPassed("uitabletest")` 能读到 `-uitabletest`（`steam_launch` 的参数确实进了命令行，
       日志第一行可见）；`Root_Entry.Update`/`Root_Play.Update` 的 prefix 能正常跑（`Root.Update` 被 override，必须挂这两个）。
     - `-quicktest` 会在 ~60s 内自动建一局（`Root_Play.SetupForQuickTestPlay`：造 Game + 生成世界 + 随机落点），
@@ -151,8 +151,12 @@
       页面自己的 `DoWindowContents` 每帧 NRE（`Assembly-CSharp` token 0x600bfc4+0x2b3），补了
       `startingPawnCount / allowedDevelopmentalStages / starting*Required / playerFaction` 也仍然 NRE（4550 次）。
     - 结论：**quicktest 到角色页这条路走不通**（页面依赖的正常建局流程不止这些字段，可能还有 Scenario/地图/派系相关状态）。
-      要么走正常的建局流程（3 分钟），要么改成「一局已经正常开局之后」再打开页面（那次在 OnGUI 里 push 把渲染搞黑了，
-      改成在 `Root_Play.Update` 里 push 还没验证过——这是下一个可试的点）。
+    - 2026-12-02 22:05 改成：`-uitabletest` 只在**已经读好一局**（`Current.ProgramState == Playing &&
+      Current.Game != null && Find.CurrentMap != null` 且 `GameInitData.startingAndOptionalPawns` 非空）时，
+      从 `Root_Play.Update`（不是 OnGUI）里 push 页面。代码已装进 `8a8bd0e0`，但**还没在「读档进一局」的场景里验证过**。
+    - 实测发现：手动存档在**增量地图生成期间会被 RimExodus 拒绝**（`存档已被拒绝`，
+      `Patches_IncrementalMapGen...BlockDuringGeneration`），而存档窗口一开游戏就暂停 → 地图永远生成不完 →
+      一直拒。要存档必须先关窗、取消暂停、等 `正生成地图…` 走完再存。所以「读档进一局」这条路本轮没打通。
 
 ---
 
