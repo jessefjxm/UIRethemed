@@ -255,4 +255,20 @@ internal static class SeriesUi
         footer = new Rect(window.x, window.yMax - FooterHeight - Pad, window.width, FooterHeight);
         return new Rect(window.x, window.y, window.width, window.height - FooterHeight - Pad * 2f);
     }
+
+    /// <summary>
+    /// A radio button in the theme's own shapes: the game draws a white ring, which reads as a
+    /// different widget from every other control on the page.
+    /// </summary>
+    public static void Radio(Rect rect, bool chosen, bool disabled)
+    {
+        Color edge = disabled ? Color.Lerp(Theme.BGLight, Theme.HighlightGray, 0.5f) : Theme.HighlightGray;
+        Rounded.Fill(rect, Color.Lerp(Theme.BG, Theme.HighlightGray, 0.12f));
+        Rounded.Border(rect, edge);
+        if (!chosen)
+        {
+            return;
+        }
+        Rounded.Fill(GenUI.ContractedBy(rect, 6f), disabled ? edge : Theme.HighlightGreen);
+    }
 }

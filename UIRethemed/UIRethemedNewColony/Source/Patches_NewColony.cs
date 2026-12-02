@@ -514,3 +514,22 @@ internal static class Patch_ConfigureStartingPawns_DrawPawnList
         }
     }
 }
+
+/// <summary>
+/// The game's radio ring, in the theme's shapes. Both the labelled helper and Listing_Standard's
+/// own radio end up in this one draw call, so the storyteller page and the anomaly settings dialog
+/// get the same button without either of them being touched.
+/// </summary>
+[HarmonyPatch(typeof(Widgets), "RadioButtonDraw")]
+internal static class Patch_Widgets_RadioButtonDraw
+{
+    private static bool Prefix(float x, float y, bool chosen, bool disabled)
+    {
+        if (!NewColonyScope.On && !DialogScope.On)
+        {
+            return true;
+        }
+        SeriesUi.Radio(new Rect(x, y, 24f, 24f), chosen, disabled);
+        return false;
+    }
+}
