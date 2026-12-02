@@ -285,6 +285,24 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
 - 派系框：滚动条压在两个面板边框上、顶部比第一行高 30px；底部 5px 露出内容（底板比列表视口低）。
 - **两个没被主题化的窗口**：`选择AI故事叙述者`（叙述者选择）和 `异象设置`（Anomaly 设置）。
 
+### 存档框文件夹按钮 + 派系滚动条（12-02 12:25 实机验证）
+
+- **存档框**：内容区还给 RimSaves 全高（只减标题栏 46px，再留 10px 底边距），页脚不画底带、
+  只画右下角「取消」。RimSaves 那个黄色文件夹按钮回到左下角、离窗底约 10px，不再压信息文字。
+  截图 `UIRethemedLoadGame/docs/loadgame.png`。
+- **派系滚动条**：新增 `Patch_FactionUIUtility_FillRect`（prefix，`ref Rect fillRect`），
+  把 `fillRect.width` 收窄 12px —— `FactionUIUtility` 的滚动条画在「组原点的 rect 右边缘」，
+  收窄后它就落在底板（离框 8px）里面，不再压两个面板的边框。
+  同轮还把列表 rect 再收 8px（`h-26`），底部的 5px 露馅也没有了。
+  ⚠️ 这两条**没进实机**（改完只验了存档框），下一轮看一眼。
+
+### 仍未开工
+
+- **「选择AI故事叙述者」和「异象设置」两个窗口完全没主题化**：它们不在现有六个模组的作用域里。
+  前者是 `Page_SelectStoryteller` 之外的独立对话框（标题「选择AI故事叙述者」，带立绘、
+  难度单选、异象设置按钮），后者是 Anomaly 的 `Dialog_AnomalySettings`。要做就得给它们新开
+  作用域 + 一套 Dialog 家具，属于新增模组的量。
+
 ## 8. 审核机制（用户很看重）
 
 每个模组 `docs/*.png` 是实机截图，**截图时间必须晚于 DLL 时间**，否则审核会判「证据不成立」。
