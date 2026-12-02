@@ -182,6 +182,15 @@ internal static class Patch_Widgets_DrawLightHighlight
         {
             return true;
         }
+        // A large highlight is RimSaves' save-preview panel (the small ones are list rows): on the
+        // theme's black body a 3.5% white wash reads as nothing, so the panel gets an outline and a
+        // slightly stronger fill and the column has a visible edge again.
+        if (rect.height >= 80f)
+        {
+            Rounded.Fill(rect, new Color(1f, 1f, 1f, 0.05f));
+            Rounded.Border(rect, new Color(0.55f, 0.58f, 0.6f, 0.55f));
+            return false;
+        }
         Rounded.Fill(rect, new Color(1f, 1f, 1f, 0.035f));
         return false;
     }

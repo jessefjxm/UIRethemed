@@ -50,8 +50,10 @@
 （`window.height`），信息区涨到约 180px（滚动条 180 高），实机 `保存` 对话框已确认。
 ⚠️ 还没用「带预览数据的存档」复验：本轮存了 `testdataAssign/Saves/uifix.rws`（RimSaves 同时写了
 `RimSaves/Previews/uifix.dat`），下次打开保存对话框选中它，就能看到 种子/剧本/最近事件 那一长串，
-确认不再溢出。注意信息面板底纹是 `Widgets.DrawLightHighlight`，在主题黑底上几乎看不见——玩家图中
-"红框"指的就是这块；如仍觉得没有边界，可另行补一条 `SeriesUi.PanelEdge` 的边。
+确认不再溢出。信息面板底纹是 `Widgets.DrawLightHighlight`，在主题黑底上几乎看不见——玩家图中"红框"指的就是这块。
+**2026-12-02 22:35 已补**：`Patch_Widgets_DrawLightHighlight` 里按高度区分（`height >= 80` 视为预览面板），
+给面板加了 0.05 白底 + 55% 灰边，列表行仍用原来的 0.035。实机确认：面板有可见边框、预览文本被裁在框内
+（不再盖住下面的名字栏/按钮），滚动条可翻页。`testdataAssign/Saves/uifix.rws` 就是带完整预览数据的复验档。
 
 ### 2.4 长列表的自绘滚动条交互仍未实测
 
