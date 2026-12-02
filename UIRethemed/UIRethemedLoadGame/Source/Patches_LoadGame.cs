@@ -16,6 +16,7 @@ namespace UIRethemedLoadGame;
 internal static class Patch_DialogFileList_DoWindowContents
 {
     private static Dialog_FileList footerOn;
+    private static Rect footerRect;
     private static bool shifted;
     private static Action footerClose;
 
@@ -44,6 +45,9 @@ internal static class Patch_DialogFileList_DoWindowContents
                 GUI.matrix = Matrix4x4.TRS(new Vector3(8f, 46f, 0f), Quaternion.identity, Vector3.one);
                 shifted = true;
                 footerOn = __instance;
+                // The foot is drawn after RimSaves paints, and `windowRect` is not the rect it was
+                // drawn in - anchoring the band and the chip to it put them past the window's edge.
+                footerRect = window;
                 footerClose = () => __instance.Close();
                 inRect = new Rect(0f, 0f, window.width - 16f, window.height - 46f - SeriesUi.FooterBand - 8f);
             }
@@ -101,7 +105,7 @@ internal static class Patch_DialogFileList_DoWindowContents
         {
             try
             {
-                LoadGameTab.Footer(new Rect(0f, 0f, footerOn.windowRect.width, footerOn.windowRect.height), null, footerClose);
+                LoadGameTab.Footer(footerRect, null, footerClose);
             }
             catch (Exception ex)
             {
@@ -183,8 +187,10 @@ internal static class Patch_Widgets_DrawHighlightSelected
         {
             return true;
         }
-        Rounded.Fill(GenUI.ContractedBy(rect, 8f), Color.Lerp(Theme.BG, Theme.HighlightGreen, 0.30f));
-        Rounded.Border(GenUI.ContractedBy(rect, 8f), Theme.HighlightGreen);
+        // The green has to cover the row the background fills, or it reads as a frame inside a
+        // frame: same rect, only the border is pulled in by a pixel so it does not bleed.
+        Rounded.Fill(rect, Color.Lerp(Theme.BG, Theme.HighlightGreen, 0.30f));
+        Rounded.Border(GenUI.ContractedBy(rect, 1f), Theme.HighlightGreen);
         return false;
     }
 }
