@@ -32,7 +32,7 @@ internal static class DialogFrame
             return false;
         }
         return window is Dialog_MessageBox || window is Dialog_AdvancedGameConfig ||
-               window is Dialog_FactionDuringLanding;
+               window is Dialog_FactionDuringLanding || window is Dialog_AnomalySettings;
     }
 
     /// <summary>Patches a dialog's own drawing, by hand, so one bad type cannot take the rest down.</summary>
@@ -47,7 +47,7 @@ internal static class DialogFrame
         foreach (string typeName in new[]
                  {
                      "Verse.Dialog_MessageBox", "RimWorld.Dialog_AdvancedGameConfig",
-                     "RimWorld.Dialog_FactionDuringLanding"
+                     "RimWorld.Dialog_FactionDuringLanding", "RimWorld.Dialog_AnomalySettings"
                  })
         {
             Type type = AccessTools.TypeByName(typeName);
@@ -225,6 +225,9 @@ internal static class DialogFrame
         }
     }
 
+    /// <summary>Set for the dialog whose own title the theme's title bar replaces.</summary>
+    internal static bool SwallowLabel;
+
     public static bool FramePrefix(Window __instance, ref Rect inRect)
     {
         if (!Themed(__instance))
@@ -253,6 +256,22 @@ internal static class DialogFrame
             }
             // The faction list keeps the game's own rows: it is a scroll view of many custom cells,
             // so the content is moved under the title bar rather than redrawn.
+            if (__instance is Dialog_AnomalySettings)
+            {
+                // It draws its own title, radios, sliders and two buttons: the theme puts the window
+                // and its title bar around them and moves the body below, and its own title label is
+                // swallowed or the dialog would show two. No foot band - its Accept button sits at
+                // the body's own bottom edge.
+                __instance.doCloseX = false;
+                SeriesUi.Window(inRect);
+                CoreWidgets.TitleBar(new Rect(inRect.x, inRect.y, inRect.width, TitleHeight),
+                    CoreWidgets.Icon("sliders"), "AnomalySettings".Translate().ToString(), 1f,
+                    () => __instance.Close(), null, null, 0f);
+                SwallowLabel = true;
+                inRect = new Rect(inRect.x + SidePad, inRect.y + TitleHeight + 10f,
+                    inRect.width - SidePad * 2f, inRect.height - TitleHeight - 20f);
+                return true;
+            }
             if (__instance is Dialog_FactionDuringLanding)
             {
                 // The list draws from the group's own corner: a 50 px caption strip, one text line,

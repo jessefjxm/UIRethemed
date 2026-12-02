@@ -405,6 +405,13 @@ internal static class Patch_Widgets_Label_Tagged
 {
     private static bool Prefix(Rect rect, TaggedString label)
     {
+        // A dialog that the theme gives a title bar to draws its own title right under it; that one
+        // call is the only label swallowed.
+        if (DialogFrame.SwallowLabel)
+        {
+            DialogFrame.SwallowLabel = false;
+            return false;
+        }
         if (Patch_Widgets_Label_String.Busy || !NewColonyScope.On)
         {
             return true;
