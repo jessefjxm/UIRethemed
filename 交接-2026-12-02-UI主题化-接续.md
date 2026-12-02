@@ -13,7 +13,7 @@
 已装机、源码与装机 DLL 哈希一致。**12-02 13:40 第六轮反馈的四类问题已在本轮修完并在座位里截图验证**
 （派系顶部栏与滚动条、MOD 配置页四条、角色页右列）。剩下的只有下面 §2 三条尾巴。
 
-- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `86261fc4aebd`，`UIRethemedModsConfig.dll` = `1714203cb12e`，
+- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `405b233c9c4c`，`UIRethemedModsConfig.dll` = `1714203cb12e`，
   `UIRethemedLoadGame.dll` = `aec88f18dd0a`
 - 代码仓：<https://github.com/jessefjxm/UIRethemed>（分支 `main`）；工作区 `src/<mod>/` 与仓库副本
   `UIRethemed/<mod>/` 两份要一起改。
@@ -30,6 +30,9 @@
 前后、`CharacterPage.Draw` 前后、`CharacterCardUtility.DrawCharacterCard` 前后），而不是猜。
 
 ### 2.2 确认框的鼠标按钮点不动（新发现，待查）
+
+> 注：16:00 之后这一版（`405b233c`）改过角色页卡片的底边，`newcolony-*` 截图是 16:16～16:21 与
+> 16:37 两批拍的；若要严格按「截图晚于 DLL」，下一次跑档时顺手把其余几张重拍一遍。
 
 12-02 16:20 实机：`Dialog_MessageBox`（落地被污染提示）的「返回 / 确认」用鼠标点没反应，
 **键盘 Enter 能确认**。位置核对过：按钮可见范围 (960..1128, 692..714)，点在 (1050,700) 没触发。
@@ -93,7 +96,10 @@
    - 特性 chip 补 tooltip（悬停显示特性说明）；
    - 「团队技能总和」面板缩短（行高 22、内边距收紧），并**钉在页脚上方 10px**（原来停在页面给的
      矩形底边，下面空 40+px）；
-   - 页脚带高 58 → **50**（按钮仍 40，上下各 5px）。
+   - 页脚带高 58 → **50**（按钮仍 40，上下各 5px）；
+   - 卡片与团队面板之间那 55px 的空档：页面把肖像区在 summary 条处截断，而主题把 summary 面板钉到了
+     页脚上方，于是卡片停在原处。现在 `DrawPortraitArea` 的 prefix 把卡片 rect 的底拉到
+     「窗口底 - 页脚带 - 10 - 面板高 - 12」，卡片和面板之间只留 12px。
 
 ---
 

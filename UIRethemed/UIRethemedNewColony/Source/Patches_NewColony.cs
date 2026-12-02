@@ -447,6 +447,25 @@ internal static class Patch_StartingPawnUtility_DrawPortraitArea
         {
             return true;
         }
+        try
+        {
+            // The page ends the card's rect where its own summary strip starts, which is far above
+            // the foot; the theme's summary panel is pinned to the foot instead, so the card is
+            // stretched down to it and the band of empty window between the two is gone.
+            Rect window = NewColonyTab.LastWindow;
+            if (window.height > 1f && TeamSkillPanel.LastHeight > 1f)
+            {
+                float panelTop = window.yMax - SeriesUi.FooterBarHeight - 10f - TeamSkillPanel.LastHeight;
+                if (panelTop - 12f > rect.yMax)
+                {
+                    rect.yMax = panelTop - 12f;
+                }
+            }
+        }
+        catch (System.Exception ex)
+        {
+            Failsafe.Caught(ex);
+        }
         return !CharacterPage.Draw(rect, pawnIndex, renderClothes, renderHeadgear);
     }
 }

@@ -333,6 +333,9 @@ internal static class TeamSkillPanel
     /// <summary>Top of the panel as last drawn, so the card above can grow into the freed room.</summary>
     public static float LastTop;
 
+    /// <summary>The panel's own height, so the card above knows where the panel's top will be.</summary>
+    public static float LastHeight;
+
     /// <summary>Bottom of the card as last drawn, so the panel below never runs under it.</summary>
     public static float LastBottom;
 
@@ -383,6 +386,7 @@ internal static class TeamSkillPanel
                 panel.y = window.yMax - SeriesUi.FooterBarHeight - 10f - height;
             }
             LastTop = panel.y;
+            LastHeight = height;
             // The card above grows down to LastTop, but that value is one frame old; when the page's
             // own layout moved the panel down in between, the two overlapped. This is the other half
             // of the same agreement: the panel never starts above the card's bottom.
