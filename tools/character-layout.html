@@ -99,9 +99,15 @@
 <body>
 <header>
   <h1>创建角色 · 布局工作台</h1>
-  <span class="hint">拖动组件移动，右下角小方块缩放；Shift+拖动按 1px 微调；调完点「复制 JSON」发给我</span>
+  <span class="hint">画布 = 游戏内 1010×820（1080p 实际尺寸），100% 即 1:1；拖动移动、右下角缩放、Shift 微调、调完复制 JSON</span>
   <span class="spacer"></span>
   <label class="chk"><input type="checkbox" id="snap" checked> 吸附 4px</label>
+  <select id="zoom" title="预览缩放">
+    <option value="1" selected>100%（与游戏同尺寸）</option>
+    <option value="0.75">75%</option>
+    <option value="0.5">50%</option>
+    <option value="fit">适配窗口</option>
+  </select>
   <button id="reset">重置</button>
   <button id="toggleSide">组件/JSON</button>
   <button class="primary" id="copy">复制 JSON</button>
@@ -159,13 +165,13 @@ const ICON = n => ICON_DATA[n] || ICON_DATA.list;
 
 const DEFAULTS = [
   { id:'list',      name:'已选择列表',     x: 16,  y: 52,  w: 134, h: 700 },
-  { id:'card',      name:'当前角色卡片',   x: 162, y: 52,  w: 462, h: 600 },
-  { id:'bio',       name:'背景故事块',     x: 172, y: 250, w: 208, h: 200 },
-  { id:'traits',    name:'特性块',         x: 172, y: 462, w: 208, h: 120 },
-  { id:'skills',    name:'技能块',         x: 392, y: 250, w: 222, h: 396 },
+  { id:'card',      name:'当前角色卡片',   x: 162, y: 52,  w: 462, h: 580 },
+  { id:'bio',       name:'背景故事块',     x: 172, y: 182, w: 208, h: 200 },
+  { id:'traits',    name:'特性块',         x: 172, y: 394, w: 204, h: 224 },
+  { id:'skills',    name:'技能块',         x: 392, y: 182, w: 218, h: 436 },
   { id:'health',    name:'健康面板',       x: 636, y: 52,  w: 358, h: 300 },
-  { id:'relations', name:'关系面板',       x: 636, y: 364, w: 358, h: 276 },
-  { id:'team',      name:'团队技能总和',   x: 162, y: 664, w: 832, h: 104 },
+  { id:'relations', name:'关系面板',       x: 636, y: 364, w: 354, h: 268 },
+  { id:'team',      name:'团队技能总和',   x: 162, y: 644, w: 832, h: 104 },
   { id:'footer',    name:'底部按钮行',     x: 0,   y: 762, w: 1010, h: 58 },
 ];
 
@@ -312,8 +318,15 @@ function fit(){
   const stage = document.getElementById('stage');
   const win = document.getElementById('win');
   const holder = document.getElementById('holder');
+  const mode = document.getElementById('zoom').value;
   const avail = stage.clientWidth - 48;
-  scale = Math.min(1, avail / 1010);
+  // 100% is the point of this page: one CSS pixel is one game pixel, so a component dragged here
+  // maps straight onto the in-game rect. The other choices only shrink the view.
+  if (mode === 'fit') {
+    scale = Math.min(1, avail / 1010);
+  } else {
+    scale = parseFloat(mode) || 1;
+  }
   win.style.transformOrigin = 'top left';
   win.style.transform = `scale(${scale})`;
   holder.style.width  = (1010 * scale) + 'px';
@@ -368,6 +381,7 @@ document.getElementById('download').onclick = ()=>{
 document.getElementById('toggleSide').onclick = ()=>{ document.getElementById('side').classList.toggle('hidden'); setTimeout(fit, 0); };
 
 load(); build(); fit();
+document.getElementById('zoom').addEventListener('change', fit);
 </script>
 </body>
 </html>
