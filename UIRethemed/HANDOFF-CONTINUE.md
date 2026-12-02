@@ -205,13 +205,14 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
   `inRect` 再减 `Window.CloseButSize`(40)，而行从「组原点+50+一行字」开始；三次实测落点与按公式
   算的差 20~80px 不等。要真归零只能接管整块列表（自己排行高与滚动）。
 
-### 图3 角色页：左列表右移已做，其余两条本轮未动
+### 图3 角色页：两条已修（12-02 10:56 实机验证）
 
-- 新增 `Patch_ConfigureStartingPawns_DrawPawnList`：prefix 开 group + `GUI.matrix` 右移 12px，
-  finalizer 还原。列表从「贴窗框」变成离框 12px，实测生效（截图 `docs/newcolony-pawns.png`）。
-- 「团队技能面板压住下面面板边界」：本轮实测的构建里**没有复现**，面板四边都在界内；
-  怀疑用户那张图是旧构建。
-- 「跟上面『当前角色』之间有空格」：**未处理**。
+- **左列表顶到窗框** → 新增 `Patch_ConfigureStartingPawns_DrawPawnList`：prefix 开 group +
+  `GUI.matrix` 右移 12px，finalizer 还原。列表现在离框 12px。
+- **团队技能面板「飞起来」** → `StartingPawnUtility.DrawSkillSummaries` 的 prefix 改成 `ref Rect`，
+  把面板上提 16px、高度相应加 16（底边不动）。卡与面板之间的空格从约 30px 收到约 13px，
+  面板底边仍不与页脚按钮重叠。
+- 「面板压住下面面板边界」在本轮构建里没有复现，面板四边都在界内。
 
 ### 图1 存档：三条里修掉两条（12-02 10:45 实机验证）
 
