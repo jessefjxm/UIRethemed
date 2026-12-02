@@ -13,7 +13,7 @@
 已装机、源码与装机 DLL 哈希一致。**12-02 13:40 第六轮反馈的四类问题已在本轮修完并在座位里截图验证**
 （派系顶部栏与滚动条、MOD 配置页四条、角色页右列）。剩下的只有下面 §2 三条尾巴。
 
-- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `2c90085c0010`，`UIRethemedModsConfig.dll` = `1714203cb12e`，
+- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `aba1fca3d817`，`UIRethemedModsConfig.dll` = `1714203cb12e`，
   `UIRethemedLoadGame.dll` = `aec88f18dd0a`
 - 代码仓：<https://github.com/jessefjxm/UIRethemed>（分支 `main`）；工作区 `src/<mod>/` 与仓库副本
   `UIRethemed/<mod>/` 两份要一起改。
@@ -114,6 +114,17 @@
    - ⚠️ 游戏里这页窗口实际约 1010×725（1080p），画布是 820：所以竖直方向不是像素照搬，而是按
      「卡片顶对齐列表/健康、卡片底 = 团队面板顶 - 12、团队面板 = 页脚带上方 14+104」这套关系落地，
      窗口越矮卡片越矮（19:58 实拍 `newcolony-pawns.png`）。
+9. **角色页第三轮（21:0x，玩家图1 的五个标号）**：
+   - 卡片从 `Theme.BG` 黑底改成 **`Theme.BGLight` 灰底二级面板**：窗口黑 → 卡片灰 → 块（标题条 + 边框）；
+   - 卡片标题条 `+6..+30`，头像从 `+34` 起，名字 `+38`，chips `+80..+106`，块从 `+130` 起——标题/头像/chips 不再互相压；
+   - 团队面板不再用页面给的整宽 summary 条，改成按窗口网格（`x = 16+134+12`，右到内边，`y = 底-58-14-104`）；
+   - 主题页脚按钮（角色编辑器/异种人编辑器）改用**窗口**底边算 y（原来用页面内缩 rect，高 16px）；
+   - 右内边距：窗口 rect 含 6px 边框，健康面板原来离内沿只有 4px，现在 `w-(16+6)` → 约 10px，和左侧 12px 基本对称。
+10. **测试加速：F10**（`TestEntry.cs`）：Dev mode 下在**已开局**的游戏里按 F10 直接打开 `Page_ConfigureStartingPawns`
+    （用 `Current.Game.InitData` 的起始小人）。主菜单里没有 `Current.Game`，所以只在一局里有效。
+    ⚠️ 这个 hook 第一版在 `Root.Update` 里读 `Event.current`，**每帧抛异常把主菜单卡死**（点击/ESC 全无反应、
+    截图三连一模一样的 sha）；改成 `Input.GetKeyDown(KeyCode.F10)` 后正常。`Root.Update` 在 `Root_Entry`/`Root_Play`
+    里都被 override，所以两个类都要挂。
 
 ---
 

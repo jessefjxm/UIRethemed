@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <UIRethemedNewColony_ModName>UI Rethemed - New Colony</UIRethemedNewColony_ModName>
+  <UIRethemedNewColony_TabPart>New colony</UIRethemedNewColony_TabPart>
+  <UIRethemedNewColony_Title>New colony</UIRethemedNewColony_Title>
+  <UIRethemedNewColony_Settings_Pages>The pages</UIRethemedNewColony_Settings_Pages>
+  <UIRethemedNewColony_Settings_On>themed</UIRethemedNewColony_Settings_On>
+  <UIRethemedNewColony_Settings_Off>the game's own</UIRethemedNewColony_Settings_Off>
+  <UIRethemedNewColony_Settings_Theme>Draw the new colony's pages in the theme</UIRethemedNewColony_Settings_Theme>
+  <UIRethemedNewColony_Settings_ThemeTip>Off puts the game's own pages back, as they were before this mod.</UIRethemedNewColony_Settings_ThemeTip>
+  <UIRethemedNewColony_Settings_Hint>Every page of the colony setup is the game's own: the scenario list, the storyteller and difficulty, the world's settings, the colonists you start with and the starting site. Only how they're drawn changes.</UIRethemedNewColony_Settings_Hint>
+  <UIRethemedNewColony_Confirm>Confirm</UIRethemedNewColony_Confirm>
+  <UIRethemedNewColony_None>None</UIRethemedNewColony_None>
+  <UIRethemedNewColony_Character>Current colonist</UIRethemedNewColony_Character>
+  <UIRethemedNewColony_TeamSkillTotal>Team skills total</UIRethemedNewColony_TeamSkillTotal>
+</LanguageData>
