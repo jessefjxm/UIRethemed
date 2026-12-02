@@ -1,4 +1,4 @@
-# UI Rethemed 附属模组 — 接续交接（2026-12-02 14:20 定稿）
+# UI Rethemed 附属模组 — 接续交接（2026-12-02 15:15 第二次定稿）
 
 > 给下一个会话用。**先读这一份**。
 > 历史流水账在 `交接-2026-12-01-UI主题化-接续.md`（12-01～12-02 的逐轮记录）与
@@ -10,39 +10,83 @@
 ## 1. 一句话状态
 
 七个界面模组（Assign / Options / Scenario / MainMenu / NewColony / ModsConfig / LoadGame）全部可编译、
-已装机、源码与装机 DLL 哈希一致，用户从 12-01 到 12-02 提的意见**只剩下面 §2 那三条**没做。
+已装机、源码与装机 DLL 哈希一致。**12-02 13:40 第六轮反馈的四类问题已在本轮修完并在座位里截图验证**
+（派系顶部栏与滚动条、MOD 配置页四条、角色页右列）。剩下的只有下面 §2 三条尾巴。
 
-- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `f044aa7ee485`，`UIRethemedLoadGame.dll` = `aec88f18dd0a`
-- 代码仓最新提交：`eba98e0`（<https://github.com/jessefjxm/UIRethemed>，分支 `main`）
-- 每轮改动都同步提交并在 `UIRethemed/` 里更新交接副本
+- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `8387b58dd267`，`UIRethemedModsConfig.dll` = `adf1bc1cbd30`，
+  `UIRethemedLoadGame.dll` = `aec88f18dd0a`
+- 代码仓：<https://github.com/jessefjxm/UIRethemed>（分支 `main`）；工作区 `src/<mod>/` 与仓库副本
+  `UIRethemed/<mod>/` 两份要一起改。
 
 ---
 
-## 2. 还没做的（按用户最后一次反馈，优先做这个）
+## 2. 还剩什么
 
-### 2.1 MOD 配置页（用户 12-02 13:40 图1，四条）
+### 2.1 进创建角色页卡顿（唯一没定位的）
 
-1. **右侧详情面板顶部被截断、没有圆角** —— 面板顶边压在标题栏下面，圆角被切掉。
-2. **模组名没用二级标题样式** —— 用户点名要「比如说明模组名称用二级标题样式?」，即
-   `Headings.Secondary(rect, icon, title)` 那一套。
-3. **「禁用 / 高级…」两个按钮抄了原版样式、还压线** —— 原话「按钮别抄原版样式了，还压线，你直接重新设计一下」。
-4. **底部按钮行压边框** —— 「获取Mods… / 取消订阅… / 保存/读取列表… / 保存并应用」这一行贴住了窗口底边。
+用户 12-02 13:40：「角色创建UI又是卡半天才能进去！又出这个bug！」。
+**本轮在座位 1920×1080、testdataNoLoadProgress 档上没能复现**（文化形态页点「继续」后角色页立刻出来）。
+所以既没有证据说明是本模组，也没能排除。下一步仍是加计时日志（`Page_ConfigureStartingPawns.DoWindowContents`
+前后、`CharacterPage.Draw` 前后、`CharacterCardUtility.DrawCharacterCard` 前后），而不是猜。
+注意用户说「又」，说明在我接手之前就有；用户自己的档里 mod 更多，可能就是那堆 mod 的加载。
 
-改动入口：`src/UIRethemedModsConfig/Source/Patches_ModsConfig.cs`。
-注意这个页面**自己覆盖了 `Margin => 25f`**，只 patch `Window.Margin` 对它无效（见 §5.6）。
+### 2.2 异象设置对话框的 `docs` 截图过期
 
-### 2.2 角色页右侧“空这么多”
+本轮重编译了 `UIRethemedNewColony.dll`（15:04:54），`newcolony-anomaly.png` 还是 12:50 的，
+按审核规矩「截图时间必须晚于 DLL 时间」这条证据不成立。要补拍：叙述者页先点一个难度
+（Debug 下会自动选，但按钮要显示选中态），再点「异象设置…」。
 
-用户 12-02 13:40 图5：「左边总算对了，但是右边为什么空这么多?」
-现象：右列三块（健康 / 关系 / 财产）在卡片被压矮之后，第三块（财产）被挤掉不显示。
-相关代码：`CharacterPanel.cs` 的 `CharacterPage.RightColumn`（按三等分排块）。
+### 2.4 长列表的自绘滚动条交互**只验了渲染，没验拖动**
 
-### 2.3 进创建角色页卡顿
+12-02 本轮实测的档有 9 个派系，窗口按行数算高（`76+9*80+40+26=862`）后正好放得下，**一条滚动条都不出**；
+更早一次 9 行被 844 上限卡住时，自绘条画出来了（从面板顶到底、距右边界 8px），但当时没拖动它。
+所以「滚轮/拖动/点击轨道」这套交互还没在长列表上实测过。下次弄一个 12+ 派系的档，
+确认：①滚轮在列表上滚；②拖 thumb；③点轨道跳转；④拖动时 thumb 跟随（它读的是对话框自己的
+`scrollPosition`，不是自己的副本）。
 
-用户：「角色创建UI又是卡半天才能进去！又出这个bug！」。
-**没有定位到原因**，也没有证据说明是本模组（我们的绘制每帧只有几十次 `GetSkill` 调用）。
-下一步要做的是加计时日志（`Page_ConfigureStartingPawns.DoWindowContents` 前后、`CharacterPage.Draw` 前后），
-而不是猜。注意这个 bug 用户说「又」出现，说明在我接手之前就有。
+### 2.3 难度单选按钮点击**未验证**
+
+本轮在叙述者页点难度方块（x≈845 的 24 px 方块）时页面提示「请选择一个难度。」一直不消失；
+Debug 模式下游戏自动选了难度所以流程没断。**未确认是点击坐标不对还是主题的 `RadioButtonDraw`
+prefix 返回 false 影响了选中态绘制**——下次到这一页先用鼠标在「普通模式」整行上点一次，
+看方块是否变绿；若点不动，查 `Patch_Widgets_RadioButtonDraw` 与 `Widgets.RadioButtonLabeled`
+的点击路径（后者在画之前就 `ButtonInvisible(rect)`，理论上不受影响）。
+
+---
+
+## 2.9 本轮修掉的东西（别再改回去）
+
+1. **根因：`PatchAll` 被歧义方法打断，上一轮所有特性补丁根本没挂上。**
+   `Widgets.HorizontalSlider` 有两个重载，`[HarmonyPatch(typeof(Widgets), nameof(...))]` 抛
+   `AmbiguousMatchException`，`harmony.PatchAll(assembly)` 在它那里中断 —— 排在这个类后面的
+   `Patch_DialogFaction_InitialSize`、`Patch_FactionUIUtility_FillRect` 全部没生效。
+   所以 12-02 13:54 那轮「加了二级标题、滚动条收进面板」只有手写的 `DialogFrame` 部分起作用，
+   滚动条补丁一次都没跑——这就是「改了五六次都不对」的真因。
+   修法（`UIRethemedNewColonyMod.cs`）：
+   - 不再用 `PatchAll`，逐个类型 `harmony.CreateClassProcessor(type).Patch()` 并各自 try/catch；
+   - 检测特性用 `type.GetCustomAttributes(typeof(HarmonyPatch), true).Length > 0`
+     （用 `GetCustomAttribute<T>()` 会在「一个类挂两个 `[HarmonyPatch]`」时抛
+     `Multiple custom attributes`，因为外层 try 又把整轮吞了）；
+   - 滑块补丁按**完整参数表**指定重载。
+2. **派系对话框**（`ThemedDialogs.cs`）：
+   - 顶部不再是一条空的 caption 条：`FactionBar` 在列表画完之后用主题的二级标题铺满
+     「派系 / 文化 / 关系 / 好感度 / 敌对派系」五列（列宽对齐 `DrawFactionRow` 的 90/40/60/70/54 列），
+     并盖掉原版 `EnemyOf` 文本；
+   - 滚动条改成主题自绘：从**面板顶边**（plate.y+6）到底边，12 px 宽、距面板右边界 8 px；
+     原版滚动条用 `Widgets.BeginScrollView` 的 prefix 关掉（`FactionBar.Drawing` 作用域），
+     拖动/点击/滚轮都驱动对话框自己的 `scrollPosition`（反射取字段）；
+   - 窗口高度改成 `76 + 行数*80 + 40 + 26`，上限 `screenHeight-110`；**行数放得下就没有滚动条**，
+     不再出现「列表下面 80 px 空档」或「滚动条压边框」；
+   - 行的隔行高亮用 `DrawLightHighlight` prefix 补宽 40 px，免得右端出现一条接缝。
+3. **MOD 配置页**（`Patches_ModsConfig.cs` + `SeriesUi.Heading`）：
+   - 详情面板从 group 顶边开始画（原来 `r.y-5` 被 group 裁掉 → 没有上圆角和顶边）；
+     group 再下移 6 px、缩短 22 px，让预览图不再盖住面板顶边，面板底边上抬到页脚带上方 12 px；
+   - 模组名：`ModMetaData.Name` 是 `string`，走 `Widgets.Label(Rect,string)` 重载，
+     新加 `Patch_Widgets_Label_String` 把 Medium 字体、40 px 高的那一行换成 `Headings.Secondary` 样式；
+   - 「禁用 / 高级…」两个按钮：向右内缩 8 px、加图标（prohibit / dots-three）、用 chip 画；
+   - 页脚：`SeriesUi.FooterBar` 后补 `Rounded.WindowBorder(rect)`，底边窗框不再被灰带盖掉。
+4. **角色页右列**：本轮没改代码；上一轮 `CharacterPage.RightColumn` 的改动在实测里已经是
+   「健康 / 关系 两块铺满右列 + 团队技能总和吸底」，与用户 13:40 图5 的问题对上了。
 
 ---
 
@@ -116,6 +160,15 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
 
 1. **参数类型必须和方法一致**：`Widgets.Label(Rect, TaggedString)` 的 prefix 写成 `string` → 绑定失败 →
    **整个 `PatchAll` 静默丢失**（本模组所有补丁一起失效）。
+1a. **更狠的一条：`PatchAll` 遇到第一个抛异常的类就停，后面所有类都不挂。** 本轮的真因就是
+   `Widgets.HorizontalSlider` 两个重载导致 `Ambiguous match`，排在它后面的派系补丁全部没生效，
+   表现为「改了完全没反应」。现在 `UIRethemedNewColonyMod` 改成逐类
+   `harmony.CreateClassProcessor(type).Patch()` + 每类 try/catch；**新模组也照这个来**。
+   另外检测类上的特性要用 `GetCustomAttributes(typeof(HarmonyPatch), true)`（复数），
+   `GetCustomAttribute<HarmonyPatch>()` 在「一个类挂两个 `[HarmonyPatch]`」时会抛异常，
+   而那个异常在 try 外部，会把整轮吞掉。
+1b. **同一个方法名有多个重载时，特性必须写完整参数表**（`Widgets.HorizontalSlider` 就是：
+   9 个参数 `Rect,float,float,float,bool,string,string,string,float`）。写 `nameof` 或字符串都会歧义。
 2. **`harmony.Patch` 是五个位置参数**（prefix, postfix, transpiler, finalizer）。塞错槽 → 读 IL 时 NRE。
 3. **同一方法上别挂两个干同一件事的 prefix**：角色卡曾同时挂「画底板」和「画角色卡」，底板大 3px，
    那条 1px 灰线查了两轮。
@@ -126,9 +179,12 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
 
 ### IMGUI / 布局
 
-6. **`Widgets.BeginScrollView` 把滚动条画在传入 rect 的「右边外侧」，16px 宽**，不在 rect 里面。
-   所以要把它收进面板，收窄的宽度必须是 **16 + 想要的边距**（本轮最终用 44）。
-   只收条宽或只收一点，它都会骑在边框上——这个坑我前后改了三轮才对。
+6. **滚动条别跟原版较劲，自己画。** `Widgets.BeginScrollView` 的条会画在传入 rect 的边缘，
+   和主题面板的边框永远错半个身位；本轮派系列表改成：`Widgets.BeginScrollView` prefix 把
+   `showScrollbars` 关掉（只在 `FactionBar.Drawing` 作用域），主题自己画 12 px 条
+   （从面板顶边到底边、距右边界 8 px），拖动/点击/滚轮直接改对话框的 `scrollPosition`
+   （`AccessTools.Field` 取）。列表行仍由游戏画，只是把 rect 收窄 36 px 给它。
+   窗口高度按行数精确算，放得下的列表**根本不出现滚动条**。
 7. **`GUI.matrix` / `BeginGroup` 只移动它包住的内容**。页面自己画的面板在 group 外面，
    于是「内容往里挪、面板没动」，左右 margin 就不对称了。要整体内缩请**改传进去的 rect**，
    不要用 matrix 挪内容（角色页左列就是这么翻车的）。
@@ -137,7 +193,12 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
    要改尺寸只能走 `InitialSize`（窗口创建时读一次）。
 9. **`FactionUIUtility.DoWindowContents` 只读传入 rect 的宽高，x/y 一概忽略**（它自己从窗口原点
    `BeginGroup`）。它的行从「组原点 + 50 标题栏 + 一行字」开始，每行固定 80；作画底边是
-   `rect.height - CloseButSize(40)`。**「最后一行正好落在页脚上」要求 `H = 134 + N*80`**。
+   `rect.height - CloseButSize(40)`。**「最后一行正好落在页脚上」要求 `H = 76 + N*80 + 40 + 26`**
+   （本轮把上限从 684 放开到 `screenHeight-110`；7 行 702、9 行 862，放得下就没有滚动条）。
+   它的 caption 行（`EnemyOf` 在 x=614、y=50）可以用**后画的标题带整条盖掉**，不用去 patch `Widgets.Label`。
+9a. **MOD 配置页的详情面板：group 顶部就是面板顶。** 原来在 group 顶上再往上画 5 px 会被
+   `BeginGroup` 裁掉（没有圆角）；而预览图画在 group 自己的 y 上，会盖住面板顶边——把 group
+   整体下移 6 px（`r.y += 6f`）并在外面用 `r.y-6f` 画面板，预览就落进面板里面了。
 10. **吞掉对话框自己的标题之后，它后面的 `yMin += LineHeight + 10` 还在**——被吞掉的那段高度会变成
     标题栏下方的空档。body 起点要把这段减回去。
 11. **`Page_ModsConfig` 自己覆盖 `Margin => 25f`**，只 patch `Window.Margin` 对它无效。
@@ -169,7 +230,8 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
 
 - **通用**：`SeriesUi.PanelEdge` 让所有二级面板有了轮廓（一处改动七模组生效）；按钮边统一 `HighlightGray`。
 - **主菜单 / 选项 / 剧本编辑器 / 方案页**：多轮审核判达标。
-- **MOD 配置**：两列列表之间有了 gutter（详情面板那四条见 §2.1，还没做）。
+- **MOD 配置**：两列列表之间有了 gutter；详情面板上圆角/顶边、模组名二级标题、禁用/高级两个图标 chip、
+  页脚窗框（`Rounded.WindowBorder`）都已在 12-02 本轮补齐（见 §2.9.3）。
 - **读档 / 存档框**：主题窗 + 标题栏（`Shell`）、RimSaves 内容整体下移进内容区、选中行绿框铺满整行、
   右下角「取消」按真实 `inRect` 定位、RimSaves 文件夹按钮留 10px 底边距。
 - **新建殖民地**：
@@ -185,8 +247,11 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
 - **叙述者页 + 异象设置**：`Dialog_AnomalySettings` 纳入主题（窗 + 标题栏，吞掉它自己的标题并补偿高度）；
   单选按钮统一在 `Widgets.RadioButtonDraw` 这个绘制点换成主题圆角方块；
   滑条用 **postfix 重绘**（原函数照旧处理拖拽，主题只按返回值重画底槽+绿进度+白滑块）。
-- **派系列表**：窗口高度 `134 + N*80`（上限仍是原版 684，长列表滚动）；底板离窗框 8px 四角圆角；
-  列表 rect 高度 `h-26`（底部不再露 5px 内容）；滚动条收 44px 进面板；顶部空条用 `Headings.Secondary`「派系」填上。
+- **派系列表**：窗口高度 `76 + N*80 + 40 + 26`（上限 `screenHeight-110`，放得下就没有滚动条）；
+  底板离窗框 8px、四角圆角；列表 rect 高度 `h-26`；顶部整条改成五列二级标题
+  （派系 / 文化 / 关系 / 好感度 / 敌对派系，列宽对齐 `DrawFactionRow`），原版 `EnemyOf` 被标题带盖住；
+  滚动条主题自绘：从面板顶边到面板底边、12px 宽、距右边界 8px，拖动/点击/滚轮驱动对话框自己的
+  `scrollPosition`（原版条在 `Widgets.BeginScrollView` prefix 里关掉）。
 
 ---
 
@@ -200,7 +265,13 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
 
 ## 8. 给下一个会话的第一步
 
-1. 读 §2 三条，从 **§2.1 MOD 配置页**开始（那是用户最后一次明确点名的）。
-2. 动完按 §3 编译 → **核对哈希** → 装机 → 座位里按坐标点到那一页 → 截图 → 重拍 `docs/modsconfig.png`。
-3. 提交：源码 `src/<mod>/` 与 `UIRethemed/<mod>/` 两份要一起改（仓库里是副本），消息写清改了什么、为什么。
-4. 更新本文 §2（做掉一条删一条），并把新踩的坑加进 §5。
+1. 先把用户这轮新贴的图当成待办逐条读（12-02 15:12 的最新图是派系顶部栏：要「多加几个二级标题」+
+   「敌对派系改成二级标题样式」+「滚动条不要压边框」）。本轮已按这个做了，见 §2.9.2。
+2. 读 §2 三条尾巴：卡顿（先加计时）、异象截图重拍、难度单选点击验证。
+3. 动完按 §3 编译 → **核对哈希** → 装机 → 座位里点到那一页 → 截图 → 更新对应 `docs/*.png`（截图必须晚于 DLL）。
+4. 提交：源码 `src/<mod>/` 与 `UIRethemed/<mod>/` 两份要一起改（仓库里是副本），消息写清改了什么、为什么。
+5. 更新本文 §2（做掉一条删一条），并把新踩的坑加进 §5。
+
+> **给下一个会话的提醒**：本轮之前连续几轮「改了没效果」，不是设计问题，是 `PatchAll` 被歧义方法打断
+> （§5.1a）。以后看到「明明改了实机完全没变化」，第一件事是看 `Player.log` 里有没有
+> `could not apply its patches` / `patch class ... failed` / `Ambiguous match`，别再盲改 UI。
