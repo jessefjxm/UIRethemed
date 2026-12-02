@@ -35,13 +35,13 @@ internal static class CharacterPanel
             // series uses everywhere else. The portrait that the lifted frame used to cover is no
             // longer drawn (CharacterPage lays this pane out), so the strip above the header is free
             // for the block's own second-level heading.
-            SeriesUi.Surface(rect, Theme.BG, Color.Lerp(Theme.BG, Theme.HighlightGray, 0.45f));
+            SeriesUi.Surface(rect, Theme.BGLight, Color.Lerp(Theme.BGLight, Theme.HighlightGray, 0.45f));
             // The card's own layout, the one the player drew in the layout workbench: header strip on
             // top, backstory and traits in the left column, skills filling the right one. The blocks
             // are placed from the card's edges so the same numbers hold at any window size.
-            Rect heading = new Rect(rect.x + 10f, rect.y + 2f, rect.width - 20f, 24f);
+            Rect heading = new Rect(rect.x + 10f, rect.y + 6f, rect.width - 20f, 24f);
             Headings.Secondary(heading, "user", "UIRethemedNewColony_Character".Translate().ToString());
-            Header(new Rect(rect.x + 10f, rect.y + 22f, rect.width - 20f, HeaderHeight), pawn);
+            Header(new Rect(rect.x + 10f, rect.y + 34f, rect.width - 20f, HeaderHeight), pawn);
 
             const float PadLeft = 10f;
             const float PadRight = 14f;
@@ -112,7 +112,7 @@ internal static class CharacterPanel
         Rect name = new Rect(x, rect.y + 4f, rect.width - HeaderHeight - 10f, 36f);
         Theme.LabelTruncated(name, pawn.LabelShortCap, TextAnchor.MiddleLeft, Theme.TextBright, GameFont.Medium);
 
-        float chipY = rect.yMax + 2f;
+        float chipY = rect.y + 46f;
         string gender = pawn.gender == Gender.Female ? "Female".Translate().ToString() : "Male".Translate().ToString();
         x = ChipAt(x, chipY, "gender-" + (pawn.gender == Gender.Female ? "female" : "male"), gender);
         x = ChipAt(x, chipY, "calendar-dots", pawn.ageTracker.AgeBiologicalYears.ToString());
@@ -396,16 +396,18 @@ internal static class TeamSkillPanel
                 NextRect = null;
                 height = panel.height;
             }
+            else if (window.width > 200f)
+            {
+                // The page's own summary rect is the old full-width strip; the grid puts the panel
+                // under the card instead, so the summary lines up with the card's left edge.
+                float cardX = 16f + 134f + 12f;
+                panel = new Rect(cardX, window.height - SeriesUi.FooterBarHeight - 14f - 104f,
+                    window.width - 16f - cardX, 104f);
+                height = panel.height;
+            }
             else
             {
                 panel = new Rect(rect.x + 17f, rect.yMax - height, rect.width - 34f, height);
-                if (window.height > 1f)
-                {
-                    panel.xMax = Mathf.Min(panel.xMax, window.xMax - 10f);
-                    // The page hands the summary a rect that stops well above the foot: the panel is
-                    // moved down to ten pixels above the buttons instead, so the gap under it is gone.
-                    panel.y = window.yMax - SeriesUi.FooterBarHeight - 10f - height;
-                }
             }
             LastTop = panel.y;
             LastHeight = height;

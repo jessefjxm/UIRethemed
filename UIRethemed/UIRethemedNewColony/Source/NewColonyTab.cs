@@ -260,7 +260,10 @@ internal static class NewColonyTab
         const float h = 40f;
         const float pad = 14f;
         // Level in the 58 px foot: same distance above and below the buttons.
-        float y = rect.yMax - SeriesUi.FooterBarHeight + (SeriesUi.FooterBarHeight - h) / 2f;
+        // Level in the window's own foot band. The page hands this method its inset main rect, and
+        // measuring from that rect put the themed buttons sixteen pixels above the page's own ones.
+        Rect win = LastWindow.width > 100f ? LastWindow : rect;
+        float y = win.yMax - SeriesUi.FooterBarHeight + (SeriesUi.FooterBarHeight - h) / 2f;
         Rect slot = new Rect(rect.x + pad, y, w, h);
         if (FootChip(slot, "Back".Translate().ToString()))
         {
