@@ -123,8 +123,37 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
 
 ---
 
-## 7. 用户当前未处理的意见（2026-12-01 23:35）
+## 6.9 第三轮（12-02 早晨）改了什么
 
+用户第三轮反馈 3 张图（存档 UI / 派系 / 创建角色）。
+
+1. **角色页右半边被接管**：新 `CharacterPage`（在 `CharacterPanel.cs` 里）patch 掉
+   `Verse.StartingPawnUtility.DrawPortraitArea`，自己排「角色卡 + 右列三块」。
+   健康/关系/财产 改成 `Headings.Secondary` 的二级标题块，**从卡片顶端开始排**，
+   「健康」上方那 125px 空白消失。健康/关系的内容仍调 `HealthCardUtility.DrawHediffListing` /
+   `SocialCardUtility.DrawRelationsAndOpinions`；财产自己画（`Find.GameInitData.startingPossessions`）。
+   `StartingPossessions`/`StartingAndOptionalPawns` 是 private 属性，但它们只是 `Find.GameInitData` 的转发。
+2. 卡片顶部加「当前角色」二级标题（新 key `UIRethemedNewColony_Character`，中英都加了）。
+   原来那个「上提 26px 盖住头像」的白边没用了——头像不再画。
+3. 团队技能：二级标题 + 底部收 8px，不再压到按钮行。
+4. **异种人编辑器改由页脚画**（`NewColonyTab.Footer` 里和「角色编辑器」并排居中），
+   页面自己那颗（`DrawXenotypeEditorButton`）直接跳过——它和同排 chip 高度不一致。
+   点击走 `Dialog_CreateXenotype(curPawnIndex, cb)`，`curPawnIndex` 反射读。
+5. 角色页内容边距 18→24；左侧「已选择/丢弃」标题内缩 6px。
+6. **RimSaves 存档框**：`LoadGameTab` 那条 foreign 分支改成 `Shell`（带标题栏）+ 用
+   `GUI.BeginGroup`+`GUI.matrix` 把 RimSaves 的整幅自绘推进内容区，再给它一个减掉标题栏与页脚的 rect。
+   ⚠️ **这条没验到位**：本机只截到「保存」对话框（该档没有存档，列表是空的），
+   看不出标题栏是否真的画出来了，需要用户下一张图确认。
+
+## 7. 用户当前未处理的意见（2026-12-02 08:00）
+
+0. **派系列表底部那片灰（用户第三次点名，整 80px）——还没解决**。试过三条路：
+   - `InitialSize` postfix：能缩，但 `FactionRows()` 数出来的派系数比实际画的行多，公式又落回 684；
+   - `resizeable`+`resizeLaterRect` 排队改窗口尺寸：**日志里连一句都没打出来**（`FitFactionList`
+     似乎根本没跑到，原因未查明）；
+   - 底板收到列表视口：会**把最后一行裁掉一半**（列表从窗口原点排，底板从标题栏下排，两者差 40px）。
+   现在退回「底板铺到页脚 + 页脚 58px」，即用户看到的原样。要真解决只能自己接管这块列表
+   （行数/行高/底板一起算），或者先搞清楚 `scrollViewHeight` 为什么读不到。
 1. **派系列表底部那片灰没真收掉**。查到的原因：
    - `Dialog_FactionDuringLanding.InitialSize` 的 postfix 确实生效，但 `FactionRows()` 数出来的派系数比列表
      真正画的行多（实测窗口 684 时只画 6 行、`scrollViewHeight` 却够撑出滚动条），公式落回 `Clamp(…, 684)`
