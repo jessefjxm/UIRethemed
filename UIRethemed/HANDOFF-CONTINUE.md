@@ -213,13 +213,19 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
   怀疑用户那张图是旧构建。
 - 「跟上面『当前角色』之间有空格」：**未处理**。
 
-### 图1 存档：本轮未动
+### 图1 存档：三条里修掉两条（12-02 10:45 实机验证）
 
-用户提的三条都还没改：
-1. 选中行的绿框比行背景矮（像框套框）——要去查绿框是谁画的（我们的 patch 还是 RimSaves）。
-2. RimSaves 加的那个黄色文件夹按钮压住左侧「最近事件」文字——它在内容区底部左侧，被我们的
-   `matrix` 下移 46 后落到信息面板上了。
-3. 右下角「取消」不见了——`LoadGameTab.Footer` 在 finalizer 里画，可能被 `EndGroup` 之后的状态影响。
+1. **选中行绿框比行背景矮** → 根因是 `Patch_Widgets_DrawHighlightSelected` 里手写
+   `GenUI.ContractedBy(rect, 8f)`：绿底比行的小一圈，看起来就是「框套框」。
+   改成绿底铺满 `rect`（边框只内缩 1px）。
+2. **右下角「取消」不见了** → `LoadGameTab.Footer` 原来用 `footerOn.windowRect` 定位，
+   但那不是它被画进去的那个 rect（RimSaves 会改 windowRect），页脚条和 chip 被推到窗口外面。
+   现在在 prefix 里把真实 `inRect` 存进 `footerRect`，finalizer 用它定位。
+3. **RimSaves 的黄色文件夹按钮压住左侧文字** → **没改**，那是 RimSaves 自己按内容区底边定位的按钮；
+   我们把内容区缩掉标题栏+页脚后它自然上移。要真修只能不缩高度（把按钮藏到页脚下面）或接管它的左侧面板。
+
+验证截图：`UIRethemedLoadGame/docs/loadgame.png`（载入框、autostart 一行被选中，绿框铺满整行、右下角有「取消」）。
+⚠️ 测试档 `testdataNoLoadProgress/Saves` 里为了出列表，从 `testdata19` 拷了一份 `autostart.rws`。
 
 ## 8. 审核机制（用户很看重）
 
