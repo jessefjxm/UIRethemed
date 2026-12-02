@@ -533,3 +533,40 @@ internal static class Patch_Widgets_RadioButtonDraw
         return false;
     }
 }
+
+/// <summary>
+/// The slider, in the theme's shapes. The game's own drawing stays in charge of the drag - this only
+/// repaints over the track it left behind, so grabbing and dragging behave exactly as before.
+/// </summary>
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.HorizontalSlider))]
+internal static class Patch_Widgets_HorizontalSlider
+{
+    private static void Postfix(Rect rect, float value, float min, float max, ref float __result)
+    {
+        if (!DialogScope.On || max <= min)
+        {
+            return;
+        }
+        try
+        {
+            float fraction = Mathf.Clamp01((__result - min) / (max - min));
+            Rect track = new Rect(rect.x, Mathf.Round(rect.center.y - 4f), rect.width, 8f);
+            // The game's track has its own shape and ticks; the surface behind it is flat, so the
+            // strip is repainted before the theme's track goes down.
+            Rounded.Fill(new Rect(track.x, track.y - 6f, track.width, track.height + 12f), Theme.BG);
+            Rounded.Fill(track, Color.Lerp(Theme.BG, Theme.HighlightGray, 0.3f));
+            if (fraction > 0f)
+            {
+                Rounded.Fill(new Rect(track.x, track.y, track.width * fraction, track.height),
+                    Theme.HighlightGreen);
+            }
+            Rect handle = new Rect(track.x + track.width * fraction - 5f, track.y - 5f, 10f, track.height + 10f);
+            Rounded.Fill(handle, Theme.TextBright);
+            Rounded.Border(handle, Theme.HighlightGray);
+        }
+        catch (Exception ex)
+        {
+            Failsafe.Caught(ex);
+        }
+    }
+}
