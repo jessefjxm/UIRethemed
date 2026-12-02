@@ -448,12 +448,16 @@ internal static class Patch_StartingPawnUtility_DrawPortraitArea
 [HarmonyPatch(typeof(StartingPawnUtility), nameof(StartingPawnUtility.DrawSkillSummaries))]
 internal static class Patch_StartingPawnUtility_DrawSkillSummaries
 {
-    private static bool Prefix(Rect rect)
+    private static bool Prefix(ref Rect rect)
     {
         if (!NewColonyScope.On)
         {
             return true;
         }
+        // The page leaves a gap between the card and the summary; the panel is lifted into it so
+        // the two blocks read as one column instead of the summary floating below the card.
+        const float Lift = 16f;
+        rect = new Rect(rect.x, rect.y - Lift, rect.width, rect.height + Lift);
         return !TeamSkillPanel.Draw(rect);
     }
 }
