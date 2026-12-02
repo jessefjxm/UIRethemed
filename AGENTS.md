@@ -48,7 +48,8 @@
 
 ## 2.2 UI 主题化系列（进行中，2026-11-30 起）
 
-- **新会话先读 `..\交接-2026-12-01-UI主题化-接续.md`**：当前状态、编译/装机/实机流程、坐标、坑、未处理意见。
+- **新会话先读 `..\交接-2026-12-02-UI主题化-接续.md`**：现状、待办清单、编译/装机/实机流程、坐标、坑。
+  12-01～12-02 的逐轮流水（含失败尝试）是档案：`..\交接-2026-12-01-UI主题化-接续.md`。
 - 目标与进度：`..\交接-2026-11-30-UI主题化系列.md`（六个界面，每个一个附属模组）。
 - 已完成：方案页 `UIRethemedAssign`、设置菜单 `UIRethemedOptions`、剧本编辑器 `UIRethemedScenario`、
   主菜单 `UIRethemedMainMenu`、新建殖民地 `UIRethemedNewColony`、MOD 配置 `UIRethemedModsConfig`、
@@ -74,6 +75,11 @@
 - `Page_ModsConfig` **自己覆盖了 `Margin => 25f`**：只 patch `Window.Margin` 对它无效，得单独 patch 它的 getter，
   否则主题窗口套在 25px 框里、关闭按钮露在框外。
 - `SeriesUi.Chip` 内部已经处理点击；patch 里再判一次点击会被第一次吞掉（主菜单「点了没反应」就是它），用 `clickable: false`。
+- **页脚按钮别只靠 `Widgets.ButtonInvisible`**（= `GUI.Button`，要它自己吃到 MouseDown）：页面上的滚动视图会先吃掉 MouseDown，页脚就整片点不动（用户报的「卡死」）。`SeriesUi.Click` 用 `Event.rawType == MouseUp` + `Mouse.IsOver` 兜底，`rawType` 不是 `type`——事件被前面 Use() 过以后只有 rawType 还留着原值。
+- **同一方法上不要挂两个干同一件事的 prefix**：角色卡曾同时挂「画底板」和「画角色卡」，底板比卡片大 3px，那条 1px 灰线被当成「技能块右边多余的细边」查了两轮。
+- **面板的边用 `SeriesUi.PanelEdge`**（`Lerp(BGLight, 138灰, 0.45)`），不是 `BGDark`：BGDark 边在 BG 黑底上只差 7 点色阶，子面板没有轮廓，整页看起来就是「所有二级面板叠在一起」（用户 2026-12-01 图2/图6 的原话）。改的是 `SeriesUi.Panel` 一处，七个模组各带一份。
+- **`Window.windowRect` 在窗口自己的 GUI 回调里改不动**：`Window.OnGUI` 是 `windowRect = GUI.Window(ID, windowRect, ...)`，在 `DoWindowContents`/它的 prefix 里改会被返回值覆盖。要改窗口尺寸只能走 `InitialSize`（创建时读一次），除非把 `resizeable` 打开走 `resizeLaterRect`。
+- **页脚那行提示走 `Widgets.Label(Rect, TaggedString)` 重载**（`"Key".Translate()` 是 TaggedString），`(Rect,string)` 的补丁抓不到；补时小心别把 `Busy` 重入标志弄丢。
 - **按钮的边必须是 `HighlightGray(138)`**：本体按钮是 `Lerp(BG, 灰, 0.14)` 面 + 138 灰边；
   `BGDark(14)` 边在 `BG(21)` 上只差 7 点色阶，看着像 label（这是「所有按钮要看得见」的根因，不是缺底带）。
 - `CoreWidgets.Icon(name)` 只认作者图标集里的名字（`scroll`/`sliders`/`list`/`folder`/`pencil`…），
@@ -84,6 +90,51 @@
 - RimSaves 的**源码随工坊发布**（`…\294100\1713367505\Source\1.6\RimSaves.cs`）。它给
   `Dialog_FileList.DoWindowContents` 挂默认优先级 prefix 整幅自绘；主题化要挂 **priority 800** 的 prefix 抢在前面画背景、
   返回 true 让它继续画，作用域控件才能生效。**不要**给它加标题栏（它从 `inRect.AtZero()` 画，会被压住搜索框）。
+
+## 2.3 鸦液 × Living Waters 兼容（2026-12-01）
+
+- 源码 `src/RavenLiquidLWCompat/`（已发布：GitHub <https://github.com/jessefjxm/RavenLiquidLWCompat>、
+  工坊 `3849166632`），装机 `Mods/RavenLiquidLWCompat`，packageId `jessefjxm.RavenLiquidLWCompat`。
+- 原理、证据链、未做项：`..\交接-2026-12-01-鸦液-LivingWaters兼容.md`。
+- LW 的判定入口是 `RimWorldRivers.WaterField.ClassifyRaw`（private static）：**没有 `waterDepthShader`
+  的水地形 = Marsh（沼泽）**，于是鸦液湖被盖一层深橄榄泥水、且拿不到湖泊层。渡鸦族的鸦液地形
+  刻意不写 `waterDepthShader`（它自己用 `Raven/LiquidSurface` 画），所以必然踩这个坑。
+- **不要**用 XML 改 `<waterBodyType>Other` 绕开：本体钓鱼/鱼群/水体追踪直接读这个字段
+  （`WaterBody.SetFishTypes`、`Designator_ZoneAdd_Fishing`），改了等于砍掉鸦液湖钓鱼。
+- LW 内部 **kind 4 = 海**（`seaDistance[i] = kind==4 ? 0 : 18`），别把鸦液标成 Other；
+  要“不画”就标成 0（None）。
+- 不启动游戏的验证：`_probe/RavenLWProbe`（反射目标 + Harmony 真绑定，2026-12-01 全过）；
+  实机（座位 `testdataRavenLWSmoke` 最小档）已验证三补丁挂载、`VertexPostfix` 真的被调用、20 个 LW 材质反射成功、零异常；
+  **鸦液格上的最终画面 A/B 仍未做**。
+
+## 2.4 发布 mod：GitHub + Steam 创意工坊（2026-12-01 实战，照抄）
+
+- 完整流程：`..\交接-2026-11-30-Waves兼容.md` §8–§10；本轮新增的坑：`..\交接-2026-12-01-鸦液-LivingWaters兼容.md` §9。
+- **GitHub**：本机 SSH 直推 `git@github.com:jessefjxm/<repo>.git`（`ssh -T git@github.com` 应回 `Hi jessefjxm!`）。
+  仓库根＝源码目录，`.gitignore` 忽略 `1.7/` 与 `Source/obj|bin`；`About/Preview.png`、`About/PublishedFileId.txt` 入库。
+  空仓库特征：`git ls-remote` 退出码 0 且**无任何 ref** → 直接 `git push -u origin main`。
+- **创意工坊**：座位里起游戏 → 主菜单「MOD 配置」→ 选中本 mod → 右上「高级…」→「上传到 Steam 创意工坊」
+  → 两个确认框（第二个「是(N)」要等倒计时走完）。成功后 `Mods/<mod>/About/PublishedFileId.txt` 立刻写入；
+  **新条目约 2 分钟才 public**（这期间 `GetPublishedFileDetails` 返回 `result=9`，不是失败）。
+- ⚠️ **上传用的 profile，`ModsConfig.xml` 的 `activeMods` 必须含 `ludeon.rimworld`（和启用的 DLC）**。
+  只写 `brrainz.harmony` + 自己的 mod 会让 `LanguageDatabase.InitAllMetadata` 抛 `No default language found!`，
+  游戏弹「Recovered from incompatible or corrupted mods errors」并停用全部模组 —— 这是**假故障**，别去查自己的 mod。
+- ⚠️ 座位 1280×720 时**把 `Prefs.xml` 改成 `<fullscreen>True</fullscreen>`**：窗口模式底部那排按钮
+  （获取Mods / 保存并应用）会被任务栏切掉，点不到。
+- **手写模组设置文件**（跳过 UI 改设置）：必须放 `Config/Mod_<FolderName>_<Mod 子类名>.xml`，形状是
+  `<SettingsBlock><ModSettings Class="命名空间.类">…</ModSettings></SettingsBlock>`；写成 `<ModSettings>` 直接被忽略。
+  `Scribe_Values.Look` 会省略等于默认值的字段。
+- **工坊说明必须中/英分开单独推，不要把中文混进默认英文说明里**（用户 2026-12-02 明确要求）。
+  两次独立提交：默认（英文）不调 `SetItemUpdateLanguage`；`schinese` 先 `SetItemUpdateLanguage(h,"schinese")`
+  再 `SetItemTitle/SetItemDescription` → `SubmitItemUpdate`。`About/About.xml` 的 `<description>` **只放英文**
+  （它既是游戏内说明，也是将来新建条目的默认说明）；中文放 `schinese` 本地化。
+- 现成工具：`_attic/wsfix-rlw-20261202/`（=`_attic/wsfix-devmod/ZZWorkshopFix-v3` 的副本，dev mod，
+  `[StaticConstructorOnStartup]` 读 `target.txt`/`mode.txt`/`title.txt`/`<mode>.txt` 后 Submit；**不动预览/标签/内容**）。
+  用法：改 `mode.txt`(`english`|`schinese`) + `title.txt`，装到 `Mods/ZZWorkshopFix`，用含 `local.wsfix` 的最小档起一次游戏。
+  校验：抓 `?l=english` / `?l=schinese` 页面，解析 `workshopItemTitle` / `workshopItemDescription`，数中文字符。
+- **工坊说明只在创建条目时写一次**（`Workshop.SetWorkshopItemDataFrom(creating:true)`）；之后要改就调 SteamUGC。
+  ⚠️ 游戏里点「更新到 Steam 创意工坊」会**把默认标题改回 `About.xml` 的 `<name>`**——内容更新完记得再推一次英文（标题+说明）。
+- 预览图就是 `About/Preview.png`（1280×720 PNG）；工坊 Gallery 多图只能网页手动加。
 
 ## 3. 旧规矩（仍有效）
 
