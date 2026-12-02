@@ -13,7 +13,7 @@
 已装机、源码与装机 DLL 哈希一致。**12-02 13:40 第六轮反馈的四类问题已在本轮修完并在座位里截图验证**
 （派系顶部栏与滚动条、MOD 配置页四条、角色页右列）。剩下的只有下面 §2 三条尾巴。
 
-- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `2ddebebc6461`，`UIRethemedModsConfig.dll` = `1714203cb12e`，
+- 装机 DLL 哈希：`UIRethemedNewColony.dll` = `1d148368c2ac`，`UIRethemedModsConfig.dll` = `1714203cb12e`，
   `UIRethemedLoadGame.dll` = `aec88f18dd0a`
 - 代码仓：<https://github.com/jessefjxm/UIRethemed>（分支 `main`）；工作区 `src/<mod>/` 与仓库副本
   `UIRethemed/<mod>/` 两份要一起改。
@@ -136,6 +136,11 @@
    - 团队面板不再用页面给的整宽 summary 条，改成按窗口网格（`x = 16+134+12`，右到内边，`y = 底-58-14-104`）；
    - 主题页脚按钮（角色编辑器/异种人编辑器）改用**窗口**底边算 y（原来用页面内缩 rect，高 16px）；
    - 右内边距：窗口 rect 含 6px 边框，健康面板原来离内沿只有 4px，现在 `w-(16+6)` → 约 10px，和左侧 12px 基本对称。
+
+13. **已选择列表也做成面板**（2026-12-02 22:45）：`DrawPawnList` 的 prefix 不再只是内缩页面给的
+    140px 条，而是整块替换成布局里的 `(16, 52, 134, 窗口高-52-58-10)` 并画 `SeriesUi.Panel`；
+    这样左侧列表和卡片/块一样是有边的灰面板（和玩家的布局工作台一致），标题/卡片都画在面板上。
+
 10. **测试加速：试过、暂时拿掉了**（`TestEntry.cs` 已移到 `_attic/TestEntry.cs.attempt-20261202`）。
     结论先记下，别再踩：
     - 这个引擎（Waylith）的 IMGUI **不喂 `UnityEngine.Input`**：在 `Root.Update` 里 `Input.GetKeyDown` 永远 false；
