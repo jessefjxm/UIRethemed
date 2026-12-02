@@ -191,6 +191,27 @@ cp -r ../1.7/. "D:/Program/Steam/steamapps/common/RimWorld/Mods/UIRethemedNewCol
 
 ⚠️ 仍要观察的：列表为空时内容区比较空（该档没有存档）；RimSaves 的分栏/预览在窄窗口下的表现没量。
 
+## 7.7 派系那 80px：根治了（12-02 11:10）
+
+前几轮一直想「把底板画小一点」，方向错了。真正的算式只有一条：
+
+```
+窗口高 H  →  递给列表的 rect = H - 标题栏(40) - 页脚(58) - 2
+          →  FactionUIUtility 再减 CloseButSize(40) 才是作画底边
+          →  行从「组原点 + 50 标题栏 + 一行字(26)」开始，每行固定 80
+所以「最后一行正好落在页脚上」要求：H = 40 + 58 + 2 + 40 + 50 + 26 + N*80 ≈ 134 + N*80
+```
+
+- `Patch_DialogFaction_InitialSize`（postfix `InitialSize`）：`H = 134 + rows*80`，
+  上限 `min(684, screenHeight-110)`。**长列表封顶到原版 684**，那时视口是满的（滚动），也不会有空带。
+- prefix 里把列表 rect 给成 `H - 18`（不是 `H - 页脚`），这样它的作画底边正好等于页脚上沿；
+  底板 `(8, 标题栏+2, 宽-16, H-标题栏-页脚-6)`，四角圆角。
+- **删掉了** `Patch_FactionUIUtility_DrawFactionRow` 那个「撑行距」的临时补丁（行高恢复 80，
+  不再靠改别人的返回值凑）。
+
+实测：7 个派系时窗口封顶 684、列表 7 行铺满、页脚紧贴最后一行；短列表（≤6 行）会随行数变矮。
+截图 `UIRethemedNewColony/docs/newcolony-factions.png`。
+
 ## 7.6 第四轮反馈（12-02 10:00）的处置
 
 ### 图2 派系：已做两条，空带缩到约 35px 但没归零
