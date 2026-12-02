@@ -256,7 +256,8 @@ internal static class NewColonyTab
     public static void Footer(Page page, Rect rect, string nextLabel, string midLabel, System.Action midAct)
     {
         const float w = 150f;
-        const float h = 38f;
+        // 40 in a 58 px band: 9 px above and below, the same on every page.
+        const float h = 40f;
         const float pad = 14f;
         // Level in the 58 px foot: same distance above and below the buttons.
         float y = rect.yMax - SeriesUi.FooterBarHeight + (SeriesUi.FooterBarHeight - h) / 2f;

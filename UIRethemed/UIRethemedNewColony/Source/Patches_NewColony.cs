@@ -487,7 +487,9 @@ internal static class Patch_CharacterCardUtility_DrawCharacterCard_Themed
 [HarmonyPatch(typeof(Page_ConfigureStartingPawns), "DrawPawnList")]
 internal static class Patch_ConfigureStartingPawns_DrawPawnList
 {
-    private const float Inset = 5f;
+    // The cards already sit 4 px inside the list, so this plus that is the ~20 px the column needed
+    // to stop looking glued to the panel's border.
+    private const float Inset = 16f;
 
     private static void Prefix(ref Rect rect)
     {

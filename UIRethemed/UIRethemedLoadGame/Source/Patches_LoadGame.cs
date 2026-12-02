@@ -17,6 +17,7 @@ internal static class Patch_DialogFileList_DoWindowContents
 {
     private static Dialog_FileList footerOn;
     private static Rect footerRect;
+    private static bool bandless;
     private static bool shifted;
     private static Action footerClose;
 
@@ -49,7 +50,11 @@ internal static class Patch_DialogFileList_DoWindowContents
                 // drawn in - anchoring the band and the chip to it put them past the window's edge.
                 footerRect = window;
                 footerClose = () => __instance.Close();
-                inRect = new Rect(0f, 0f, window.width - 16f, window.height - 46f - SeriesUi.FooterBand - 8f);
+                // RimSaves lays its own panels out from the bottom, so it keeps the full height below
+                // the title bar: shrinking it pulled its folder button up on top of the info text. The
+                // theme's foot is then drawn without a band, or it would cover that button.
+                inRect = new Rect(0f, 0f, window.width - 16f, window.height - 46f);
+                bandless = true;
             }
             else
             {
@@ -105,7 +110,7 @@ internal static class Patch_DialogFileList_DoWindowContents
         {
             try
             {
-                LoadGameTab.Footer(footerRect, null, footerClose);
+                LoadGameTab.Footer(footerRect, null, footerClose, bandless);
             }
             catch (Exception ex)
             {

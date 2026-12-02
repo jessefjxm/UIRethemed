@@ -318,48 +318,86 @@ internal static class CharacterPanel
 /// </summary>
 internal static class TeamSkillPanel
 {
+    /// <summary>Top of the panel as last drawn, so the card above can grow into the freed room.</summary>
+    public static float LastTop;
+
+    /// <summary>The pawn the page has selected; its own share of each skill is the green part.</summary>
+    private static Pawn Selected()
+    {
+        try
+        {
+            List<Pawn> pawns = Find.GameInitData?.startingAndOptionalPawns;
+            object index = AccessTools.Field(typeof(Page_ConfigureStartingPawns), "curPawnIndex")
+                ?.GetValue(Find.WindowStack?.WindowOfType<Page_ConfigureStartingPawns>());
+            if (pawns == null || index == null)
+            {
+                return null;
+            }
+            int i = Convert.ToInt32(index);
+            return i >= 0 && i < pawns.Count ? pawns[i] : null;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
     public static bool Draw(Rect rect)
     {
         try
         {
-            // The card above stops 21 px inside the page's own content origin; the summary lines up
-            // with it instead of running out to the window's edge, or the two read as one block. It
-            // also stops short of the foot, which the page's own 127 px row does not leave room for.
-            if (rect.width > 260f)
-            {
-                rect = new Rect(rect.x + 17f, rect.y, rect.width - 34f, rect.height - 8f);
-            }
-            Rounded.Fill(rect, Theme.BGLight);
-            Rounded.Border(rect, SeriesUi.PanelEdge);
-            Rect head = new Rect(rect.x + 6f, rect.y + 6f, rect.width - 12f, 26f);
-            Headings.Secondary(head, "users-three", "TeamSkills".Translate().ToString());
-            Rect inner = new Rect(rect.x + 10f, head.yMax + 8f, rect.width - 20f, rect.yMax - head.yMax - 16f);
-            float top = inner.y;
-            Rect grid = new Rect(inner.x, top, inner.width, Mathf.Max(20f, inner.yMax - top));
-
             List<SkillDef> skills = DefDatabase<SkillDef>.AllDefsListForReading.FindAll(sd => sd.pawnCreatorSummaryVisible);
             if (skills.Count == 0)
             {
                 return true;
             }
             const int columns = 4;
+            const float cellHeight = 24f;
             int rows = Mathf.CeilToInt(skills.Count / (float)columns);
+            // The panel hugs its content and sits in the corner: 10 px from the window's bottom and
+            // right, the same on both. It used to fill whatever the page handed it, which left a band
+            // of empty panel under the grid and a different gap on the right.
+            Rect window = NewColonyTab.LastWindow;
+            float height = 8f + 26f + 6f + rows * cellHeight + 8f;
+            Rect panel = new Rect(rect.x + 17f, rect.yMax - height, rect.width - 34f, height);
+            if (window.height > 1f)
+            {
+                panel.xMax = Mathf.Min(panel.xMax, window.xMax - 10f);
+                // 10 px from the right, and just clear of the foot band so the buttons keep their room.
+                panel.yMax = window.yMax - SeriesUi.FooterBarHeight - 6f;
+            }
+            LastTop = panel.y;
+            Rounded.Fill(panel, Theme.BGLight);
+            Rounded.Border(panel, SeriesUi.PanelEdge);
+            Rect head = new Rect(panel.x + 6f, panel.y + 6f, panel.width - 12f, 26f);
+            Headings.Secondary(head, "users-three", "UIRethemedNewColony_TeamSkillTotal".Translate().ToString());
+            Rect grid = new Rect(panel.x + 10f, head.yMax + 6f, panel.width - 20f, rows * cellHeight);
             float cellWidth = grid.width / columns;
-            float cellHeight = grid.height / rows;
+            Pawn selected = Selected();
+            List<Pawn> pawns = Find.GameInitData?.startingAndOptionalPawns;
+            int[] totals = new int[skills.Count];
+            int[] own = new int[skills.Count];
+            int largest = 1;
             for (int i = 0; i < skills.Count; i++)
             {
-                SkillDef skill = skills[i];
-                int column = i / rows;
-                int row = i % rows;
-                Rect cell = new Rect(grid.x + column * cellWidth, grid.y + row * cellHeight,
-                    cellWidth - 6f, Mathf.Min(cellHeight - 2f, 26f));
-                Pawn owner = BestOwner(skill);
-                int level = owner?.skills?.GetSkill(skill)?.Level ?? 0;
-                // The bar starts right after the words, not at a fixed column: a two-character skill
-                // name with a 72 px slot left a hand's width of nothing between the name and its bar.
-                float labelWidth = Mathf.Min(cell.width * 0.5f, CoreWidgets.Width(skill.LabelCap, GameFont.Small) + 2f);
-                CoreWidgets.BarRow(cell, CoreWidgets.Icon(CharacterPanel.IconName(skill)), Theme.TextGreen,
-                    skill.LabelCap, labelWidth, level.ToString(), 20f, level / 20f, 6f);
+                if (pawns != null)
+                {
+                    foreach (Pawn pawn in pawns)
+                    {
+                        if (pawn?.skills != null)
+                        {
+                            totals[i] += pawn.skills.GetSkill(skills[i]).Level;
+                        }
+                    }
+                }
+                own[i] = selected?.skills?.GetSkill(skills[i])?.Level ?? 0;
+                largest = Mathf.Max(largest, totals[i]);
+            }
+            for (int i = 0; i < skills.Count; i++)
+            {
+                Rect cell = new Rect(grid.x + (i / rows) * cellWidth, grid.y + (i % rows) * cellHeight,
+                    cellWidth - 6f, cellHeight - 2f);
+                Row(cell, skills[i], totals[i], own[i], largest);
             }
             return true;
         }
@@ -368,6 +406,46 @@ internal static class TeamSkillPanel
             Failsafe.Caught(ex);
             return false;
         }
+    }
+
+    /// <summary>
+    /// One skill: the team's whole total in blue, the selected pawn's share of it in green, so the
+    /// bar reads as "this is what the others add up to as well".
+    /// </summary>
+    private static void Row(Rect cell, SkillDef skill, int total, int own, int scale)
+    {
+        float iconWidth = 20f;
+        Texture2D icon = CoreWidgets.Icon(CharacterPanel.IconName(skill));
+        if (icon != null)
+        {
+            GUI.color = Theme.TextGreen;
+            GUI.DrawTexture(new Rect(cell.x, cell.y + (cell.height - 18f) / 2f, 18f, 18f), icon);
+            GUI.color = Color.white;
+        }
+        float valueWidth = 26f;
+        float labelWidth = Mathf.Min(cell.width * 0.42f, CoreWidgets.Width(skill.LabelCap, GameFont.Small) + 2f);
+        Rect label = new Rect(cell.x + iconWidth, cell.y, labelWidth, cell.height);
+        Theme.LabelTruncated(label, skill.LabelCap, TextAnchor.MiddleLeft, Theme.TextBright);
+        float barX = label.xMax + 4f;
+        float barWidth = Mathf.Max(20f, cell.xMax - valueWidth - barX);
+        Rect bar = new Rect(barX, cell.y + (cell.height - 8f) / 2f, barWidth, 8f);
+        Rounded.Fill(bar, Color.Lerp(Theme.BG, Theme.HighlightGray, 0.25f));
+        // Against the team's best skill, not a fixed 20: every total is above 20 in a party, so a
+        // fixed scale drew every bar full and the blue said nothing.
+        float whole = Mathf.Clamp01(total / (float)scale);
+        if (whole > 0f)
+        {
+            Rounded.Fill(new Rect(bar.x, bar.y, bar.width * whole, bar.height),
+                Color.Lerp(Theme.BG, new Color(0.36f, 0.56f, 0.92f), 0.85f));
+        }
+        float share = Mathf.Clamp01(own / (float)scale);
+        if (share > 0f)
+        {
+            Rounded.Fill(new Rect(bar.x, bar.y, bar.width * Mathf.Min(share, whole), bar.height),
+                Theme.HighlightGreen);
+        }
+        Theme.LabelTruncated(new Rect(cell.xMax - valueWidth, cell.y, valueWidth, cell.height), total.ToString(),
+            TextAnchor.MiddleRight, Theme.TextBright);
     }
 
     private static Pawn BestOwner(SkillDef skill)
@@ -427,6 +505,12 @@ internal static class CharacterPage
         try
         {
             Rect area = pane.ContractedBy(17f);
+            // The summary below is pinned to the window's corner and only as tall as its grid, so the
+            // card takes the room it frees instead of leaving a gap above it.
+            if (TeamSkillPanel.LastTop > area.y)
+            {
+                area.yMax = Mathf.Min(area.yMax, TeamSkillPanel.LastTop - 8f);
+            }
             if (area.width < 460f || area.height < 260f)
             {
                 return false;
