@@ -108,7 +108,7 @@ internal static class DialogFrame
     }
 
     /// <summary>How many factions the list will draw, by the same rule it uses.</summary>
-    private static int FactionCount()
+    internal static int FactionRows()
     {
         try
         {
@@ -231,30 +231,19 @@ internal static class DialogFrame
             // so the content is moved under the title bar rather than redrawn.
             if (__instance is Dialog_FactionDuringLanding)
             {
-                // Three heights stack here: the window, the rect the list is handed (window minus
-                // title bar and foot), and what FactionUIUtility draws in (that rect minus
-                // CloseButSize). Its rows start one caption line below the group's origin and are a
-                // fixed 80 px, which on a short list leaves a band of empty panel under the last row
-                // - the hole the player kept pointing at, and the window cannot be made shorter after
-                // it opens. So the rows are spread to fill the panel instead: same row, more pitch.
+                // The list draws from the group's own corner: a 50 px caption strip, one text line,
+                // then 80 px a row, and it stops at (rect height - CloseButSize). So with the window
+                // at H, the rows end at H - 98; the old fixed 684 left 80 px of nothing under a short
+                // list. FactionSize sizes the window to the rows (174 + 80 each), which puts the last
+                // row exactly on the foot; this only has to hand the list the room below its title bar.
                 Rect window = inRect;
-                float listHeight = window.height - TitleHeight - FooterHeight - 2f;
-                float rowsBottom = window.height - FooterHeight;
-                int rows = FactionCount();
-                float pitch = rows > 0
-                    ? Mathf.Clamp(Mathf.Floor((rowsBottom - 76f - 6f) / rows), 80f, 130f)
-                    : 80f;
-                Patch_FactionUIUtility_DrawFactionRow.Pitch = pitch;
-                // The list is a child panel: it keeps a margin from the window's frame on every side.
-                Rect list = new Rect(8f, TitleHeight + 2f, window.width - 16f, window.height - TitleHeight - 10f);
-                // The rows draw their own alt backgrounds; the plate under them is the page's own
-                // panel colour so the list reads as a block and not as rows on the window.
-                Rounded.Fill(list, Theme.BGLight);
-                Rounded.Border(list, Theme.HighlightGray);
-                // The foot is repainted over the panel's lower edge: whichever number the window ends
-                // up at, there is no strip left between the list and the button.
-                SeriesUi.FooterBar(window, FooterHeight);
-                inRect = new Rect(0f, 0f, window.width, listHeight);
+                Rounded.Fill(new Rect(8f, TitleHeight + 2f, window.width - 16f, window.height - TitleHeight - FooterHeight - 6f),
+                    Theme.BGLight);
+                Rounded.Border(new Rect(8f, TitleHeight + 2f, window.width - 16f, window.height - TitleHeight - FooterHeight - 6f),
+                    Theme.HighlightGray);
+                // The list stops at (height - CloseButSize), so handing it the window minus 18 px puts
+                // its last row exactly on the foot band instead of 40 px above it.
+                inRect = new Rect(0f, 0f, window.width, window.height - 18f);
                 Foot(__instance, foot, "Close".Translate().ToString(), 180f, false);
                 return true;
             }
@@ -597,19 +586,40 @@ internal static class MessageBoxScroll
 }
 
 /// <summary>
-/// The faction rows keep the game's own drawing; only their pitch is the theme's, so a short list
-/// fills its panel instead of stopping early and leaving a band of nothing under the last row.
+/// The faction dialog is as tall as the list it draws. FactionUIUtility lays the rows out from the
+/// group's corner: 50 px of captions, one text line, 80 px a row, and it stops at
+/// (rect height - CloseButSize). With the game's fixed 684 a short list left a band of empty panel
+/// under the last row; sizing the window to the rows removes it without touching their drawing.
 /// </summary>
-[HarmonyPatch(typeof(FactionUIUtility), "DrawFactionRow")]
-internal static class Patch_FactionUIUtility_DrawFactionRow
+[HarmonyPatch(typeof(Dialog_FactionDuringLanding), "InitialSize", MethodType.Getter)]
+internal static class Patch_DialogFaction_InitialSize
 {
-    internal static float Pitch = 80f;
+    // 50 px captions + one text line + CloseButSize, plus the 58 px foot: with the window at this
+    // height the list's rows end exactly where the foot band starts.
+    private const float Above = 50f + 26f + 40f + 18f;
 
-    private static void Postfix(ref float __result)
+    private static void Postfix(ref Vector2 __result)
     {
-        if (NewColonyTab.On && Pitch > 80f)
+        if (!NewColonyTab.On)
         {
-            __result = Pitch;
+            return;
+        }
+        try
+        {
+            int rows = DialogFrame.FactionRows();
+            if (rows <= 0)
+            {
+                return;
+            }
+            float height = Above + rows * 80f;
+            // Never taller than the game's own window: a list that needs more rows than fit just
+            // scrolls, and a scrolling viewport is always full, so there is no band to leave either.
+            float max = Mathf.Min(__result.y, UI.screenHeight - 110f);
+            __result = new Vector2(__result.x, Mathf.Clamp(height, 380f, max));
+        }
+        catch (Exception ex)
+        {
+            Failsafe.Caught(ex);
         }
     }
 }
