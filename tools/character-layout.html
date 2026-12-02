@@ -21,7 +21,9 @@
   button.primary{background:#2cac41;border-color:#37c24e;color:#0c140d;font-weight:600;}
   button.primary:hover{background:#33bd4a;}
   label.chk{display:flex;align-items:center;gap:6px;color:#9aa0a6;font-size:12px;cursor:pointer;}
-  #stage{flex:1;overflow:auto;padding:24px;display:flex;justify-content:center;align-items:flex-start;}
+  #main{flex:1;min-height:0;display:flex;}
+  #stage{flex:1;min-width:0;overflow:auto;padding:24px;display:flex;justify-content:center;align-items:flex-start;}
+  #holder{flex:0 0 auto;}
   #win{position:relative;width:1010px;height:820px;background:var(--bg);border:1px solid var(--edge);border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.55);flex:0 0 auto;}
   #win::before{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.02);}
   .titlebar{position:absolute;left:0;top:0;right:0;height:40px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid rgba(44,172,65,.55);}
@@ -80,13 +82,14 @@
   .tcell .n{width:34px;}
   .tcell .num{width:22px;text-align:right;}
   /* footer */
-  .footrow{display:flex;align-items:center;justify-content:space-between;height:100%;gap:10px;}
+  .footband{height:100%;background:#2a2e32;border-top:1px solid #3d444a;display:flex;align-items:center;padding:0 16px;border-radius:0 0 8px 8px;}
+  .footrow{display:flex;align-items:center;justify-content:space-between;height:40px;gap:10px;width:100%;}
   .btn{height:40px;min-width:120px;border:1px solid #8a8d90;border-radius:5px;background:#262c30;display:flex;align-items:center;justify-content:center;font-size:13px;color:#e2e6e9;padding:0 18px;}
   .btn.primary{background:var(--green);border-color:#37c24e;color:#0c140d;font-weight:600;}
   .btn.mid{flex:0 0 auto;}
   /* side */
-  #side{position:fixed;right:0;top:48px;bottom:0;width:300px;background:#101418;border-left:1px solid #22292e;padding:12px;display:flex;flex-direction:column;gap:8px;transform:translateX(300px);transition:transform .15s;}
-  #side.open{transform:none;}
+  #side{width:300px;flex:0 0 auto;background:#101418;border-left:1px solid #22292e;padding:12px;display:flex;flex-direction:column;gap:8px;}
+  #side.hidden{display:none;}
   #side h2{font-size:12px;color:#8b9298;margin:0;font-weight:500;}
   #json{flex:1;width:100%;background:#0b0e11;color:#a8d5b0;border:1px solid #22292e;border-radius:6px;padding:8px;font:11px/1.5 Consolas,monospace;resize:none;}
   .rectlist{font:11px/1.6 Consolas,monospace;color:#8b9298;max-height:180px;overflow:auto;}
@@ -105,15 +108,16 @@
   <button id="download">下载 JSON</button>
 </header>
 
+<div id="main">
 <div id="stage">
-  <div id="win">
+  <div id="holder"><div id="win">
     <div class="titlebar"><span class="t">创建角色</span><span class="sp"></span>
       <span class="toggle"><i></i>展示头饰</span>
       <span class="toggle on"><i></i>展示服装</span>
       <span class="toggle"><i style="opacity:.5"></i></span>
     </div>
     <!-- components injected here -->
-  </div>
+  </div></div>
 </div>
 
 <aside id="side">
@@ -122,6 +126,7 @@
   <h2>JSON（相对窗口左上角）</h2>
   <textarea id="json" readonly></textarea>
 </aside>
+</div>
 
 <script>
 const ICON_DATA = {
@@ -161,7 +166,7 @@ const DEFAULTS = [
   { id:'health',    name:'健康面板',       x: 636, y: 52,  w: 358, h: 300 },
   { id:'relations', name:'关系面板',       x: 636, y: 364, w: 358, h: 276 },
   { id:'team',      name:'团队技能总和',   x: 162, y: 664, w: 832, h: 104 },
-  { id:'footer',    name:'底部按钮行',     x: 162, y: 776, w: 832, h: 40 },
+  { id:'footer',    name:'底部按钮行',     x: 0,   y: 762, w: 1010, h: 58 },
 ];
 
 const PAWNS = [
@@ -181,9 +186,10 @@ const ICONS = { crosshair:'target', sword:'sword', hammer:'hammer', shovel:'shov
 function iconFor(n){ return ['target','sword','hammer','shovel','cooking-pot','plant','paw-print','wrench','paint-brush','first-aid','chats','flask'].includes(n) ? ICON(n) : ICON('list'); }
 
 const state = { comps: {}, sel: null };
+const LAYER = { list:10, card:10, health:10, relations:10, bio:30, traits:30, skills:30, team:20, footer:40 };
 
 function load(){
-  const saved = localStorage.getItem('uir-layout-v2');
+  const saved = localStorage.getItem('uir-layout-v3');
   let rects = null;
   if (saved){ try { rects = JSON.parse(saved); } catch(e){} }
   for (const d of DEFAULTS){
@@ -191,7 +197,7 @@ function load(){
     state.comps[d.id] = { ...d, x:r[0], y:r[1], w:r[2], h:r[3] };
   }
 }
-function save(){ localStorage.setItem('uir-layout-v2', JSON.stringify(rects())); }
+function save(){ localStorage.setItem('uir-layout-v3', JSON.stringify(rects())); }
 function rects(){ const o={}; for (const k in state.comps){ const c=state.comps[k]; o[k]=[c.x,c.y,c.w,c.h]; } return o; }
 
 /* ---------- component markup ---------- */
@@ -253,9 +259,9 @@ function markup(id){
             <span class="bar"><span class="green" style="width:${Math.min(100,100*o/t)}%"></span><span class="ticks"></span></span>
             <span class="num">${t}</span></div>`).join('') + `</div>`);
     case 'footer':
-      return `<div class="footrow"><span class="btn">返回</span><span style="flex:1"></span>
+      return `<div class="footband"><div class="footrow"><span class="btn">返回</span><span style="flex:1"></span>
         <span class="btn mid">角色编辑器</span><span class="btn mid">异种人编辑器</span><span style="flex:1"></span>
-        <span class="btn primary">开始</span></div>`;
+        <span class="btn primary">开始</span></div></div>`;
   }
   return '';
 }
@@ -267,6 +273,7 @@ function build(){
     el.className = 'comp';
     el.dataset.id = d.id;
     el.innerHTML = `<span class="tag">${d.name}</span>` + markup(d.id) + `<span class="resize"></span>`;
+    el.style.zIndex = LAYER[d.id] || 1;
     win.appendChild(el);
     state.comps[d.id].el = el;
   }
@@ -298,10 +305,21 @@ function select(c){
   if (state.sel) state.sel.el.classList.remove('sel');
   state.sel = c;
   c.el.classList.add('sel');
-  // raise
-  const maxZ = Math.max(...Object.values(state.comps).map(x=>+x.el.style.zIndex||0));
-  c.el.style.zIndex = maxZ+1;
 }
+
+let scale = 1;
+function fit(){
+  const stage = document.getElementById('stage');
+  const win = document.getElementById('win');
+  const holder = document.getElementById('holder');
+  const avail = stage.clientWidth - 48;
+  scale = Math.min(1, avail / 1010);
+  win.style.transformOrigin = 'top left';
+  win.style.transform = `scale(${scale})`;
+  holder.style.width  = (1010 * scale) + 'px';
+  holder.style.height = (820  * scale) + 'px';
+}
+window.addEventListener('resize', fit);
 
 let drag = null;
 document.addEventListener('pointerdown', e=>{
@@ -316,8 +334,8 @@ document.addEventListener('pointerdown', e=>{
 document.addEventListener('pointermove', e=>{
   if (!drag) return;
   const snap = document.getElementById('snap').checked && !e.shiftKey ? 4 : 1;
-  const dx = Math.round((e.clientX-drag.sx)/snap)*snap;
-  const dy = Math.round((e.clientY-drag.sy)/snap)*snap;
+  const dx = Math.round(((e.clientX-drag.sx)/scale)/snap)*snap;
+  const dy = Math.round(((e.clientY-drag.sy)/scale)/snap)*snap;
   const c = drag.c;
   if (drag.mode==='move'){
     c.x = drag.ox + dx; c.y = drag.oy + dy;
@@ -332,7 +350,7 @@ document.addEventListener('pointermove', e=>{
 document.addEventListener('pointerup', ()=>{ drag = null; });
 
 document.getElementById('reset').onclick = ()=>{
-  localStorage.removeItem('uir-layout-v2');
+  localStorage.removeItem('uir-layout-v3');
   location.reload();
 };
 document.getElementById('copy').onclick = async ()=>{
@@ -347,10 +365,9 @@ document.getElementById('download').onclick = ()=>{
   a.download = 'character-layout.json';
   a.click();
 };
-document.getElementById('toggleSide').onclick = ()=> document.getElementById('side').classList.toggle('open');
+document.getElementById('toggleSide').onclick = ()=>{ document.getElementById('side').classList.toggle('hidden'); setTimeout(fit, 0); };
 
-load(); build();
-document.getElementById('side').classList.add('open');
+load(); build(); fit();
 </script>
 </body>
 </html>
