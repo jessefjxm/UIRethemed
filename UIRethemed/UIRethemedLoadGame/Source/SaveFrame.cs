@@ -86,12 +86,8 @@ internal static class LoadGameLayout
     public static void Begin(Rect window, Rect content, bool saveMode)
     {
         Active = true;
-        SaveMode = saveMode;
-        try { System.IO.File.AppendAllText(@"D:\工作综合区\rimworld-mod-lab\_tmp\uirl-save.txt", "begin save=" + saveMode + " content=" + content + "\n"); } catch { }
         Content = content;
-        // Save mode: the footer moves up 7 with the name field group, keeping the player's
-        // 9/7 margins between the 604 list, the 613 name row and the 655 footer.
-        FootY = content.height + 16f - (saveMode ? 7f : 0f);
+        FootY = content.height + 16f;
         // These three are drawn by RimSaves inside the (8, 46) GUI group, so their rects are in the
         // group's own coordinates: the theme's window-space foot line is FootY, the group adds
         // ContentTop back, and the matrix adds 8 to x.
