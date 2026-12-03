@@ -125,6 +125,16 @@ internal static class Patch_DialogFileList_DoWindowContents
             shifted = false;
             try
             {
+                // After RimSaves, still inside the group/matrix: the scroll bar's black strip
+                // otherwise covers the plate's two right rounded corners.
+                LoadGameLayout.DrawListBorder();
+            }
+            catch (Exception ex)
+            {
+                Failsafe.Caught(ex);
+            }
+            try
+            {
                 GUI.matrix = Matrix4x4.identity;
                 GUI.EndGroup();
             }

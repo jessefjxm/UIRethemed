@@ -100,27 +100,30 @@ internal static class LoadGameLayout
         MovingLabel = false;
     }
 
+    /// <summary>The list plate: exactly the scroll view, so no empty plate hangs under the last row.</summary>
+    public static Rect ListRect()
+    {
+        // RimSaves: list starts at y 70, its height is inRect.height - bottomAreaHeight - 70. The
+        // rect it receives is 45 px taller than the height it uses internally.
+        float internalHeight = Content.height - 45f;
+        float rowsHeight = internalHeight - 24f - 70f;
+        return new Rect(340f, 70f, Content.width - 340f, rowsHeight);
+    }
+
     /// <summary>
-    /// A dark, outlined plate behind the save list. RimSaves paints its rows on the bare window, so
-    /// the empty part of the list read as a hole; the plate's bottom is the info panel's bottom, so
-    /// the two columns end on one line.
+    /// The plate's fill goes under RimSaves' rows. The outline is drawn again after RimSaves (see
+    /// DrawListBorder): the scroll bar paints a black strip over the plate's right edge and ate both
+    /// right-hand rounded corners.
     /// </summary>
     public static void DrawListPanel()
     {
-        // RimSaves: preview y 0..220, info starts at 230, its height is 400 - bottomAreaHeight (40).
-        float windowBottom = ContentTop + 230f + (400f - 24f);
-        float localBottom = windowBottom - ContentTop;
-        Rect list = new Rect(340f, 70f, Content.width - 340f, localBottom - 70f);
-        Rounded.BeginBatch();
-        try
-        {
-            Rounded.Fill(list, Color.Lerp(Theme.BG, Theme.BGLight, 0.12f));
-            Rounded.Border(list, SeriesUi.PanelEdge);
-        }
-        finally
-        {
-            Rounded.EndBatch();
-        }
+        Rect list = ListRect();
+        Rounded.Fill(list, Color.Lerp(Theme.BG, Theme.BGLight, 0.12f));
+    }
+
+    public static void DrawListBorder()
+    {
+        Rounded.Border(ListRect(), SeriesUi.PanelEdge);
     }
 
     /// <summary>
