@@ -27,6 +27,7 @@ internal static class LoadGameLayout
     public const float FootFromBottom = 45f;
 
     public static bool Active;
+    public static bool SaveMode;
     public static bool MovingLabel;
     public static bool ThemeDrawing;
     public static Rect Content;
@@ -82,9 +83,10 @@ internal static class LoadGameLayout
         }
     }
 
-    public static void Begin(Rect window, Rect content)
+    public static void Begin(Rect window, Rect content, bool saveMode)
     {
         Active = true;
+        SaveMode = saveMode;
         Content = content;
         FootY = content.height + 16f;
         // These three are drawn by RimSaves inside the (8, 46) GUI group, so their rects are in the
@@ -97,13 +99,17 @@ internal static class LoadGameLayout
     public static void End()
     {
         Active = false;
+        SaveMode = false;
         MovingLabel = false;
     }
 
-    /// <summary>The list plate: the player's JSON box, bottom 652 (the info panel's bottom).</summary>
+    /// <summary>
+    /// The list plate. Load: bottom 652 (the info panel's bottom). Save: bottom 600, so the
+    /// save-name field / save button row at 604 is not covered by the list (the 2026-12-03 bug).
+    /// </summary>
     public static Rect ListRect()
     {
-        float windowBottom = ContentTop + 230f + (400f - 24f);
+        float windowBottom = SaveMode ? 600f : ContentTop + 230f + (400f - 24f);
         float localBottom = windowBottom - ContentTop;
         return new Rect(340f, 70f, Content.width - 340f, localBottom - 70f);
     }

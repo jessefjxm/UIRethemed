@@ -67,7 +67,7 @@ internal static class Patch_DialogFileList_DoWindowContents
                 // theme's Cancel and moves the open-folder / settings / count widgets.
                 inRect = new Rect(0f, 0f, window.width - 16f, window.height - 46f - 60f + 45f);
                 ReserveRimSavesFooter(__instance, 24f);
-                LoadGameLayout.Begin(window, inRect);
+                LoadGameLayout.Begin(window, inRect, __instance is Dialog_SaveFileList_Save);
                 LoadGameLayout.DrawListPanel();
                 bandless = true;
             }
