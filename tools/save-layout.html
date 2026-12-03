@@ -108,7 +108,7 @@
 <body>
 <header>
   <h1>存档 / 读档 · 布局工作台</h1>
-  <span class="hint">画布 = RimSaves 实机窗口 1036×700，100% 即 1:1；保存模式下列表底 600，给 604 的名字/保存行留出空间</span>
+  <span class="hint">画布 = RimSaves 实机窗口 1036×700，100% 即 1:1；保存模式下列表底 604，给 613 的名字/保存行留出上下 9/7px 的边距</span>
   <span class="spacer"></span>
   <label class="chk"><input type="checkbox" id="snap" checked> 吸附 4px</label>
   <select id="mode" title="载入 / 保存">
@@ -177,15 +177,15 @@ const DEFAULTS = [
   { id:'search',     name:'搜索栏',         x: 348, y: 46,  w: 672, h: 32 },
   { id:'folder',     name:'文件夹选择行',   x: 348, y: 82,  w: 672, h: 32 },
   { id:'list',       name:'存档列表',       x: 348, y: 116, w: 680, h: 536 },
-  { id:'savefield',  name:'存档名输入框',   x: 13,  y: 604, w: 400, h: 35, saveOnly: true },
-  { id:'savebutton', name:'保存按钮',       x: 428, y: 604, w: 592, h: 35, saveOnly: true },
+  { id:'savefield',  name:'存档名输入框',   x: 9,  y: 613, w: 412, h: 35, saveOnly: true },
+  { id:'savebutton', name:'保存按钮',       x: 432, y: 613, w: 592, h: 35, saveOnly: true },
   { id:'footer',     name:'底部按钮行',     x: 8,   y: 655, w: 1020, h: 40 },
 ];
 const LAYER = { preview:10, meta:10, search:10, folder:10, list:10, savefield:35, savebutton:35, footer:40 };
-const META_LOAD_H = 376, META_SAVE_H = 326;
-// Save mode reserves the 604..639 row for the name field + save button, so the list
-// stops at 600 instead of running under them (the 2026-12-03 bug).
-const LIST_LOAD_H = 536, LIST_SAVE_H = 484;
+const META_LOAD_H = 376, META_SAVE_H = 330;
+// Save mode reserves the 613..648 row for the name field + save button, so the list
+// stops at 604 instead of running under them (the 2026-12-03 bug).
+const LIST_LOAD_H = 536, LIST_SAVE_H = 488;
 
 const SAVES = [
   ['Autosave-1','2026-12-02 21:06','1.7.5026',1],

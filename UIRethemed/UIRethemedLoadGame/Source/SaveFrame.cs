@@ -109,7 +109,7 @@ internal static class LoadGameLayout
     /// </summary>
     public static Rect ListRect()
     {
-        float windowBottom = SaveMode ? 600f : ContentTop + 230f + (400f - 24f);
+        float windowBottom = SaveMode ? 604f : ContentTop + 230f + (400f - 24f);
         float localBottom = windowBottom - ContentTop;
         return new Rect(340f, 70f, Content.width - 340f, localBottom - 70f);
     }
@@ -132,7 +132,8 @@ internal static class LoadGameLayout
     /// <summary>The info column's outline, redrawn after RimSaves.</summary>
     public static void DrawInfoBorder()
     {
-        Rounded.Border(new Rect(0f, 230f, 335f, 400f - 24f),
+        float height = 400f - (SaveMode ? 20f : 24f) - (SaveMode ? 50f : 0f);
+        Rounded.Border(new Rect(0f, 230f, 335f, height),
             new Color(0.55f, 0.58f, 0.6f, 0.55f));
     }
 
