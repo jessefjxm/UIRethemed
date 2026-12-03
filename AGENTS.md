@@ -37,6 +37,10 @@
   `HostOverlapClip.cs` 保留但 `#if RIMEXODUS_WAVES_CLIP` 关掉）。世界坐标 UV 只修纹理不连续，单靠它不够。
   ⚠️ **海边存档地图边界上的细白线在本包所有邻图层关闭后仍然存在**（2026-12-03 隔离实验，见交接 §11.10），
   不是本包画的；不要再往邻图浪层上查。WR 阴影（capture 路径）尚未裁剪。
+- **邻图雪视觉（2026-12-03 起）**：`Source/SnowMirrorPatch.cs` 在 `SectionLayer_Snow.Regenerate` 的
+  Prefix 里按邻图 offset 临时写宿主雪深、Postfix 还原；桥里对“没有可见雪”的邻图雪层直接强制 `Regenerate`
+  （预算 32/邻图/帧）。实机 `下雪2` 已验证邻图雪可见。**仍未解决**：邻图在宿主覆盖范围之外的部分（无宿主格可镜像）
+  仍是棕色块；把宿主边缘值钳制延伸进这些格会导致整屏雪消失（已回退），不要再直接重试。详见交接 §11.11。
 - **邻居地图不被天气 tick → 邻图 `snowGrid` 恒为 0**：冬天"只有当前地图有雪、邻图黑"不是层没画，
   补 `SectionLayer_Snow` 也画不出不存在的雪；要根治得镜像雪深或自绘雪层（未做）。天气 SkyOverlay
   （雨/雪/雾）由 `CameraDriver → Find.CurrentMap.weatherManager` 只画当前图，引擎限制，不修。
@@ -108,6 +112,12 @@
 - 主菜单是在 `BeginGroup(paneRect)` 里画的，面板/控件超出 group 左边或上边会被裁掉——面板要从列原点开始画，内容自己内缩。
 - 主菜单作用域挂在 `MainMenuDrawer.MainMenuOnGUI`（不是 `DoMainMenuControls`，那样翻译公告与 DLC 条在作用域外）。
 - 系列作者 API 文档：工坊 `3832843406/README.md` + `Core/Docs/Images/`；DLL 无混淆可反编译。
+- **工坊发布规则（2026-12-03 用户定）**：配图必须从**游戏内截图**做 1280×720 的 `About/Preview.png`；
+  中英文说明**分开**提供（默认英文放 `About.xml`，中文用 SteamUGC `SetItemUpdateLanguage` 推）；
+  说明里必须带代码仓 <https://github.com/jessefjxm/UIRethemed>；依赖写 `modDependencies`：
+  全部依赖 Core，**读档依赖 RimSaves**（未测不装 RimSaves 的版本）；**新建殖民地是“可选支持” Character Editor**
+  （只写 `loadAfter`，不写 `modDependencies`）。资源清单/脚本：`tools/prepare-uirethemed-workshop.py`、
+  `UIRethemed/workshop/mods.json`。
 - RimSaves 的**源码随工坊发布**（`…\294100\1713367505\Source\1.6\RimSaves.cs`）。它给
   `Dialog_FileList.DoWindowContents` 挂默认优先级 prefix 整幅自绘；主题化要挂 **priority 800** 的 prefix 抢在前面画背景、
   返回 true 让它继续画，作用域控件才能生效。**不要**给它加标题栏（它从 `inRect.AtZero()` 画，会被压住搜索框）。
@@ -159,7 +169,7 @@
 
 ## 2.5 无边世界并入 RimExodus（2026-12-02）
 
-- 源码/分支：`src/RimExodus` 的 `feature/endless-view`（11 个提交，基线上游 `8b3c18e`）。上游作者已在
+- 源码/分支：`src/RimExodus` 的 `feature/endless-view`（13 个提交，基线上游 `8b3c18e`）。上游作者已在
   1.1.9 收了 Borderless 的 native 帧修复（`SeamlessNativeRenderFrame` + `THIRD_PARTY_NOTICES` + 鸣谢），
   本轮只补剩余能力，并新增「无边世界」设置页（连续摄像头/覆盖守卫/自动铺图/可见邻圈/家园圈/
   接缝扣留/近战兜底/特殊树）。
@@ -170,7 +180,7 @@
 - fork `jessefjxm/RimExodus` 已强制回滚到上游 `8b3c18e`（旧失败尝试只留在本地
   `archive/failed-attempts-20261202` 与 `_attic/RimExodus-fork-failed-attempts-20261202/`）；
   `feature/endless-view` 已推送，PR **#6** <https://github.com/Laurence-042/RimExodus/pull/6>
-  （base `8b3c18e`，11 提交；后续补丁继续推同一分支即可更新 PR）。
+  （base `8b3c18e`，13 提交；后续补丁继续推同一分支即可更新 PR）。
 - 实机测试档 `testdataEndless/`；`RimWorld\Mods\RimExodus` + `RimWorld\Mods\RimExodusFramework`
   的 About 已由用户改成正式 id（`RimExodus.SeamlessWorld` / `RimExodus.Framework`，同名覆盖 Steam 原版），
   是本地副装、不是正式发布物。起游戏照 §1：座位 + `steam_launch 294100 -quicktest -savedatafolder=...`。
@@ -181,7 +191,8 @@
 - **名称中文化 + 隐藏无人地图分组**（2026-12-02 补）：硬编码 `MapParent_SeamlessTile.Label` 用 Keyed +
   getter Postfix，可见 Def 用中文 `DefInjected/`；「无边世界」新增 `hideEmptyMapGroups`（默认开、受总开关门控），
   只保留家园（当前空图也隐藏，Borderless 口径）；焦点跟随只在两张**都有效**的图之间切换
-  （点进空图看东西不会被自动拽回）；另补镜头移动时的邻圈周期唤醒、靠近接缝 ≥12 格时的对端预热（Borderless 的
+  （点进空图看东西不会被自动拽回）；无效图成为当前图时**不扩大镜头活动范围**（用户定案：
+  范围严格只按有效图，镜头夹在最近有效图，避免露出未加载边缘）；另补镜头移动时的邻圈周期唤醒、靠近接缝 ≥12 格时的对端预热（Borderless 的
   EnsureRingAwake / PrewarmApproach）。语言文件与新 DLL 已换好，待桌面游戏重启后实机复验。
 - **本机不能开第二个 Anode 座位**（`D:\Program\Anode\docs\DEVELOPMENT-TESTING.md`：一个 Windows
   会话只有一个 child session；dev 通道与 main 互斥；只有另一台机器/VM 能同时跑两个座位）。
