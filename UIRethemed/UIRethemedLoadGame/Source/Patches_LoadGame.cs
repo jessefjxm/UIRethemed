@@ -128,6 +128,7 @@ internal static class Patch_DialogFileList_DoWindowContents
                 // After RimSaves, still inside the group/matrix: the scroll bar's black strip
                 // otherwise covers the plate's two right rounded corners.
                 LoadGameLayout.DrawListBorder();
+                LoadGameLayout.DrawInfoBorder();
             }
             catch (Exception ex)
             {

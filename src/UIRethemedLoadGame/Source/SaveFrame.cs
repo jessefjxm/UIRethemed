@@ -100,14 +100,12 @@ internal static class LoadGameLayout
         MovingLabel = false;
     }
 
-    /// <summary>The list plate: exactly the scroll view, so no empty plate hangs under the last row.</summary>
+    /// <summary>The list plate: the player's JSON box, bottom 652 (the info panel's bottom).</summary>
     public static Rect ListRect()
     {
-        // RimSaves: list starts at y 70, its height is inRect.height - bottomAreaHeight - 70. The
-        // rect it receives is 45 px taller than the height it uses internally.
-        float internalHeight = Content.height - 45f;
-        float rowsHeight = internalHeight - 24f - 70f;
-        return new Rect(340f, 70f, Content.width - 340f, rowsHeight);
+        float windowBottom = ContentTop + 230f + (400f - 24f);
+        float localBottom = windowBottom - ContentTop;
+        return new Rect(340f, 70f, Content.width - 340f, localBottom - 70f);
     }
 
     /// <summary>
@@ -123,7 +121,33 @@ internal static class LoadGameLayout
 
     public static void DrawListBorder()
     {
-        Rounded.Border(ListRect(), SeriesUi.PanelEdge);
+        MaskCorners(ListRect(), Color.Lerp(Theme.BG, Theme.BGLight, 0.12f), SeriesUi.PanelEdge);
+    }
+
+    /// <summary>The info column's outline, redrawn after RimSaves' scroll bar covered its right corners.</summary>
+    public static void DrawInfoBorder()
+    {
+        MaskCorners(new Rect(0f, 230f, 335f, 400f - 24f),
+            new Color(1f, 1f, 1f, 0.05f), new Color(0.55f, 0.58f, 0.6f, 0.55f));
+    }
+
+    /// <summary>
+    /// Redraws a panel's four corners after RimSaves: the scroll bar paints a black strip over the
+    /// right edge and both right rounded corners. Each corner square is cleared to the window colour,
+    /// the panel fill is put back with only that corner rounded, and the full outline is drawn last.
+    /// </summary>
+    private static void MaskCorners(Rect panel, Color fill, Color edge)
+    {
+        const float r = 8f;
+        Rounded.Fill(new Rect(panel.x, panel.y, r * 2f, r * 2f), Theme.BG, Corners.None);
+        Rounded.Fill(new Rect(panel.xMax - r * 2f, panel.y, r * 2f, r * 2f), Theme.BG, Corners.None);
+        Rounded.Fill(new Rect(panel.x, panel.yMax - r * 2f, r * 2f, r * 2f), Theme.BG, Corners.None);
+        Rounded.Fill(new Rect(panel.xMax - r * 2f, panel.yMax - r * 2f, r * 2f, r * 2f), Theme.BG, Corners.None);
+        Rounded.Fill(new Rect(panel.x, panel.y, r * 2f, r * 2f), fill, Corners.TopLeft);
+        Rounded.Fill(new Rect(panel.xMax - r * 2f, panel.y, r * 2f, r * 2f), fill, Corners.TopRight);
+        Rounded.Fill(new Rect(panel.x, panel.yMax - r * 2f, r * 2f, r * 2f), fill, Corners.BottomLeft);
+        Rounded.Fill(new Rect(panel.xMax - r * 2f, panel.yMax - r * 2f, r * 2f, r * 2f), fill, Corners.BottomRight);
+        Rounded.Border(panel, edge);
     }
 
     /// <summary>
