@@ -217,7 +217,11 @@ internal static class AssignTab
             Theme.HighlightBlue, count > 0,
             "UIRethemedAssign_Colonists".Translate().ToString(),
             "UIRethemedAssign_ColonistsTip".Translate().ToString()));
-        CoreWidgets.SummaryStrip(room, stats);
+        // 24 px is the header buttons' own height (Core's HeaderButtons draws the gear and the close
+        // button 24x24, centred on the title bar). Handing the strip the full 40 px bar height made
+        // its pill read as a taller control than the two buttons beside it (user report, 2026-12-03).
+        Rect strip = new Rect(room.x, Mathf.Round(room.center.y - 12f), room.width, 24f);
+        CoreWidgets.SummaryStrip(strip, stats);
     }
 
     private static void DrawToolbar(Rect rect)
