@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using HarmonyLib;
 using RimWorld;
 using UIRethemed.Core;
@@ -38,9 +39,8 @@ internal static class Patch_DialogFileList_DoWindowContents
             if (Foreign(__instance))
             {
                 // RimSaves paints the whole dialog itself from its own corner and ignores the x/y of
-                // the rect it is handed, so it used to run flush into the window frame with no title
-                // bar and its foot outside the band. The theme pushes its drawing into the content
-                // area with a group, and hands it a rect that stops above the foot.
+                // the rect it is handed, so the theme pushes its drawing into the content area with a
+                // group and hands it the room below the title bar and above the foot row.
                 LoadGameTab.Shell(window, title, () => __instance.Close());
                 GUI.BeginGroup(new Rect(0f, 0f, UI.screenWidth, UI.screenHeight));
                 GUI.matrix = Matrix4x4.TRS(new Vector3(8f, 46f, 0f), Quaternion.identity, Vector3.one);
@@ -50,14 +50,17 @@ internal static class Patch_DialogFileList_DoWindowContents
                 // drawn in - anchoring the band and the chip to it put them past the window's edge.
                 footerRect = window;
                 footerClose = () => __instance.Close();
-                // RimSaves lays its own panels out from the bottom, so it keeps the full height below
-                // the title bar: shrinking it pulled its folder button up on top of the info text. The
-                // theme's foot is then drawn without a band, or it would cover that button.
-                // Full height: RimSaves derives its bottom area (the name field / save / cancel row)
-                // from this rect, and the info panel is what is left between the preview and that row.
-                // Handing it 56 px less squeezed the info panel to about 85 px, so the preview text
-                // ran out of the panel and over the buttons below it.
-                inRect = new Rect(0f, 0f, window.width - 16f, window.height);
+                // RimSaves lays its own panels out from the bottom of this rect: it puts the list
+                // above `height - bottomAreaHeight - 70`, the info panel at a fixed 400 less
+                // bottomAreaHeight, and its own bottom row (open folder / status / settings) at
+                // `height + 15`. Handing it the full height put that row below the window, which is
+                // why the folder button disappeared and only the theme's Cancel chip was left
+                // floating over the list. The rect now ends above the foot row and the info panel is
+                // shortened by the same amount, so the folder/status/settings row lands inside the
+                // window again (the Cancel chip sits over the settings gear, which the title bar's
+                // own gear replaces).
+                inRect = new Rect(0f, 0f, window.width - 16f, window.height - 46f - 60f);
+                ReserveRimSavesFooter(__instance, 40f);
                 bandless = true;
             }
             else
@@ -78,6 +81,18 @@ internal static class Patch_DialogFileList_DoWindowContents
     }
 
     private static bool? rimSaves;
+
+    private static FieldInfo bottomAreaHeight;
+
+    /// <summary>
+    /// RimSaves reads this field for the info panel's height and for where the list stops, so the
+    /// theme sets it to the room its own foot row needs. Null when RimSaves is not installed.
+    /// </summary>
+    private static void ReserveRimSavesFooter(Dialog_FileList instance, float reserved)
+    {
+        bottomAreaHeight ??= AccessTools.Field(typeof(Dialog_FileList), "bottomAreaHeight");
+        bottomAreaHeight?.SetValue(instance, reserved);
+    }
 
     /// <summary>
     /// Whether RimSaves draws this dialog. It does not add a subclass for that - it patches
@@ -134,10 +149,11 @@ internal static class Patch_Window_Margin
 {
     private static void Postfix(Window __instance, ref float __result)
     {
-        // Only the game's own dialog is drawn at the whole window rect; RimSaves draws from the
-        // window's corner, so it keeps the margin that gives its content room from the frame.
-        if (__instance is Dialog_FileList list && LoadGameTab.Themed(list) &&
-            !Patch_DialogFileList_DoWindowContents.Foreign(list))
+        // The theme's window surface fills the whole window, so the game's 18 px margin would leave
+        // a stripe of the map around it. RimSaves used to be excluded here, which also made the rect
+        // it was handed 36 px smaller in both directions - that is the extra inset the old footer
+        // arithmetic did not account for.
+        if (__instance is Dialog_FileList list && LoadGameTab.Themed(list))
         {
             __result = 0f;
         }

@@ -291,6 +291,9 @@ internal static class Patch_ConfigureStartingPawns_DrawXenotypeEditorButton
 /// <summary>A second-level heading: icon, words and a hairline, on the panel colour.</summary>
 internal static class Headings
 {
+    /// <summary>Set while our own heading text draws, so the label patch lets it through.</summary>
+    internal static bool Drawing;
+
     public static void Secondary(Rect rect, string icon, string title)
     {
         // A band between the body and the panel colour: the pawn list sits on the window's black and
@@ -300,8 +303,17 @@ internal static class Headings
         GUI.color = Theme.TextDim;
         GUI.DrawTexture(new Rect(rect.x + 4f, rect.center.y - 8f, 16f, 16f), CoreWidgets.Icon(icon));
         GUI.color = old;
-        Theme.LabelTruncated(new Rect(rect.x + 26f, rect.y, rect.width - 30f, rect.height), title,
-            TextAnchor.MiddleLeft, Theme.TextBright);
+        bool wasDrawing = Drawing;
+        Drawing = true;
+        try
+        {
+            Theme.LabelTruncated(new Rect(rect.x + 26f, rect.y, rect.width - 30f, rect.height), title,
+                TextAnchor.MiddleLeft, Theme.TextBright);
+        }
+        finally
+        {
+            Drawing = wasDrawing;
+        }
         Rounded.Fill(new Rect(rect.x, rect.yMax - 1f, rect.width, 1f), Theme.HighlightGray);
     }
 }
@@ -318,7 +330,10 @@ internal static class Patch_Widgets_Label_String
 
     private static bool Prefix(Rect rect, string label)
     {
-        if (Busy || !NewColonyScope.On || label.NullOrEmpty())
+        // Headings.Secondary draws through Theme.LabelTruncated -> Widgets.Label, so the heading's
+        // own "Health" / "Relations" text must pass; only the page's separate vanilla label below it
+        // is swallowed.
+        if (Busy || Headings.Drawing || !NewColonyScope.On || label.NullOrEmpty())
         {
             return true;
         }
@@ -360,16 +375,10 @@ internal static class Patch_Widgets_Label_String
         {
             return true;
         }
-        Busy = true;
-        try
-        {
-            float y = rect.y + 2f;
-            Theme.SectionHeader(ref y, rect.x, rect.width, text);
-        }
-        finally
-        {
-            Busy = false;
-        }
+        // The right column's blocks draw the same second-level heading as the character card
+        // (icon + left-aligned title + hairline, CharacterPage.RightColumn), so the game's own
+        // centred "Health / Relations" line is dropped instead of restyled: keeping it painted a
+        // second, centred title over the block's title strip (user's "改不掉的居中标题" note).
         return false;
     }
 }
@@ -525,12 +534,11 @@ internal static class Patch_ConfigureStartingPawns_DrawPawnList
         try
         {
             // The column is a panel of its own, like the cards and blocks beside it: the layout puts
-            // it at (16, 52, 134) inside the window and it ends where the foot band begins. The page
-            // itself only hands a 140 px strip of the window body, so the rect is replaced instead of
-            // inset; the heading and the cards then draw on the panel.
+            // it at (16, 52, 134) inside the window and it ends on the same line as the team skill
+            // panel (14 px of black above the foot band), so the two bottom edges read as one row.
             Rect window = NewColonyTab.LastWindow;
             float height = window.height > 200f ? window.height : rect.height + 40f;
-            Rect panel = new Rect(16f, 52f, 134f, height - 52f - SeriesUi.FooterBarHeight - 10f);
+            Rect panel = new Rect(16f, 52f, 134f, height - 52f - SeriesUi.FooterBarHeight - 14f);
             SeriesUi.Panel(panel, 6f);
             rect = panel;
         }

@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>UI Rethemed · 存档/读档 布局工作台</title>
+<style>
+  :root{
+    --bg:#15191d; --panel:#2f3337; --edge:#6a6d70; --head:#24282c;
+    --text:#e6e6e6; --dim:#9aa0a6; --green:#2cac41; --red:#c96a6a; --yellow:#c9b458;
+    --blue:#5a8fd8;
+  }
+  *{box-sizing:border-box; user-select:none;}
+  html,body{height:100%;}
+  body{margin:0;background:#0d1013;color:var(--text);font:13px "Segoe UI","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;}
+  header{height:48px;display:flex;align-items:center;gap:14px;padding:0 16px;background:#101418;border-bottom:1px solid #22292e;}
+  header h1{font-size:14px;font-weight:600;margin:0;color:#dfe3e6;}
+  header .hint{color:#8b9298;font-size:12px;}
+  header .spacer{flex:1;}
+  button{background:#22282d;color:#dfe3e6;border:1px solid #3a4248;border-radius:6px;padding:6px 12px;font:12px inherit;cursor:pointer;}
+  button:hover{background:#2a3238;border-color:#4a545b;}
+  button.primary{background:#2cac41;border-color:#37c24e;color:#0c140d;font-weight:600;}
+  button.primary:hover{background:#33bd4a;}
+  label.chk{display:flex;align-items:center;gap:6px;color:#9aa0a6;font-size:12px;cursor:pointer;}
+  select{background:#22282d;color:#dfe3e6;border:1px solid #3a4248;border-radius:6px;padding:5px 8px;font:12px inherit;}
+  #main{flex:1;min-height:0;display:flex;}
+  #stage{flex:1;min-width:0;overflow:auto;padding:24px;display:flex;justify-content:center;align-items:flex-start;}
+  #holder{flex:0 0 auto;}
+  #win{position:relative;width:1036px;height:700px;background:var(--bg);border:1px solid var(--edge);border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.55);flex:0 0 auto;}
+  #win::before{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.02);}
+  .titlebar{position:absolute;left:0;top:0;right:0;height:40px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid rgba(44,172,65,.55);}
+  .titlebar .t{font-size:15px;font-weight:600;}
+  .titlebar .sp{flex:1;}
+  .titlebar .furn{width:26px;height:24px;border:1px solid #3a4248;border-radius:5px;background:#1a1e22;display:flex;align-items:center;justify-content:center;opacity:.8;}
+  .titlebar .furn img{width:14px;height:14px;filter:grayscale(1) brightness(1.6);}
+  .comp{position:absolute;border-radius:6px;}
+  .comp.sel{outline:1px dashed #4fc3f7;outline-offset:2px;}
+  .comp .tag{position:absolute;left:4px;top:-18px;font-size:11px;color:#4fc3f7;background:#0b1519;padding:1px 5px;border-radius:3px;opacity:0;pointer-events:none;white-space:nowrap;}
+  .comp.sel .tag,.comp:hover .tag{opacity:1;}
+  .resize{position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;background:#4fc3f7;border:1px solid #0b1519;border-radius:3px;cursor:nwse-resize;opacity:0;}
+  .comp.sel .resize,.comp:hover .resize{opacity:.9;}
+  .panel{background:var(--panel);border:1px solid #5b6065;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;width:100%;height:100%;}
+  .head{height:30px;background:var(--head);display:flex;align-items:center;gap:6px;padding:0 6px;font-size:13px;color:#e9ecef;flex:0 0 auto;position:relative;}
+  .head img{width:16px;height:16px;filter:grayscale(1) brightness(1.6);}
+  .head .line{position:absolute;left:0;right:0;bottom:0;height:1px;background:#8a8d90;}
+  .body{flex:1;min-height:0;padding:8px;overflow:hidden;}
+  /* preview */
+  .preview{width:100%;height:100%;border:1px solid #5b6065;border-radius:5px;overflow:hidden;position:relative;
+    background:linear-gradient(160deg,#4f6f7f 0%,#8a6d4a 38%,#c9b36a 62%,#3c4b3a 100%);}
+  .preview .noimg{position:absolute;inset:auto 0 26px 0;text-align:center;font-weight:700;font-size:17px;color:#f2f4f5;text-shadow:0 1px 4px #000;letter-spacing:.5px;}
+  .preview .sub{position:absolute;inset:auto 0 10px 0;text-align:center;font-size:11px;color:#e8ecef;text-shadow:0 1px 3px #000;}
+  .preview .corner{position:absolute;right:6px;top:6px;font-size:10px;color:#e8ecef;background:rgba(0,0,0,.35);padding:1px 5px;border-radius:3px;}
+  /* info rows */
+  .mrow{font-size:12px;line-height:1.55;color:#cdd2d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mrow b{color:#e6e6e6;font-weight:500;}
+  /* search + folder */
+  .searchbar{display:flex;align-items:center;height:100%;gap:4px;}
+  .searchbar .ico{width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:#23282d;border:1px solid #4a5157;border-radius:5px;flex:0 0 auto;}
+  .searchbar .ico img{width:16px;height:16px;filter:grayscale(1) brightness(1.7);}
+  .searchbar .field{flex:1;height:32px;background:#1b2024;border:1px solid #4a5157;border-radius:4px;}
+  .folderrow{display:flex;align-items:center;height:100%;gap:4px;}
+  .folderrow .dd{height:32px;flex:1;background:#23282d;border:1px solid #8a8d90;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:#dfe3e6;}
+  .folderrow .dd img{width:12px;height:12px;filter:grayscale(1) brightness(1.6);}
+  .folderrow .iconbtn{width:32px;height:32px;background:#23282d;border:1px solid #8a8d90;border-radius:4px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .folderrow .iconbtn img{width:16px;height:16px;filter:grayscale(1) brightness(1.7);}
+  .folderrow .iconbtn.danger{border-color:#b45b5b;}
+  .folderrow .iconbtn.danger img{filter:sepia(1) saturate(6) hue-rotate(-25deg) brightness(1.1);}
+  .folderrow .iconbtn.ok{border-color:#37c24e;}
+  .folderrow .iconbtn.ok img{filter:sepia(1) saturate(5) hue-rotate(65deg) brightness(1.1);}
+  .folderrow .iconbtn.add{border-color:#37c24e;}
+  .folderrow .iconbtn.add img{filter:sepia(1) saturate(5) hue-rotate(65deg) brightness(1.1);}
+  /* save list */
+  .savewrap{width:100%;height:100%;overflow:hidden;position:relative;border:1px solid #333a40;border-radius:5px;background:#181c20;}
+  .saverow{height:40px;display:flex;align-items:center;gap:6px;padding:0 6px 0 8px;border-bottom:1px solid rgba(255,255,255,.035);}
+  .saverow:nth-child(even){background:rgba(255,255,255,.045);}
+  .saverow.sel{background:#202a22;border:1px solid #2cac41;border-radius:3px;margin:0 2px;height:40px;}
+  .saverow .nm{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;}
+  .saverow .nm b{font-size:12px;color:#dfe3e6;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .saverow .nm small{font-size:10px;color:#7f8a93;}
+  .saverow .dt{width:104px;text-align:right;font-size:10px;color:#8f979e;line-height:1.25;flex:0 0 auto;}
+  .saverow .dt small{display:block;color:#6f7a82;}
+  .saverow .load{width:100px;height:30px;border:1px solid #8a8d90;border-radius:4px;background:#23282d;display:flex;align-items:center;justify-content:center;font-size:12px;color:#dfe3e6;flex:0 0 auto;}
+  .saverow .ic{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:4px;flex:0 0 auto;}
+  .saverow .ic img{width:16px;height:16px;filter:grayscale(1) brightness(1.6);}
+  .saverow .ic.up img{filter:sepia(1) saturate(6) hue-rotate(165deg) brightness(1.1);}
+  .saverow .ic.del img{filter:sepia(1) saturate(6) hue-rotate(-25deg) brightness(1.05);}
+  .savewrap .scroll{position:absolute;right:2px;top:4px;bottom:4px;width:6px;border-radius:3px;background:#0e1114;}
+  .savewrap .scroll i{display:block;width:100%;height:38%;border-radius:3px;background:#4a5157;}
+  /* save name row */
+  .textfield{width:100%;height:100%;background:#1b2024;border:1px solid #8a8d90;border-radius:4px;color:#e6e6e6;font:13px "Segoe UI","Microsoft YaHei",sans-serif;padding:0 10px;display:flex;align-items:center;}
+  .textfield.active{border-color:#37c24e;box-shadow:0 0 0 1px rgba(55,194,78,.25);}
+  .btn{height:100%;border:1px solid #8a8d90;border-radius:4px;background:#23282d;display:flex;align-items:center;justify-content:center;font-size:13px;color:#e2e6e9;padding:0 14px;}
+  .btn.primary{background:var(--green);border-color:#37c24e;color:#0c140d;font-weight:600;}
+  /* footer */
+  .foot{width:100%;height:100%;display:flex;align-items:center;gap:8px;padding:0 4px;border-radius:0 0 6px 6px;}
+  .foot .folderbtn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid #8a8d90;border-radius:4px;background:#23282d;flex:0 0 auto;}
+  .foot .folderbtn img{width:16px;height:16px;filter:sepia(1) saturate(5) hue-rotate(45deg) brightness(1.15);}
+  .foot .status{flex:1;text-align:center;font-size:11px;color:#8f979e;}
+  .foot .cancel{width:150px;height:38px;flex:0 0 auto;}
+  /* side */
+  #side{width:300px;flex:0 0 auto;background:#101418;border-left:1px solid #22292e;padding:12px;display:flex;flex-direction:column;gap:8px;}
+  #side.hidden{display:none;}
+  #side h2{font-size:12px;color:#8b9298;margin:0;font-weight:500;}
+  #json{flex:1;width:100%;background:#0b0e11;color:#a8d5b0;border:1px solid #22292e;border-radius:6px;padding:8px;font:11px/1.5 Consolas,monospace;resize:none;}
+  .rectlist{font:11px/1.6 Consolas,monospace;color:#8b9298;max-height:210px;overflow:auto;}
+  .rectlist b{color:#cfd3d6;font-weight:500;}
+</style>
+</head>
+<body>
+<header>
+  <h1>存档 / 读档 · 布局工作台</h1>
+  <span class="hint">画布 = RimSaves 实机窗口 1036×700，100% 即 1:1；拖动移动、右下角缩放、Shift 微调、调完复制 JSON</span>
+  <span class="spacer"></span>
+  <label class="chk"><input type="checkbox" id="snap" checked> 吸附 4px</label>
+  <select id="mode" title="载入 / 保存">
+    <option value="load" selected>载入对话框</option>
+    <option value="save">保存对话框</option>
+  </select>
+  <select id="zoom" title="预览缩放">
+    <option value="1" selected>100%（与游戏同尺寸）</option>
+    <option value="0.75">75%</option>
+    <option value="0.5">50%</option>
+    <option value="fit">适配窗口</option>
+  </select>
+  <button id="reset">重置</button>
+  <button id="toggleSide">组件/JSON</button>
+  <button class="primary" id="copy">复制 JSON</button>
+  <button id="download">下载 JSON</button>
+</header>
+
+<div id="main">
+<div id="stage">
+  <div id="holder"><div id="win">
+    <div class="titlebar"><span class="t" id="winTitle">载入</span><span class="sp"></span>
+      <span class="furn" title="模组设置"><img data-icon="gear"></span>
+      <span class="furn" title="关闭"><img data-icon="x"></span>
+    </div>
+    <!-- components injected here -->
+  </div></div>
+</div>
+
+<aside id="side">
+  <h2>组件（点击选中）</h2>
+  <div class="rectlist" id="rectlist"></div>
+  <h2>JSON（相对窗口左上角）</h2>
+  <textarea id="json" readonly></textarea>
+</aside>
+</div>
+
+<script>
+/* Small stroke icons, inlined so the page has no external files. */
+const SVG = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  undo: '<path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-7"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  check: '<path d="M4 12l5 5L20 6"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H10a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V10a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  save: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/>',
+  caret: '<path d="M6 9l6 6 6-6"/>'
+};
+function ico(name, color){
+  const d = SVG[name] || SVG.list;
+  const c = color || '#cfd3d6';
+  return 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + c +
+    '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>');
+}
+function iconImg(name, color){ return '<img src="' + ico(name, color) + '">'; }
+
+const DEFAULTS = [
+  { id:'preview',    name:'存档预览图',     x: 8,   y: 46,  w: 335, h: 220 },
+  { id:'meta',       name:'存档信息面板',   x: 8,   y: 276, w: 335, h: 360 },
+  { id:'search',     name:'搜索栏',         x: 348, y: 46,  w: 672, h: 32 },
+  { id:'folder',     name:'文件夹选择行',   x: 348, y: 82,  w: 672, h: 32 },
+  { id:'list',       name:'存档列表',       x: 348, y: 116, w: 680, h: 484 },
+  { id:'savefield',  name:'存档名输入框',   x: 13,  y: 605, w: 400, h: 35, saveOnly: true },
+  { id:'savebutton', name:'保存按钮',       x: 428, y: 605, w: 592, h: 35, saveOnly: true },
+  { id:'footer',     name:'底部按钮行',     x: 8,   y: 655, w: 1020, h: 40 },
+];
+const LAYER = { preview:10, meta:10, search:10, folder:10, list:10, savefield:35, savebutton:35, footer:40 };
+const META_LOAD_H = 360, META_SAVE_H = 310;
+
+const SAVES = [
+  ['Autosave-1','2026-12-02 21:06','1.7.5026',1],
+  ['下雪','2026-12-02 20:34','1.7.5026',0],
+  ['Autosave-5','2026-12-02 07:58','1.7.5026',0],
+  ['Autosave-4','2026-12-02 07:56','1.7.5026',0],
+  ['Autosave-3','2026-12-01 23:05','1.7.5021',0],
+  ['Autosave-2','2026-12-01 23:04','1.7.5021',0],
+  ['无名安息处4','2026-11-30 23:31','1.7.5021',0],
+  ['边角缺漏','2026-11-30 21:31','1.7.5021',0],
+];
+
+/* ---------- component markup ---------- */
+function panel(title, icon, bodyHtml, extraClass=''){
+  return `<div class="panel ${extraClass}" style="width:100%;height:100%;">
+    <div class="head"><img src="${ico(icon)}"><span>${title}</span><span class="line"></span></div>
+    <div class="body">${bodyHtml}</div></div>`;
+}
+
+function markup(id){
+  switch(id){
+    case 'preview':
+      return `<div class="preview"><span class="corner">NO PREVIEW</span>
+        <div class="noimg">NO PREVIEW AVAILABLE</div>
+        <div class="sub">选中存档后显示截图 · 点击放大</div></div>`;
+    case 'meta':
+      // RimSaves draws the info column as one flat highlight panel without a title strip, so the
+      // workbench does not add one either: the component's rect is the panel the game draws.
+      return `<div class="panel" style="width:100%;height:100%;"><div class="body" style="padding:8px 10px;">
+         <div class="mrow" style="color:#39d353;font-weight:600;margin-bottom:6px;">存档大小： 107.9MB</div>
+         <div class="mrow">种子： <b>贸易同盟会</b></div>
+         <div class="mrow">剧本： <b>迫降</b></div>
+         <div class="mrow">派系： <b>希哈埃伦</b></div>
+         <div class="mrow">叙述者： <b>「经典」卡桑德拉</b></div>
+         <div class="mrow">游戏内日期： <b>5500年 赫象 第6天</b></div>
+         <div class="mrow">难度： <b>荒野求生</b></div>
+         <div class="mrow">模组数量： <b>117</b></div>
+         <div class="mrow">殖民地数量： <b>1</b></div>
+         <div class="mrow">殖民者数量： <b>2</b></div>
+         <div class="mrow">总游戏时间： <b>0日 0时 25分 10秒</b></div></div></div>`;
+    case 'search':
+      return `<div class="searchbar"><span class="ico">${iconImg('search')}</span><span class="field"></span></div>`;
+    case 'folder':
+      return `<div class="folderrow"><span class="dd">Default</span>
+        <span class="iconbtn">${iconImg('caret')}</span>
+        <span class="iconbtn add">${iconImg('plus','#57d06b')}</span>
+        <span class="iconbtn">${iconImg('list')}</span>
+        <span class="iconbtn">${iconImg('undo')}</span>
+        <span class="iconbtn danger">${iconImg('x','#e06a6a')}</span>
+        <span class="iconbtn ok">${iconImg('check','#57d06b')}</span></div>`;
+    case 'list':
+      return `<div class="savewrap">` + SAVES.map(([n,d,v,sel],i)=>
+        `<div class="saverow ${sel?'sel':''}">
+           <div class="nm"><b>${n}</b></div>
+           <div class="dt">${d}<small>${v}</small></div>
+           <span class="load">载入</span>
+           <span class="ic">${iconImg('gear')}</span>
+           <span class="ic up">${iconImg('up','#5a9ee8')}</span>
+           <span class="ic del">${iconImg('x','#e06a6a')}</span>
+         </div>`).join('') + `<div class="scroll"><i></i></div></div>`;
+    case 'savefield':
+      return `<div class="textfield active">新移民1</div>`;
+    case 'savebutton':
+      return `<div class="btn primary">保存</div>`;
+    case 'footer':
+      return `<div class="foot"><span class="folderbtn">${iconImg('folder','#d9b44a')}</span>
+        <span class="status">0 个存档</span><span class="btn cancel">取消</span></div>`;
+  }
+  return '';
+}
+
+const state = { comps: {}, sel: null };
+
+function load(){
+  const saved = localStorage.getItem('uir-save-layout-v1');
+  let rects = null;
+  if (saved){ try { rects = JSON.parse(saved); } catch(e){} }
+  for (const d of DEFAULTS){
+    const r = rects && rects[d.id] ? rects[d.id] : [d.x,d.y,d.w,d.h];
+    state.comps[d.id] = { ...d, x:r[0], y:r[1], w:r[2], h:r[3] };
+  }
+  // The save-only row defaults to hidden; it is a separate dialog state, not part of the load layout.
+  if (localStorage.getItem('uir-save-layout-mode') !== 'save'){
+    state.comps.savefield.visible = false;
+    state.comps.savebutton.visible = false;
+  }
+}
+function save(){
+  localStorage.setItem('uir-save-layout-v1', JSON.stringify(rects()));
+  localStorage.setItem('uir-save-layout-mode', document.getElementById('mode').value);
+}
+function rects(){ const o={}; for (const k in state.comps){ const c=state.comps[k]; o[k]=[c.x,c.y,c.w,c.h]; } return o; }
+
+function build(){
+  const win = document.getElementById('win');
+  for (const d of DEFAULTS){
+    const el = document.createElement('div');
+    el.className = 'comp';
+    el.dataset.id = d.id;
+    el.innerHTML = `<span class="tag">${d.name}</span>` + markup(d.id) + `<span class="resize"></span>`;
+    el.style.zIndex = LAYER[d.id] || 1;
+    win.appendChild(el);
+    state.comps[d.id].el = el;
+  }
+  applyAll();
+}
+
+function apply(c){
+  const el = c.el;
+  el.style.left = c.x+'px'; el.style.top = c.y+'px';
+  el.style.width = c.w+'px'; el.style.height = c.h+'px';
+  el.style.display = c.visible === false ? 'none' : '';
+}
+
+function applyAll(){ for (const k in state.comps) apply(state.comps[k]); renderJson(); }
+
+function renderJson(){
+  const o = rects();
+  const lines = Object.keys(o).map(k=>`  "${k}": [${o[k].join(', ')}]`);
+  document.getElementById('json').value = `{\n${lines.join(',\n')}\n}`;
+  const rl = document.getElementById('rectlist');
+  rl.innerHTML = DEFAULTS.map(d=>{
+    const r = o[d.id];
+    const hidden = state.comps[d.id].visible === false ? ' <span style="opacity:.5">(隐藏)</span>' : '';
+    return `<div><b>${d.name}</b> ${r[0]},${r[1]} · ${r[2]}×${r[3]}${hidden}</div>`;
+  }).join('');
+  save();
+}
+
+/* ---------- interaction ---------- */
+function select(c){
+  if (state.sel) state.sel.el.classList.remove('sel');
+  state.sel = c;
+  c.el.classList.add('sel');
+}
+
+let scale = 1;
+function fit(){
+  const stage = document.getElementById('stage');
+  const win = document.getElementById('win');
+  const holder = document.getElementById('holder');
+  const mode = document.getElementById('zoom').value;
+  const avail = stage.clientWidth - 48;
+  if (mode === 'fit') {
+    scale = Math.min(1, avail / 1036);
+  } else {
+    scale = parseFloat(mode) || 1;
+  }
+  win.style.transformOrigin = 'top left';
+  win.style.transform = `scale(${scale})`;
+  holder.style.width  = (1036 * scale) + 'px';
+  holder.style.height = (700  * scale) + 'px';
+}
+window.addEventListener('resize', fit);
+
+let drag = null;
+document.addEventListener('pointerdown', e=>{
+  const el = e.target.closest('.comp');
+  if (!el) return;
+  const c = state.comps[el.dataset.id];
+  select(c);
+  const isResize = e.target.classList.contains('resize');
+  drag = { c, mode: isResize?'resize':'move', sx:e.clientX, sy:e.clientY, ox:c.x, oy:c.y, ow:c.w, oh:c.h };
+  e.preventDefault();
+});
+document.addEventListener('pointermove', e=>{
+  if (!drag) return;
+  const snap = document.getElementById('snap').checked && !e.shiftKey ? 4 : 1;
+  const dx = Math.round(((e.clientX-drag.sx)/scale)/snap)*snap;
+  const dy = Math.round(((e.clientY-drag.sy)/scale)/snap)*snap;
+  const c = drag.c;
+  if (drag.mode==='move'){
+    c.x = drag.ox + dx; c.y = drag.oy + dy;
+    c.x = Math.max(-40, Math.min(1036-40, c.x));
+    c.y = Math.max(44, Math.min(700-24, c.y));
+  } else {
+    c.w = Math.max(60, drag.ow + dx);
+    c.h = Math.max(24, drag.oh + dy);
+  }
+  apply(c); renderJson();
+});
+document.addEventListener('pointerup', ()=>{ drag = null; });
+
+function setMode(){
+  const save = document.getElementById('mode').value === 'save';
+  document.getElementById('winTitle').textContent = save ? '保存' : '载入';
+  const f = state.comps.savefield, b = state.comps.savebutton, m = state.comps.meta;
+  f.visible = save; b.visible = save;
+  m.h = save ? META_SAVE_H : META_LOAD_H;
+  apply(f); apply(b); apply(m); renderJson();
+}
+
+document.getElementById('reset').onclick = ()=>{
+  localStorage.removeItem('uir-save-layout-v1');
+  localStorage.removeItem('uir-save-layout-mode');
+  location.reload();
+};
+document.getElementById('copy').onclick = async ()=>{
+  const txt = document.getElementById('json').value;
+  try { await navigator.clipboard.writeText(txt); document.getElementById('copy').textContent='已复制'; }
+  catch(e){ document.getElementById('json').select(); document.execCommand('copy'); document.getElementById('copy').textContent='已复制'; }
+  setTimeout(()=>document.getElementById('copy').textContent='复制 JSON', 1200);
+};
+document.getElementById('download').onclick = ()=>{
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([document.getElementById('json').value], {type:'application/json'}));
+  a.download = 'save-layout.json';
+  a.click();
+};
+document.getElementById('toggleSide').onclick = ()=>{ document.getElementById('side').classList.toggle('hidden'); setTimeout(fit, 0); };
+
+load(); build(); fit();
+document.getElementById('zoom').addEventListener('change', fit);
+document.getElementById('mode').addEventListener('change', setMode);
+// Fill the injected title-bar icons now that the markup is in the DOM.
+document.querySelectorAll('[data-icon]').forEach(img=>{ img.src = ico(img.dataset.icon); });
+const savedMode = localStorage.getItem('uir-save-layout-mode');
+if (savedMode === 'save') document.getElementById('mode').value = 'save';
+setMode();
+</script>
+</body>
+</html>

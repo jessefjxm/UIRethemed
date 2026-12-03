@@ -156,11 +156,13 @@ internal static class CharacterPanel
         float y = rect.y;
         if (pawn.story?.Childhood != null)
         {
-            y = BackgroundRow(rect, y, "baby", "Childhood".Translate().ToString(), pawn.story.Childhood.TitleCapFor(pawn.gender));
+            y = BackgroundRow(rect, y, "baby", "Childhood".Translate().ToString(),
+                pawn.story.Childhood.TitleCapFor(pawn.gender), pawn, pawn.story.Childhood);
         }
         if (pawn.story?.Adulthood != null)
         {
-            y = BackgroundRow(rect, y, "user", "Adulthood".Translate().ToString(), pawn.story.Adulthood.TitleCapFor(pawn.gender));
+            y = BackgroundRow(rect, y, "user", "Adulthood".Translate().ToString(),
+                pawn.story.Adulthood.TitleCapFor(pawn.gender), pawn, pawn.story.Adulthood);
         }
         List<string> disabled = DisabledWork(pawn, 4);
         if (disabled.Count > 0)
@@ -187,14 +189,23 @@ internal static class CharacterPanel
         }
     }
 
-    private static float BackgroundRow(Rect rect, float y, string icon, string caption, string value)
+    private static float BackgroundRow(Rect rect, float y, string icon, string caption, string value, Pawn pawn,
+        BackstoryDef backstory)
     {
         Color old = GUI.color;
         GUI.color = Theme.TextDim;
         GUI.DrawTexture(new Rect(rect.x, y + 3f, 16f, 16f), CoreWidgets.Icon(icon));
         GUI.color = old;
+        Rect row = new Rect(rect.x, y, rect.width, 24f);
         Theme.LabelTruncated(new Rect(rect.x + 24f, y, rect.width - 24f, 22f), caption + "  " + value,
             TextAnchor.MiddleLeft, Theme.TextSilver);
+        // The vanilla card shows the full backstory on hover; the theme's rows keep that, or the
+        // block is only a pair of titles (the player's "鼠标悬浮应显示背景故事的详细信息" note).
+        if (backstory != null)
+        {
+            TooltipHandler.TipRegion(row, new TipSignal(() => backstory.FullDescriptionFor(pawn).Resolve(),
+                backstory.shortHash * 7919));
+        }
         return y + 26f;
     }
 
@@ -238,8 +249,10 @@ internal static class CharacterPanel
             Theme.LabelTruncated(chip.ContractedBy(6f), label, TextAnchor.MiddleCenter, Theme.TextBright);
             if (Mouse.IsOver(chip))
             {
+                Trait hovered = trait;
                 TooltipHandler.TipRegion(chip, new TipSignal(
-                    label.Colorize(ColoredText.TipSectionTitleColor) + "\n\n" + trait.def.description,
+                    () => hovered.LabelCap.Colorize(ColoredText.TipSectionTitleColor) + "\n\n" +
+                          hovered.TipString(pawn),
                     trait.def.shortHash * 7919));
             }
             x += width + 6f;
@@ -574,7 +587,10 @@ internal static class CharacterPage
             const float TeamHeight = 104f;
             float cardX = Inset + ListWidth + Gutter;
             float rightX = cardX + CardWidth + Gutter;
-            float rightW = w - Inset - rightX;
+            // The window rect includes its 6 px frame, and the page's content is drawn inside it:
+            // measuring the right margin from the rect left the health block four pixels off the
+            // frame instead of sixteen.
+            float rightW = w - (Inset + 6f) - rightX;
             float teamBottom = h - SeriesUi.FooterBarHeight - 14f;
             float cardBottom = teamBottom - TeamHeight - Gutter;
             if (rightW < 180f || cardBottom - Top < 260f)
@@ -639,13 +655,21 @@ internal static class CharacterPage
             relationBlock = relationRect;
         }
         // The bodies are worked out before anything is drawn so one block never paints over another.
-        Rect relationBody = relations ? Block(relationBlock, "chats", "Relations".Translate().ToString()) : default(Rect);
+        Rect relationBody = Block(relationBlock, "chats", "Relations".Translate().ToString());
         Rect thingsBody = hasThings ? Block(thingsBlock, "archive", "Possessions".Translate().ToString()) : default(Rect);
 
         HealthCardUtility.DrawHediffListing(healthBody, pawn, showBloodLoss: true);
         if (relations)
         {
             SocialCardUtility.DrawRelationsAndOpinions(relationBody, pawn);
+        }
+        else
+        {
+            // Keep the block's frame even when there is nobody to list: dropping it left a black
+            // hole the height of the relations card under Health (the player's layout expects a
+            // second block there).
+            Theme.LabelTruncated(relationBody, "UIRethemedNewColony_NoRelations".Translate().ToString(),
+                TextAnchor.MiddleCenter, Theme.TextDim);
         }
         if (hasThings)
         {
@@ -654,13 +678,20 @@ internal static class CharacterPage
     }
 
     /// <summary>
-    /// A block: the same lifted panel and title strip the card's own blocks use, so health and
-    /// relations look like the blocks beside them instead of bare headings on the window body.
+    /// A block: the same surface and the same second-level heading the character card uses at its
+    /// top (Headings.Secondary, not CoreWidgets.Panel's strip), so health and relations read as
+    /// siblings of the card instead of two more styles on the page. The game's own centred
+    /// "Health / Relations" labels are swallowed by the label patch, or they would paint a second
+    /// title over this one.
     /// </summary>
     private static Rect Block(Rect rect, string icon, string title)
     {
-        Rect body = CoreWidgets.Panel(rect, title, CoreWidgets.Icon(icon), out Rect bar, 0);
-        return new Rect(body.x + 8f, body.y + 6f, body.width - 16f, body.height - 10f);
+        SeriesUi.Surface(rect, Theme.BGLight, SeriesUi.PanelEdge);
+        Rect heading = new Rect(rect.x + 10f, rect.y + 6f, rect.width - 20f, 24f);
+        Headings.Secondary(heading, icon, title);
+        float bodyTop = heading.yMax + 8f;
+        return new Rect(rect.x + 10f, bodyTop, rect.width - 20f,
+            Mathf.Max(0f, rect.yMax - 14f - bodyTop));
     }
 
     private static void Things(Rect rect, List<ThingDefCount> items)

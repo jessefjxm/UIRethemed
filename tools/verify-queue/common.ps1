@@ -273,7 +273,34 @@ function Get-RimWorldProcessInfo {
     try {
         $rows = @(Get-CimInstance -ClassName Win32_Process -Filter "Name='RimWorld.exe'" -ErrorAction Stop)
     } catch {
-        return [pscustomobject]@{ Ok = $false; Error = $_.Exception.Message; Items = @() }
+        # Low-integrity agent shells cannot open the WMI service ("拒绝访问"),
+        # which used to block every prepare/gate forever. Get-Process needs no
+        # WMI: it gives pid/session but no command line, so the savedata folder
+        # is unknown and the callers stay conservative (any live RimWorld
+        # blocks the ticket that is not already bound to it).
+        $err = $null
+        $procs = @(Get-Process -Name RimWorld -ErrorAction SilentlyContinue -ErrorVariable err)
+        if ($procs.Count -eq 0) {
+            # No visible RimWorld at all. A seat-session instance may be
+            # invisible to this shell, so callers that can see the seat
+            # (Anode seat_processes) must still check it before launching.
+            return [pscustomobject]@{ Ok = $true; Error = $null; Items = @() }
+        }
+        $fallback = @()
+        foreach ($p in $procs) {
+            $sid = $null
+            try { $sid = [int]$p.SessionId } catch { $sid = $null }
+            $started = $null
+            try { $started = $p.StartTime } catch { $started = $null }
+            $fallback += [pscustomobject]@{
+                pid         = [int]$p.Id
+                sessionId   = $sid
+                started     = $started
+                commandLine = $null
+                savedata    = $null
+            }
+        }
+        return [pscustomobject]@{ Ok = $true; Error = $null; Items = @($fallback) }
     }
     $items = @()
     foreach ($r in $rows) {

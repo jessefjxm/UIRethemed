@@ -164,13 +164,18 @@ internal static class NewColonyTab
         LastWindow = rect;
         SeriesUi.Window(rect);
         Page page = window as Page;
-        if (page != null)
+        if (page != null && !(page is Page_ConfigureStartingPawns))
         {
             Rect main = PageMain(page, rect);
             if (main.width > 40f && main.height > 40f)
             {
                 // Two levels, like the author's own pages: the body is the dark surface and anything
                 // the page puts inside it (cards, blocks, lists) is the lighter panel on top.
+                //
+                // The character page is the exception: its cards and blocks are all pinned to the
+                // same grid, and a page-wide plate behind them only showed a border just above their
+                // tops, which read as the three panels pressing down on a panel of no meaning. There
+                // the window's own black is the body.
                 Rect surface = main.ExpandedBy(SeriesUi.Pad);
                 Rounded.Fill(surface, Theme.BG);
                 Rounded.Border(surface, Theme.HighlightGray);
@@ -263,6 +268,10 @@ internal static class NewColonyTab
         // Level in the window's own foot band. The page hands this method its inset main rect, and
         // measuring from that rect put the themed buttons sixteen pixels above the page's own ones.
         Rect win = LastWindow.width > 100f ? LastWindow : rect;
+        // The foot is its own band of the window's surface, with the same 14 px of black above it
+        // that the body panels leave: the chips then read as one row on a plate instead of floating
+        // on the window's black (the player's "按钮区应该是灰底" note).
+        SeriesUi.FooterBar(win);
         float y = win.yMax - SeriesUi.FooterBarHeight + (SeriesUi.FooterBarHeight - h) / 2f;
         Rect slot = new Rect(rect.x + pad, y, w, h);
         if (FootChip(slot, "Back".Translate().ToString()))
