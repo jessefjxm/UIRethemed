@@ -65,3 +65,12 @@ sha256sum <模组>/1.7/Assemblies/<模组>.dll      # 必须确认哈希变了
 
 Assign、Options、Scenario、MainMenu、NewColony、ModsConfig、LoadGame 七个页面均已完成并上架；
 Core 的 `SeriesUi.cs` 每个模组各带一份（不共享程序集，保持独立可装）。
+
+## 7. 作者系列里已经有的，别重复造
+
+- **`[LFS] UI Rethemed - Main Bar`（1.11.1）自带底栏读数**：日期、温度、风、时钟、速度/播放设置，
+  以及 **FPS 和 TPS**（`BarItems.Performance`，默认关）。打开方式：设置 → 底部栏 → 条目里勾「FPS 和 TPS」，
+  或配置里 `<barItems>Performance, Date, ...</barItems>`；显示成底栏一行 `66 FPS · 64 TPS`，颜色随健康度变。
+  2026-12-03 差点为此另写一个「FPS/TPS 显示器」附属 mod——先查这个开关。
+- 同一 mod 的 `cornerPanels` / `barItems` / `layout` 已经把按钮排序、分组、角标、名称都做成配置，
+  再想主题化底栏时优先用它的 Def/设置，别 patch 它的绘制。

@@ -68,7 +68,8 @@
 ## 2.2 UI 主题化系列（进行中，2026-11-30 起）
 
 - **新会话先读 `docs/`**：架构 `docs/design/ui-series-architecture.md`、家具规范 `docs/design/ui-series-style.md`、
-  踩坑 `docs/problems/harmony-imgui-pitfalls.md`、测试循环 `docs/workflow/seat-testing.md`。
+  踩坑 `docs/problems/harmony-imgui-pitfalls.md`、测试循环 `docs/workflow/seat-testing.md`、
+  仓库卫生 `docs/workflow/repo-hygiene.md`。
 - 交接文档不进仓库；一次性的过程记录留在会话或 `_attic/`。
 - 已完成：方案页 `UIRethemedAssign`、设置菜单 `UIRethemedOptions`、剧本编辑器 `UIRethemedScenario`、
   主菜单 `UIRethemedMainMenu`、新建殖民地 `UIRethemedNewColony`、MOD 配置 `UIRethemedModsConfig`、

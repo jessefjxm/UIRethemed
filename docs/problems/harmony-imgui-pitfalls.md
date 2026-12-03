@@ -13,7 +13,7 @@
 | 同一方法挂两个干同一件事的 prefix | 一个先跑、一个被跳过 | 合并成一个 |
 | 补丁目标是一个「前缀」 | RimSaves 的绘制方法 `DoWindowContents` 是嵌套编译器类，`AccessTools.Method(type,"DoWindowContents")` 返回 null | 从 `Harmony.GetPatchInfo(原方法).Prefixes` 里取 `PatchMethod` |
 | 给 RimSaves 的 prefix 挂 transpiler（late patch）**never fires** | 该 prefix 由 Harmony 的 wrapper 直接调用；wrapper 在第一次绘制时已经 JIT，晚挂的替换不会被已编译的调用点看见 | 不要在第一次绘制后再 patch 它。要改行为就改**输入 rect / 它读的字段**，或改它调用的更底层入口 |
-| patch `Widgets.BeginScrollView` 前缀不触发 | 该方法很薄，被 JIT **内联**进调用方；前缀永远不跑 | 改它**下面**的 `GUI.BeginScrollViewImpl`（Unity 侧、参数还是 rect），或在调用方改 rect |
+| 以为 `Widgets.BeginScrollView` 的前缀「不触发」 | **误判**（2026-12-03 复盘）：前缀其实会跑。当时看到日志里没有 `[UIRL-DBG]` 就下了结论，但 `Player.log` 被另一个游戏实例截断过，日志缺失不等于补丁没生效 | 判据换成**行为**：把读出参数写进界面/文件，或看几何结果（列表底、滚动条宽度）是否按预期变化。同一天的证据是读档列表被这个前缀钳到了 536、信息面板出现 6 px 细条 |
 
 ## IMGUI / 布局
 

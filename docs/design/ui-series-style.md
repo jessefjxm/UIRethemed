@@ -27,7 +27,7 @@
 | 列表行 | 高 26–40，隔行 4.5% 白；选中绿底 + 亮绿边；悬停 5% 白 |
 | 脚部 | 一条 58 px 的 `BGLight` 底栏 + 38 px 的 chip；无底栏时 chip 与内容同线 |
 | 滚动条 | **自己画 6 px 细条**（轨迹 `Lerp(BG,BGLight,0.55)`、thumb `HighlightGray`），不要沿用原版 16 px 黑条 |
-| 标题栏右侧读数 | `CoreWidgets.SummaryStrip(room, stats)`；**传进去的 rect 高度要等于标题栏按钮的 24 px 并垂直居中**，给整条 40 px 会画成比按钮高一截的胶囊（2026-12-03 修过，见 `problems/…`） |
+| 标题栏右侧读数 | `CoreWidgets.SummaryStrip(room, stats)`；**传进去的 rect 高度要等于标题栏按钮的 24 px 并垂直居中**，给整条 40 px 会画成比按钮高一截的胶囊（2026-12-03 修过：方案页的「X 名殖民者」就是这么高出来的） |
 
 ## 3. 版式
 

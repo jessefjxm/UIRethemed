@@ -5,7 +5,8 @@
 ## 1. 发布物
 
 - 内容目录 = `RimWorld\Mods\<模组>\`（`About/`、`Common/`、`1.7/Assemblies/`、`LoadFolders.xml`）。
-  **上传前清掉 `*.dll.locked.*`**（测试残留，会被一起上传）。
+  **上传前清掉 `*.dll.locked.*`**（测试残留，会被一起上传）。判据：脚本改动多的模组，装机目录里
+  会攒几十个 `*.locked.<时间戳>`；清掉后读档模组从 1.26 MB 降到 584 KB。
 - 预览图 = `UIRethemed/workshop/<模组>/Preview.png`（1280×720 游戏内截图，<1 MB）。
 - 说明 = `UIRethemed/workshop/<模组>/description-{en,zh}.txt`；`About.xml` 的 `<description>` 只放英文。
 
@@ -39,5 +40,6 @@ cd tools/steam-upload/bin/Release/net10.0
 
 - `https://steamcommunity.com/sharedfiles/filedetails/?id=<id>&l=english` / `&l=schinese`：
   标题、说明、文件大小、更新日期。
-- `.../changelog/<id>`：最新一条改动说明是不是这次写的。
+- `.../changelog/<id>`：最新一条改动说明是不是这次写的（工具里对应 `note_en` / `note_zh`）。
+- 文件大小：和装机目录对得上（KiB/KB 有差异，但数量级不对就是传了垃圾文件）。
 - 仓库侧 `About/PublishedFileId.txt` 与新条目 id 一致（工具会写；写不进去时手工补）。

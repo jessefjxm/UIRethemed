@@ -29,3 +29,4 @@
 - [座位实机测试循环](workflow/seat-testing.md)
 - [多会话共用一个座位：验证排队](workflow/verification-queue.md)
 - [Steam 创意工坊发布](workflow/workshop-publishing.md)
+- [仓库卫生：stage、行尾、文档放哪](workflow/repo-hygiene.md)
