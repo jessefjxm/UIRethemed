@@ -98,7 +98,9 @@ internal static class LoadGameTab
         // window's bottom edge: the theme's chip shares that line instead of floating inside the
         // list, which is what "取消按钮飞上去了" was.
         float y = bandless
-            ? window.yMax - 45f
+            ? (LoadGameLayout.Active
+                ? LoadGameLayout.FootY + (LoadGameLayout.FootRowHeight - fh) / 2f
+                : window.yMax - 45f)
             : window.yMax - SeriesUi.FooterBand + (SeriesUi.FooterBand - fh) / 2f;
         Rect footer = new Rect(window.x + SeriesUi.Pad, y, window.width - SeriesUi.Pad * 2f, fh);
         if (!title.NullOrEmpty())

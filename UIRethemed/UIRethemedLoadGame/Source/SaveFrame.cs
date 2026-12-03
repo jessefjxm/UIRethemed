@@ -1,0 +1,246 @@
+using System;
+using HarmonyLib;
+using RimWorld;
+using UIRethemed.Core;
+using UnityEngine;
+using Verse;
+
+namespace UIRethemedLoadGame;
+
+/// <summary>
+/// The geometry the theme imposes on RimSaves' own drawing. RimSaves lays the dialog out from the
+/// rect it is handed, so the theme cannot move its individual widgets; what it can do is give that
+/// rect the right height, put a panel behind the list, and move the widgets that sit on the foot row
+/// (open folder, save count, settings logo) into the theme's own foot line.
+/// </summary>
+[StaticConstructorOnStartup]
+internal static class LoadGameLayout
+{
+    /// <summary>The title bar, and the six pixels between it and the content.</summary>
+    public const float ContentTop = 46f;
+
+    /// <summary>The rect RimSaves gets ends this far above the foot row.</summary>
+    public const float FootReserve = 60f;
+
+    /// <summary>The foot row: 40 px tall, its centre 45 px above the window's bottom.</summary>
+    public const float FootRowHeight = 40f;
+    public const float FootFromBottom = 45f;
+
+    public static bool Active;
+    public static bool MovingLabel;
+    public static Rect Content;
+    public static float FootY;
+    public static Rect FolderRect;
+    public static Rect SettingsRect;
+
+    private static Texture2D previewMask;
+
+    /// <summary>
+    /// The mask drawn over the preview: transparent inside the rounded rect, the window's own colour
+    /// in the four corner triangles. It works for any preview texture, including the non-readable
+    /// "NO PREVIEW AVAILABLE" one.
+    /// </summary>
+    public static Texture2D PreviewMask
+    {
+        get
+        {
+            if (previewMask != null)
+            {
+                return previewMask;
+            }
+            const int size = 64;
+            const int radius = 2;
+            Color bg = Theme.BG;
+            bg.a = 1f;
+            Color clear = new Color(0f, 0f, 0f, 0f);
+            Color[] pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    int cx = x < radius ? radius : (x >= size - radius ? size - 1 - radius : -1);
+                    int cy = y < radius ? radius : (y >= size - radius ? size - 1 - radius : -1);
+                    bool outside = false;
+                    if (cx >= 0 && cy >= 0)
+                    {
+                        float dx = x - cx;
+                        float dy = y - cy;
+                        outside = dx * dx + dy * dy > radius * radius;
+                    }
+                    pixels[y * size + x] = outside ? bg : clear;
+                }
+            }
+            previewMask = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            previewMask.SetPixels(pixels);
+            previewMask.Apply();
+            return previewMask;
+        }
+    }
+
+    public static void Begin(Rect window, Rect content)
+    {
+        Active = true;
+        Content = content;
+        FootY = content.height + 16f;
+        // These three are drawn by RimSaves inside the (8, 46) GUI group, so their rects are in the
+        // group's own coordinates: the theme's window-space foot line is FootY, the group adds
+        // ContentTop back, and the matrix adds 8 to x.
+        FolderRect = new Rect(4f, FootY - ContentTop + (FootRowHeight - 32f) / 2f, 32f, 32f);
+        SettingsRect = new Rect(window.width - SeriesUi.Pad - 150f - 8f - 40f - 8f, FootY - ContentTop, 40f, 40f);
+    }
+
+    public static void End()
+    {
+        Active = false;
+        MovingLabel = false;
+    }
+
+    /// <summary>
+    /// A dark, outlined plate behind the save list. RimSaves paints its rows on the bare window, so
+    /// the empty part of the list read as a hole; the plate's bottom is the info panel's bottom, so
+    /// the two columns end on one line.
+    /// </summary>
+    public static void DrawListPanel()
+    {
+        // RimSaves: preview y 0..220, info starts at 230, its height is 400 - bottomAreaHeight (40).
+        float windowBottom = ContentTop + 230f + (400f - 40f);
+        float localBottom = windowBottom - ContentTop;
+        Rect list = new Rect(340f, 70f, Content.width - 340f, localBottom - 70f);
+        Rounded.BeginBatch();
+        try
+        {
+            Rounded.Fill(list, Color.Lerp(Theme.BG, Theme.BGLight, 0.12f));
+            Rounded.Border(list, SeriesUi.PanelEdge);
+        }
+        finally
+        {
+            Rounded.EndBatch();
+        }
+    }
+
+    /// <summary>
+    /// RimSaves draws its save count and its "|" separator at the bottom of the rect it was handed;
+    /// the theme's foot row is lower, so those labels are redrawn on that line.
+    /// </summary>
+    public static bool MoveFootLabel(Rect rect, Action draw)
+    {
+        if (!Active || MovingLabel)
+        {
+            return false;
+        }
+        if (rect.y < Content.height - 45f - 1f || rect.height > 48f)
+        {
+            return false;
+        }
+        MovingLabel = true;
+        try
+        {
+            draw();
+        }
+        finally
+        {
+            MovingLabel = false;
+        }
+        return true;
+    }
+
+    public static Rect FootLabelRect(Rect source)
+    {
+        // Drawn by RimSaves inside the group, so the group's ContentTop has to come back out.
+        return new Rect(source.x, FootY - ContentTop, source.width, FootRowHeight);
+    }
+}
+
+/// <summary>
+/// RimSaves' icon widgets (search, folder, add/edit/move/delete, the row's gear/arrow/delete and the
+/// open-folder / settings glyphs on the foot) all go through ButtonImage. The theme redraws the small
+/// ones as its icon chips; the 335x220 preview gets the rounded treatment; and the two foot glyphs are
+/// moved onto the theme's foot row.
+/// </summary>
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.ButtonImage),
+    new[] { typeof(Rect), typeof(Texture2D), typeof(Color), typeof(Color), typeof(bool), typeof(string) })]
+internal static class Patch_Widgets_ButtonImage_Themed
+{
+    private static bool Prefix(Rect butRect, Texture2D tex, Color baseColor, Color mouseoverColor,
+        bool doMouseoverSound, string tooltip, ref bool __result)
+    {
+        if (!LoadGameScope.On || !LoadGameLayout.Active)
+        {
+            return true;
+        }
+        if (butRect.width >= 300f && butRect.height >= 200f)
+        {
+            GUI.DrawTexture(butRect, tex);
+            GUI.DrawTexture(butRect, LoadGameLayout.PreviewMask, ScaleMode.StretchToFill, true);
+            Rounded.Border(butRect, SeriesUi.PanelEdge);
+            __result = Widgets.ButtonInvisible(butRect, doMouseoverSound);
+            return false;
+        }
+        if (butRect.width > 64f || butRect.height > 64f)
+        {
+            return true;
+        }
+        Rect rect = butRect;
+        if (butRect.y >= LoadGameLayout.Content.height - 45f - 1f)
+        {
+            // RimSaves' own foot glyphs: 32 px open-folder, 40 px settings logo.
+            rect = butRect.width >= 40f ? LoadGameLayout.SettingsRect : LoadGameLayout.FolderRect;
+        }
+        __result = SeriesUi.IconButton(rect, tex, tooltip, doMouseoverSound);
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(TaggedString) })]
+internal static class Patch_Widgets_Label_Tagged_Foot
+{
+    private static bool Prefix(Rect rect, TaggedString label)
+    {
+        if (!LoadGameScope.On || !LoadGameLayout.Active || LoadGameLayout.MovingLabel)
+        {
+            return true;
+        }
+        return !LoadGameLayout.MoveFootLabel(rect, () =>
+        {
+            TextAnchor oldAnchor = Text.Anchor;
+            Text.Anchor = TextAnchor.MiddleCenter;
+            try
+            {
+                Widgets.Label(LoadGameLayout.FootLabelRect(rect), label);
+            }
+            finally
+            {
+                Text.Anchor = oldAnchor;
+            }
+        });
+    }
+}
+
+[HarmonyPatch(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(string) })]
+internal static class Patch_Widgets_Label_String_Foot
+{
+    private static bool Prefix(Rect rect, string label)
+    {
+        if (!LoadGameScope.On || !LoadGameLayout.Active || LoadGameLayout.MovingLabel)
+        {
+            return true;
+        }
+        return !LoadGameLayout.MoveFootLabel(rect, () =>
+        {
+            TextAnchor oldAnchor = Text.Anchor;
+            Text.Anchor = TextAnchor.MiddleCenter;
+            try
+            {
+                Widgets.Label(LoadGameLayout.FootLabelRect(rect), label);
+            }
+            finally
+            {
+                Text.Anchor = oldAnchor;
+            }
+        });
+    }
+}

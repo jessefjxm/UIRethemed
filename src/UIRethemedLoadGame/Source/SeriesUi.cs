@@ -98,6 +98,47 @@ internal static class SeriesUi
         return clickable && enabled && Widgets.ButtonInvisible(rect);
     }
 
+    /// <summary>
+    /// The series' icon button: the same chip face and 138 grey edge as Chip, with one picture in the
+    /// middle and no words. RimSaves' own folder/list/delete/settings glyphs are drawn this way, so
+    /// the dialog's icon row reads as the same furniture as the themed pages.
+    /// </summary>
+    public static bool IconButton(Rect rect, Texture icon, string tip = null, bool sound = true, float iconSize = -1f)
+    {
+        bool over = Mouse.IsOver(rect);
+        float hover = ThemeMotion.Hover(rect, 51233, over);
+        Rounded.BeginBatch();
+        try
+        {
+            Rounded.Fill(rect, Color.Lerp(Theme.BG, Theme.HighlightGray, 0.14f + 0.06f * hover));
+            Rounded.Border(rect, Theme.HighlightGray);
+            if (hover > 0f)
+            {
+                Rounded.Fill(GenUI.ContractedBy(rect, 2f), new Color(1f, 1f, 1f, 0.05f * hover));
+            }
+        }
+        finally
+        {
+            Rounded.EndBatch();
+        }
+        if (icon != null)
+        {
+            float size = iconSize > 0f
+                ? iconSize
+                : Mathf.Min(18f, Mathf.Min(rect.width, rect.height) - 8f);
+            size = Mathf.Max(8f, Mathf.Round(size));
+            GUI.color = over ? Color.white : new Color(1f, 1f, 1f, 0.88f);
+            GUI.DrawTexture(new Rect(Mathf.Round(rect.center.x - size / 2f), Mathf.Round(rect.center.y - size / 2f),
+                size, size), icon, ScaleMode.ScaleToFit, true);
+            GUI.color = Color.white;
+        }
+        if (!tip.NullOrEmpty())
+        {
+            TooltipHandler.TipRegion(rect, tip);
+        }
+        return Widgets.ButtonInvisible(rect, sound);
+    }
+
     /// <summary>A chip with its picture and words at the left, for a list of pages or tabs.</summary>
     public static bool ChipLeft(Rect rect, string label, Texture icon, bool selected = false, bool enabled = true, string tip = null, bool clickable = true)
     {

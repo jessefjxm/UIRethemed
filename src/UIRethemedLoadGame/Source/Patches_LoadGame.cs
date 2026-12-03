@@ -32,6 +32,7 @@ internal static class Patch_DialogFileList_DoWindowContents
         __instance.doWindowBackground = false;
         __instance.doCloseX = false;
         __instance.doCloseButton = false;
+        LoadGameLayout.End();
         try
         {
             Rect window = inRect;
@@ -59,8 +60,15 @@ internal static class Patch_DialogFileList_DoWindowContents
                 // shortened by the same amount, so the folder/status/settings row lands inside the
                 // window again (the Cancel chip sits over the settings gear, which the title bar's
                 // own gear replaces).
-                inRect = new Rect(0f, 0f, window.width - 16f, window.height - 46f - 60f);
+                // RimSaves subtracts 45 from this rect before it lays its bottom row out
+                // (`inRect.height -= 45f`). The rect handed in therefore carries those 45 px: with
+                // 639 here RimSaves' own height is 594, its list/meta end at 636 and its foot row
+                // sits at 609 local (655 after the matrix), exactly where LoadGameLayout draws the
+                // theme's Cancel and moves the open-folder / settings / count widgets.
+                inRect = new Rect(0f, 0f, window.width - 16f, window.height - 46f - 60f + 45f);
                 ReserveRimSavesFooter(__instance, 40f);
+                LoadGameLayout.Begin(window, inRect);
+                LoadGameLayout.DrawListPanel();
                 bandless = true;
             }
             else
@@ -138,6 +146,7 @@ internal static class Patch_DialogFileList_DoWindowContents
             footerOn = null;
             footerClose = null;
         }
+        LoadGameLayout.End();
         LoadGameTab.Done();
         return __exception;
     }
