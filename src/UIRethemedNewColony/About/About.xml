@@ -17,15 +17,16 @@
     <li>brrainz.harmony</li>
     <li>LazyFridayStudio.UIRethemed.Core</li>
     <li>Local.UIRethemed.ChinesePack</li>
+      <li>void.charactereditor</li>
   </loadAfter>
-  <description>「新建殖民地」这一串页面的 UI Rethemed 风格重制：选择剧本、故事讲述者与难度、世界参数、初始殖民者、
-选择起始地点，以及有文化 DLC 时的那几页文化设置——每页都换成 Core 的圆角窗口、蜂巢标题栏与主题按钮/方勾，
-剧本与讲述者的卡片也是主题的。
+  <description>UI Rethemed - New Colony restyles the whole New Colony flow: scenario selection, storyteller and difficulty, world parameters, the starting pawns page and the character editor additions.
 
-页面内容、布局与行为完全没有改动：剧本列表、讲述者与难度选择、世界参数滑条、殖民者的挑选与随机、
-文化预设都还是游戏自己的代码；这些页面里别的模组往按钮/卡片上写的东西也照旧显示（只是画成了主题样式）。
+Features
+- Themed scenario, storyteller, world, pawns and message-box pages.
+- Character Card / skill summary / relations blocks in the series' style.
+- Character Editor is optionally supported: its start-page additions are drawn by the theme when the mod is present. Character Editor is not a dependency and is not required.
 
-需要 UI Rethemed - Core。可随时在设置里关掉，恢复游戏原版。
+Requires UI Rethemed - Core. RimWorld 1.7 only.
 
-只支持 RimWorld 1.7。</description>
+Source code: https://github.com/jessefjxm/UIRethemed</description>
 </ModMetaData>

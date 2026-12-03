@@ -12,6 +12,12 @@
       <displayName>UI Rethemed - Core</displayName>
       <steamWorkshopUrl>steam://url/CommunityFilePage/3832843406</steamWorkshopUrl>
     </li>
+  
+    <li>
+      <packageId>aRandomKiwi.RimSaves</packageId>
+      <displayName>RimSaves</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/1713367505</steamWorkshopUrl>
+    </li>
   </modDependencies>
   <loadAfter>
     <li>brrainz.harmony</li>
@@ -19,14 +25,15 @@
     <li>arandomkiwi.rimsaves</li>
     <li>Local.UIRethemed.ChinesePack</li>
   </loadAfter>
-  <description>读档 / 存档窗口的 UI Rethemed 风格重制：主题圆角窗口、蜂巢标题栏与关闭按钮，底部是主题的「取消」，
-窗口里的存档列表、每行的「载入」按钮、删除按钮、搜索框都换成主题控件。
+  <description>UI Rethemed - Load Game rebuilds the save / load dialog in the series' style: the rounded window, the honeycomb title bar, a dark plate behind the save list, themed row buttons, a rounded preview and the theme's own thin scroll bar.
 
-**兼容 RimSaves**：装 RimSaves 时，这个窗口由 RimSaves 自己整幅绘制（文件夹、预览图、分栏、Lite 模式等），
-本模组不接管它的绘制，只在它前面画主题窗口与标题栏、把可用区域让给它，并用作用域把它的按钮/行高亮画成主题样式。
-RimSaves 的每个功能都仍然可用。
+Features
+- Full-window theme for both the load and save dialogs.
+- RimSaves support: the list, preview, folder bar, save count and settings logo are kept and restyled.
+- The list plate and the info panel share one bottom line; the scroll view reaches that line.
+- The theme's own scroll bar replaces the vanilla black strip, so it no longer covers the panel corners.
 
-需要 UI Rethemed - Core。可随时在设置里关掉，恢复游戏原版。
+Requires UI Rethemed - Core and RimSaves. This mod is built and tested with RimSaves; it has not been tested without RimSaves, so RimSaves is a required dependency. RimWorld 1.7 only.
 
-只支持 RimWorld 1.7。</description>
+Source code: https://github.com/jessefjxm/UIRethemed</description>
 </ModMetaData>

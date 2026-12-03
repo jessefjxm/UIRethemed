@@ -11,7 +11,7 @@
       "core"
     ],
     "load_after": [],
-    "publishedFileId": ""
+    "publishedFileId": "3849954309"
   },
   {
     "folder": "UIRethemedLoadGame",
@@ -26,7 +26,7 @@
       "rimsaves"
     ],
     "load_after": [],
-    "publishedFileId": ""
+    "publishedFileId": "3849954311"
   },
   {
     "folder": "UIRethemedMainMenu",
@@ -40,7 +40,7 @@
       "core"
     ],
     "load_after": [],
-    "publishedFileId": ""
+    "publishedFileId": "3849955161"
   },
   {
     "folder": "UIRethemedModsConfig",
@@ -54,7 +54,7 @@
       "core"
     ],
     "load_after": [],
-    "publishedFileId": ""
+    "publishedFileId": "3849954315"
   },
   {
     "folder": "UIRethemedNewColony",
@@ -70,7 +70,7 @@
     "load_after": [
       "void.charactereditor"
     ],
-    "publishedFileId": ""
+    "publishedFileId": "3849954318"
   },
   {
     "folder": "UIRethemedOptions",
@@ -84,7 +84,7 @@
       "core"
     ],
     "load_after": [],
-    "publishedFileId": ""
+    "publishedFileId": "3849954320"
   },
   {
     "folder": "UIRethemedScenario",
@@ -98,6 +98,6 @@
       "core"
     ],
     "load_after": [],
-    "publishedFileId": ""
+    "publishedFileId": "3849954323"
   }
 ]
