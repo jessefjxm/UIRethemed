@@ -24,44 +24,12 @@ internal static class Patch_DialogFileList_DoWindowContents
     private static bool shifted;
     private static Action footerClose;
 
-    private static bool rimScrollPatched;
-
     [HarmonyPriority(900)]
     private static bool Prefix(Dialog_FileList __instance, ref Rect inRect)
     {
         if (!LoadGameTab.Themed(__instance))
         {
             return true;
-        }
-        if (!rimScrollPatched)
-        {
-            rimScrollPatched = true;
-            try
-            {
-                var original = AccessTools.Method(typeof(Dialog_FileList), "DoWindowContents");
-                var info = original == null ? null : Harmony.GetPatchInfo(original);
-                if (info != null)
-                {
-                    foreach (var p in info.Prefixes)
-                    {
-                        if (p.owner != "jessefjxm.UIRethemedLoadGame" && p.PatchMethod != null &&
-                            p.PatchMethod.DeclaringType != null &&
-                            p.PatchMethod.DeclaringType.Namespace != null &&
-                            p.PatchMethod.DeclaringType.Namespace.StartsWith("aRandomKiwi"))
-                        {
-                            new Harmony("jessefjxm.UIRethemedLoadGame.rimscroll.late").Patch(p.PatchMethod,
-                                transpiler: new HarmonyMethod(typeof(Patch_Widgets_CheckboxLabeled),
-                                    nameof(Patch_Widgets_CheckboxLabeled.RimSavesScrollTranspiler)));
-                            Log.Error("[UIRL-STEP] late transpiler=" + p.PatchMethod);
-                            break;
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Error("[UIRL-STEP] late transpiler failed: " + ex);
-            }
         }
         __instance.doWindowBackground = false;
         __instance.doCloseX = false;
@@ -198,14 +166,6 @@ internal static class Patch_DialogFileList_DoWindowContents
             }
             footerOn = null;
             footerClose = null;
-        }
-        try
-        {
-            LoadGameLayout.DrawSaveRow();
-        }
-        catch (Exception ex)
-        {
-            Failsafe.Caught(ex);
         }
         LoadGameLayout.End();
         LoadGameTab.Done();
@@ -374,31 +334,5 @@ internal static class Patch_Widgets_CheckboxLabeled
         }
         SeriesUi.TickRow(rect, label, ref checkOn);
         return false;
-    }
-
-    /// <summary>
-    /// Replaces RimSaves' internal Widgets.BeginScrollView calls with a wrapper that clamps the
-    /// list outRect to the themed list bottom before the scroll view is created.
-    /// </summary>
-    public static IEnumerable<CodeInstruction> RimSavesScrollTranspiler(IEnumerable<CodeInstruction> instructions)
-    {
-        Log.Error("[UIRL-STEP] transpiler invoked");
-        int replaced = 0;
-        var target = AccessTools.Method(typeof(Widgets), "BeginScrollView",
-            new[] { typeof(Rect), typeof(Vector2).MakeByRefType(), typeof(Rect), typeof(bool) });
-        var wrapper = AccessTools.Method(typeof(LoadGameLayout), nameof(LoadGameLayout.BeginScrollViewClamped));
-        foreach (var ci in instructions)
-        {
-            if (ci.opcode == OpCodes.Call && ci.operand is System.Reflection.MethodInfo mi && mi == target)
-            {
-                replaced++;
-                yield return new CodeInstruction(OpCodes.Call, wrapper);
-            }
-            else
-            {
-                yield return ci;
-            }
-        }
-        Log.Error("[UIRL-STEP] transpiler replaced=" + replaced);
     }
 }

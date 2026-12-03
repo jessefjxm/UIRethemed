@@ -86,6 +86,11 @@ internal static class LoadGameLayout
     public static void Begin(Rect window, Rect content, bool saveMode)
     {
         Active = true;
+        // The save dialog reserves the 613..648 row for its name field / save button, so every rect
+        // below (the plate, the info panel, the scroll-view clamp) is 46 px shorter than in load
+        // mode. Without this the flag stayed false, and the plate + info outline were drawn with the
+        // load geometry: a second border 652 px down and a list running under the save row.
+        SaveMode = saveMode;
         Content = content;
         FootY = content.height + 16f;
         // These three are drawn by RimSaves inside the (8, 46) GUI group, so their rects are in the
@@ -103,12 +108,12 @@ internal static class LoadGameLayout
     }
 
     /// <summary>
-    /// The list plate. Load: bottom 652 (the info panel's bottom). Save: bottom 600, so the
-    /// save-name field / save button row at 604 is not covered by the list (the 2026-12-03 bug).
+    /// The list plate. Load: bottom 652 (the info panel's bottom). Save: bottom 604, so the
+    /// save-name field / save button row at 613 is not covered by the list (the 2026-12-03 bug).
     /// </summary>
     public static Rect ListRect()
     {
-        float windowBottom = SaveMode ? 603f : ContentTop + 230f + (400f - 24f);
+        float windowBottom = SaveMode ? 604f : ContentTop + 230f + (400f - 24f);
         float localBottom = windowBottom - ContentTop;
         return new Rect(340f, 70f, Content.width - 340f, localBottom - 70f);
     }
@@ -150,29 +155,11 @@ internal static class LoadGameLayout
     private static float scrollDragValue;
 
     /// <summary>
-    /// RimSaves' list stops 36 px above the plate's bottom. The plate is the player's JSON box
-    /// (bottom 652), so the scroll view is given that whole height; the info view is left alone.
-    /// The vanilla bar (a black strip that eats the plate's right corners) is replaced with the
-    /// theme's thin track: skip Widgets.BeginScrollView and start the clip ourselves.
+    /// The list and the info panel get the theme's thin track instead of the vanilla 16 px strip
+    /// (which eats the plate's right rounded corners). RimSaves starts both scroll views itself, so
+    /// the theme starts them here instead: the list's outRect is clamped to the plate's bottom - the
+    /// 2026-12-03 save-mode overlap - and the bar is drawn after the rows rather than by the game.
     /// </summary>
-    /// <summary>
-    /// Called from RimSaves' DoWindowContents (via transpiler) instead of Widgets.BeginScrollView.
-    /// RimSaves computes the list outRect from its own inRect before the theme prefix runs, so the
-    /// list scroll view would otherwise extend under the save row; clamp it here at the source.
-    /// </summary>
-    public static void BeginScrollViewClamped(Rect outRect, ref Vector2 scrollPosition, Rect viewRect, bool showScrollbars)
-    {
-        Log.Message("[UIRL-STEP] wrapper out=" + outRect + " scope=" + LoadGameScope.On + " active=" + Active + " save=" + SaveMode);
-        // RimSaves' list call arrives before the theme's Begin sets LoadGameScope/Active/SaveMode,
-        // and its width is 660 (the theme plate is 680). Clamp by the x/y signature instead:
-        // the list outRect is (340, 70, ..., 484); 487 is the theme's 603-bottom list height.
-        if (Mathf.Abs(outRect.x - 340f) <= 1f && outRect.y < 80f && outRect.width >= 600f)
-        {
-            outRect.height = 487f;
-        }
-        Widgets.BeginScrollView(outRect, ref scrollPosition, viewRect, showScrollbars);
-    }
-
     public static bool BeginScrollPrefix3(Rect outRect, ref Vector2 scrollPosition, Rect viewRect)
     {
         return BeginScrollPrefix(outRect, ref scrollPosition, viewRect, true);
@@ -181,10 +168,6 @@ internal static class LoadGameLayout
     public static bool BeginScrollPrefix(Rect outRect, ref Vector2 scrollPosition, Rect viewRect,
         bool showScrollbars)
     {
-        if (LoadGameScope.On || Active)
-        {
-            Log.Message("[UIRL-DBG] begin out=" + outRect + " list=" + ListRect() + " scope=" + LoadGameScope.On + " active=" + Active + " save=" + SaveMode);
-        }
         if (!LoadGameScope.On || !Active)
         {
             return true;
@@ -199,7 +182,6 @@ internal static class LoadGameLayout
         if (list)
         {
             outRect.height = ListRect().height;
-            Log.Message("[UIRL-DBG] list out=" + outRect + " listRect=" + ListRect() + " save=" + SaveMode);
         }
         if (!float.IsNaN(scrollPending))
         {
@@ -263,70 +245,6 @@ internal static class LoadGameLayout
         {
             scrollDragging = false;
         }
-    }
-
-    public static Dialog_FileList SaveDialog;
-
-    /// <summary>
-    /// The save dialog's name/save row, drawn after RimSaves so the original 400-wide field and
-    /// its 600-wide button (which are inlined inside RimSaves) are covered and replaced with the
-    /// workbench row: field (9,613,412), button (432,613,592).
-    /// </summary>
-    public static void DrawSaveRow()
-    {
-        if (!SaveMode || SaveDialog == null)
-        {
-            return;
-        }
-        // Hard clip: whatever RimSaves' list scroll view drew below the list plate (604) is
-        // covered before the name/save row is drawn, so a stale/uncut scroll view can never
-        // overlap the 613 row.
-        Color oldColor = GUI.color;
-        GUI.color = Theme.BG;
-        GUI.DrawTexture(new Rect(0f, 604f, 1028f, 51f), BaseContent.WhiteTex);
-        GUI.color = oldColor;
-        var nameField = AccessTools.Field(typeof(Dialog_FileList), "typingName");
-        string name = nameField != null ? (string)nameField.GetValue(SaveDialog) : "";
-        Text.Font = GameFont.Small;
-        Text.Anchor = TextAnchor.MiddleLeft;
-        GUI.SetNextControlName("MapNameField");
-        string typed = Widgets.TextField(new Rect(9f, 613f, 412f, 35f), name, 50);
-        if (nameField != null && typed.Length <= 50)
-        {
-            nameField.SetValue(SaveDialog, typed);
-        }
-        // Draw the button ourselves: the chip's face/label otherwise come out inset and left.
-        Rect saveButton = new Rect(432f, 613f, 592f, 35f);
-        bool over = Mouse.IsOver(saveButton);
-        Rounded.Fill(saveButton, Color.Lerp(Theme.BG, Theme.HighlightGray, 0.14f + (over ? 0.06f : 0f)));
-        Rounded.Border(saveButton, Theme.HighlightGray);
-        Text.Anchor = TextAnchor.MiddleCenter;
-        bool wasTheme = ThemeDrawing;
-        ThemeDrawing = true;
-        try
-        {
-            Widgets.Label(saveButton, "SaveGameButton".Translate());
-        }
-        finally
-        {
-            ThemeDrawing = wasTheme;
-        }
-        if (Widgets.ButtonInvisible(saveButton))
-        {
-            if (typed.NullOrEmpty())
-            {
-                Messages.Message("NeedAName".Translate(), MessageTypeDefOf.RejectInput, historical: false);
-            }
-            else
-            {
-                var method = AccessTools.Method(SaveDialog.GetType(), "DoFileInteraction");
-                if (method != null)
-                {
-                    method.Invoke(SaveDialog, new object[] { typed.Trim() });
-                }
-            }
-        }
-        Text.Anchor = TextAnchor.UpperLeft;
     }
 
     /// <summary>
