@@ -87,6 +87,7 @@ internal static class LoadGameLayout
     {
         Active = true;
         SaveMode = saveMode;
+        try { System.IO.File.AppendAllText(@"D:\工作综合区\rimworld-mod-lab\_tmp\uirl-save.txt", "begin save=" + saveMode + " content=" + content + "\n"); } catch { }
         Content = content;
         FootY = content.height + 16f;
         // These three are drawn by RimSaves inside the (8, 46) GUI group, so their rects are in the

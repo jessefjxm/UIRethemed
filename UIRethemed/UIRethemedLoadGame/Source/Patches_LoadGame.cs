@@ -65,8 +65,8 @@ internal static class Patch_DialogFileList_DoWindowContents
                 // 639 here RimSaves' own height is 594, its list/meta end at 636 and its foot row
                 // sits at 609 local (655 after the matrix), exactly where LoadGameLayout draws the
                 // theme's Cancel and moves the open-folder / settings / count widgets.
-                inRect = new Rect(0f, 0f, window.width - 16f, window.height - 46f - 60f + 45f);
                 bool saveMode = __instance is Dialog_SaveFileList_Save;
+                inRect = new Rect(0f, 0f, window.width - 16f, window.height - 46f - 60f + 45f);
                 // Save mode: meta 400 - 20 - 50 = 330 (bottom 606), matching the player's JSON.
                 ReserveRimSavesFooter(__instance, saveMode ? 20f : 24f);
                 LoadGameLayout.Begin(window, inRect, saveMode);
@@ -309,32 +309,8 @@ internal static class Patch_Widgets_ButtonText
         {
             return true;
         }
-        if (LoadGameLayout.Active && LoadGameLayout.SaveMode &&
-            Mathf.Abs(rect.x - 420f) <= 1f && Mathf.Abs(rect.y - 559f) <= 1f && rect.width > 500f)
-        {
-            // RimSaves' save button, moved down/right so the 613 row has equal margins (player JSON).
-            rect = new Rect(424f, 567f, 592f, 35f);
-        }
         __result = SeriesUi.Chip(rect, label, null, active);
         return false;
-    }
-}
-
-[HarmonyPatch(typeof(Widgets), nameof(Widgets.TextField), new[] { typeof(Rect), typeof(string), typeof(int) })]
-internal static class Patch_Widgets_TextField_Save
-{
-    private static void Prefix(ref Rect rect)
-    {
-        if (!LoadGameScope.On || !LoadGameLayout.Active || !LoadGameLayout.SaveMode)
-        {
-            return;
-        }
-        if (Mathf.Abs(rect.x - 5f) <= 1f && Mathf.Abs(rect.y - 559f) <= 1f && Mathf.Abs(rect.width - 400f) <= 1f)
-        {
-            // Save-name field: local (5,559,400) + the (8,46) group = window (13,605); move it to
-            // the player's (9,613,412) row, which is 9 px under the list (bottom 604).
-            rect = new Rect(1f, 567f, 412f, 35f);
-        }
     }
 }
 
