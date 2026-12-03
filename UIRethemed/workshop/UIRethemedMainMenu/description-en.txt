@@ -1,0 +1,10 @@
+UI Rethemed - Main Menu restyles the title screen's button column: the series' buttons, a themed panel behind the column, and the same honeycomb / rounded-window language as the rest of the set.
+
+Features
+- The title screen buttons in the UI Rethemed style.
+- A themed panel and border behind the button column.
+- Works with the series' Main Bar theme.
+
+Requires UI Rethemed - Core. RimWorld 1.7 only.
+
+Source code: https://github.com/jessefjxm/UIRethemed

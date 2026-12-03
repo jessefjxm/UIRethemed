@@ -1,0 +1,103 @@
+[
+  {
+    "folder": "UIRethemedAssign",
+    "packageId": "local.UIRethemedAssign",
+    "name_en": "UI Rethemed - Assign",
+    "name_zh": "UI Rethemed - 方案",
+    "preview": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedAssign\\Preview.png",
+    "description_en": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedAssign\\description-en.txt",
+    "description_zh": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedAssign\\description-zh.txt",
+    "deps": [
+      "core"
+    ],
+    "load_after": [],
+    "publishedFileId": ""
+  },
+  {
+    "folder": "UIRethemedLoadGame",
+    "packageId": "local.UIRethemedLoadGame",
+    "name_en": "UI Rethemed - Load Game",
+    "name_zh": "UI Rethemed - 读档",
+    "preview": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedLoadGame\\Preview.png",
+    "description_en": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedLoadGame\\description-en.txt",
+    "description_zh": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedLoadGame\\description-zh.txt",
+    "deps": [
+      "core",
+      "rimsaves"
+    ],
+    "load_after": [],
+    "publishedFileId": ""
+  },
+  {
+    "folder": "UIRethemedMainMenu",
+    "packageId": "local.UIRethemedMainMenu",
+    "name_en": "UI Rethemed - Main Menu",
+    "name_zh": "UI Rethemed - 主菜单",
+    "preview": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedMainMenu\\Preview.png",
+    "description_en": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedMainMenu\\description-en.txt",
+    "description_zh": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedMainMenu\\description-zh.txt",
+    "deps": [
+      "core"
+    ],
+    "load_after": [],
+    "publishedFileId": ""
+  },
+  {
+    "folder": "UIRethemedModsConfig",
+    "packageId": "local.UIRethemedModsConfig",
+    "name_en": "UI Rethemed - Mod Config",
+    "name_zh": "UI Rethemed - MOD 配置",
+    "preview": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedModsConfig\\Preview.png",
+    "description_en": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedModsConfig\\description-en.txt",
+    "description_zh": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedModsConfig\\description-zh.txt",
+    "deps": [
+      "core"
+    ],
+    "load_after": [],
+    "publishedFileId": ""
+  },
+  {
+    "folder": "UIRethemedNewColony",
+    "packageId": "local.UIRethemedNewColony",
+    "name_en": "UI Rethemed - New Colony",
+    "name_zh": "UI Rethemed - 新建殖民地",
+    "preview": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedNewColony\\Preview.png",
+    "description_en": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedNewColony\\description-en.txt",
+    "description_zh": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedNewColony\\description-zh.txt",
+    "deps": [
+      "core"
+    ],
+    "load_after": [
+      "void.charactereditor"
+    ],
+    "publishedFileId": ""
+  },
+  {
+    "folder": "UIRethemedOptions",
+    "packageId": "local.UIRethemedOptions",
+    "name_en": "UI Rethemed - Options",
+    "name_zh": "UI Rethemed - 设置",
+    "preview": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedOptions\\Preview.png",
+    "description_en": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedOptions\\description-en.txt",
+    "description_zh": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedOptions\\description-zh.txt",
+    "deps": [
+      "core"
+    ],
+    "load_after": [],
+    "publishedFileId": ""
+  },
+  {
+    "folder": "UIRethemedScenario",
+    "packageId": "local.UIRethemedScenario",
+    "name_en": "UI Rethemed - Scenario Editor",
+    "name_zh": "UI Rethemed - 剧本编辑器",
+    "preview": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedScenario\\Preview.png",
+    "description_en": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedScenario\\description-en.txt",
+    "description_zh": "D:\\工作综合区\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedScenario\\description-zh.txt",
+    "deps": [
+      "core"
+    ],
+    "load_after": [],
+    "publishedFileId": ""
+  }
+]

@@ -1,0 +1,10 @@
+「剧本编辑器」页的 UI Rethemed 风格重制：Core 的圆角窗口、蜂巢标题栏（剧本名 + 名字上的 * 表示已修改）、部件列表，以及系列控件。
+
+功能
+- 窗口、标题栏和关闭按钮统一。
+- 剧本部件和控件换成系列样式。
+- 和 MOD 配置 / 新建殖民地主题一起使用。
+
+需要 UI Rethemed - Core。仅支持 RimWorld 1.7。
+
+代码仓库：https://github.com/jessefjxm/UIRethemed

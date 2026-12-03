@@ -18,11 +18,14 @@
     <li>LazyFridayStudio.UIRethemed.Core</li>
     <li>Local.UIRethemed.ChinesePack</li>
   </loadAfter>
-  <description>「选项/设置」窗口的 UI Rethemed 风格重制：Core 的窗口底、蜂巢标题栏、左侧分类列表、右上角关闭；每个分类里的每一行（勾选、下拉按钮、滑条）都换成系列的行样式，底栏是主题化的「确定」和「恢复默认」。
+  <description>UI Rethemed - Options restyles the Options window: the Core window background and honeycomb title bar, the left category list, and every row (checkbox, dropdown, slider) in the series' row style. The bottom bar uses the theme's OK and Reset buttons.
 
-分类本身仍然取自游戏自己的 OptionCategoryDef，所以官方内容的分类与别的模组注册的分类照样都在；行内容也仍然由游戏自己绘制，每个选项的行为、提示、依赖都没有改动——模组只换了它们被画出来的样子。
+Features
+- Themed category list and every settings row.
+- Series checkboxes, dropdown buttons and sliders.
+- Themed OK / Reset footer.
 
-需要 UI Rethemed - Core。可随时在设置里关掉，恢复游戏原版窗口。
+Requires UI Rethemed - Core. RimWorld 1.7 only.
 
-只支持 RimWorld 1.7。</description>
+Source code: https://github.com/jessefjxm/UIRethemed</description>
 </ModMetaData>

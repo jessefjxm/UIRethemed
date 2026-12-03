@@ -1,0 +1,10 @@
+UI Rethemed - Assign restyles the Assign page (work priorities, schedule and the team skill summary) to match the series: dark rounded panels, the honeycomb title bar, compact rows and the series' chips.
+
+Features
+- Work priority table, schedule and the team skill summary in the UI Rethemed look.
+- Keeps the game's own controls; no custom editor replaces them.
+- Reads the same theme as the series' Work and Schedule mods.
+
+Requires UI Rethemed - Core. RimWorld 1.7 only.
+
+Source code: https://github.com/jessefjxm/UIRethemed

@@ -1,0 +1,10 @@
+UI Rethemed - Mod Config restyles the Mod Config page: the themed rounded window and honeycomb title bar, one themed panel per mod column, and the series' list / button treatment.
+
+Features
+- Both mod columns sit on themed panels.
+- The window, title bar and close button follow the series.
+- Keeps the game's mod list behavior and controls.
+
+Requires UI Rethemed - Core. RimWorld 1.7 only.
+
+Source code: https://github.com/jessefjxm/UIRethemed

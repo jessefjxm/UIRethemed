@@ -1,0 +1,10 @@
+「MOD 配置」页面的 UI Rethemed 风格重制：主题圆角窗口与蜂巢标题栏，两列模组列表各坐一块主题面板，列表和按钮也换成系列样式。
+
+功能
+- 两列模组列表各有一块主题面板。
+- 窗口、标题栏和关闭按钮统一。
+- 保留游戏自己的模组列表行为和控件。
+
+需要 UI Rethemed - Core。仅支持 RimWorld 1.7。
+
+代码仓库：https://github.com/jessefjxm/UIRethemed

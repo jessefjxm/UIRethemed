@@ -22,16 +22,14 @@
     <li>LazyFridayStudio.UIRethemed.Animals</li>
     <li>Local.UIRethemed.ChinesePack</li>
   </loadAfter>
-  <description>「方案」（Assign）页的 UI Rethemed 风格重制：跟着这一系列的配色、圆角、蜂巢底纹和悬浮卡片一起走。
+  <description>UI Rethemed - Assign restyles the Assign page (work priorities, schedule and the team skill summary) to match the series: dark rounded panels, the honeycomb title bar, compact rows and the series' chips.
 
-原版这一页是殖民者表格，几列下拉框。这个附属模组把它画成同系列的表格：左侧头像是殖民者，右边是着装 / 食物 / 用药 / 阅读四个方案格、医疗、敌对反应、意识形态、异种、携带；表头可排序，列仍然取自游戏自己的 PawnTableDef，所以别的模组往这张表加的列照样在。
+Features
+- Work priority table, schedule and the team skill summary in the UI Rethemed look.
+- Keeps the game's own controls; no custom editor replaces them.
+- Reads the same theme as the series' Work and Schedule mods.
 
-- 依赖 UI Rethemed - Core，颜色、图案、动画都跟随玩家在 Core 设置里选的那套。
-- 单元格点开是系列自己的卡片选择菜单（像活动区选择那样），显示每个方案已有多少人在用。
-- 底栏可以批量改：点行首的勾选殖民者，再点某一格，选中的殖民者一起改。
-- 表格列宽、行高、窗口大小都可在设置里调；设置页本身也是主题化的。
+Requires UI Rethemed - Core. RimWorld 1.7 only.
 
-原版行为全部保留：点名字跳过去、点格子改方案、「管理…方案」按钮、强制着装提示、任务客人的「不可更改」等。
-
-只支持 RimWorld 1.7。</description>
+Source code: https://github.com/jessefjxm/UIRethemed</description>
 </ModMetaData>

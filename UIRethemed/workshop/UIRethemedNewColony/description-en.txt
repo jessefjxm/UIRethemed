@@ -1,0 +1,10 @@
+UI Rethemed - New Colony restyles the whole New Colony flow: scenario selection, storyteller and difficulty, world parameters, the starting pawns page and the character editor additions.
+
+Features
+- Themed scenario, storyteller, world, pawns and message-box pages.
+- Character Card / skill summary / relations blocks in the series' style.
+- Character Editor is optionally supported: its start-page additions are drawn by the theme when the mod is present. Character Editor is not a dependency and is not required.
+
+Requires UI Rethemed - Core. RimWorld 1.7 only.
+
+Source code: https://github.com/jessefjxm/UIRethemed

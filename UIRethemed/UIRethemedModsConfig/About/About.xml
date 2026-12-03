@@ -18,14 +18,14 @@
     <li>LazyFridayStudio.UIRethemed.Core</li>
     <li>Local.UIRethemed.ChinesePack</li>
   </loadAfter>
-  <description>「MOD 配置」页面的 UI Rethemed 风格重制：主题圆角窗口与蜂巢标题栏，两列模组列表各坐一块主题面板，
-模组详情也是主题面板，选中行与奇偶行用主题的绿色/淡色，页面上的按钮（获取 Mods、取消订阅、保存读取列表、
-保存并应用、自动排序）全部换成主题 chip。
+  <description>UI Rethemed - Mod Config restyles the Mod Config page: the themed rounded window and honeycomb title bar, one themed panel per mod column, and the series' list / button treatment.
 
-页面内容、布局与行为完全没有改动：两列列表仍然是游戏自己的（拖拽排序、多选、警告图标、版本兼容提示、
-右键菜单、搜索框都还是它），详情面板、依赖与冲突提示、Steam 上传/更新状态也都是原样，只是画成了主题样式。
+Features
+- Both mod columns sit on themed panels.
+- The window, title bar and close button follow the series.
+- Keeps the game's mod list behavior and controls.
 
-需要 UI Rethemed - Core。可随时在设置里关掉，恢复游戏原版。
+Requires UI Rethemed - Core. RimWorld 1.7 only.
 
-只支持 RimWorld 1.7。</description>
+Source code: https://github.com/jessefjxm/UIRethemed</description>
 </ModMetaData>

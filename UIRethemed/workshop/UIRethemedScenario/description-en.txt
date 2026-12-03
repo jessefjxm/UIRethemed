@@ -1,0 +1,10 @@
+UI Rethemed - Scenario Editor restyles the scenario editor: the Core rounded window, the honeycomb title bar (scenario name plus * for unsaved edits), the parts list and the series' controls.
+
+Features
+- Themed window, title bar and close button.
+- Scenario parts and controls in the series' look.
+- Works with the ModsConfig / New Colony themes.
+
+Requires UI Rethemed - Core. RimWorld 1.7 only.
+
+Source code: https://github.com/jessefjxm/UIRethemed

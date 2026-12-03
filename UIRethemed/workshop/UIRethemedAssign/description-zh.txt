@@ -1,0 +1,10 @@
+「方案」页的 UI Rethemed 风格重制：工作优先级表、日程和团队技能总和都换成这一系列的深色圆角面板、蜂巢标题栏、紧凑行和主题 chip。
+
+功能
+- 工作优先级表、日程、团队技能总和统一为主题样式。
+- 保留游戏自己的控件，不另造编辑器。
+- 和同系列的 Work / Schedule 主题共用一套外观。
+
+需要 UI Rethemed - Core。仅支持 RimWorld 1.7。
+
+代码仓库：https://github.com/jessefjxm/UIRethemed

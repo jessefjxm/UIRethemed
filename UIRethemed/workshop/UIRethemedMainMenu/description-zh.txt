@@ -1,0 +1,10 @@
+主菜单（标题画面的那一列按钮）的 UI Rethemed 风格重制：系列按钮、按钮列后面的主题面板，以及和全套一致的蜂巢 / 圆角窗口语言。
+
+功能
+- 标题画面按钮换成主题样式。
+- 按钮列后面加主题面板与边框。
+- 和同系列的 Main Bar 主题一起使用。
+
+需要 UI Rethemed - Core。仅支持 RimWorld 1.7。
+
+代码仓库：https://github.com/jessefjxm/UIRethemed

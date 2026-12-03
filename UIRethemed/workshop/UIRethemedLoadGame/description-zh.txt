@@ -1,0 +1,11 @@
+读档 / 存档窗口的 UI Rethemed 风格重制：圆角窗口、蜂巢标题栏、存档列表后面的深色底板、主题行按钮、圆角预览图，以及主题自己的细滚动条。
+
+功能
+- 读档和存档两个窗口都整窗主题化。
+- 支持 RimSaves：列表、预览、文件夹行、存档计数、设置 logo 都保留并换成主题样式。
+- 列表底板和信息面板同一条底边，列表的 scroll view 也拉到这条底边。
+- 用主题自己的细滚动条替换原版黑条，不再遮挡面板圆角。
+
+需要 UI Rethemed - Core 和 RimSaves。本模组只做过带 RimSaves 的构建与测试，没有测试过不装 RimSaves 的版本，所以把 RimSaves 设为必需依赖。仅支持 RimWorld 1.7。
+
+代码仓库：https://github.com/jessefjxm/UIRethemed

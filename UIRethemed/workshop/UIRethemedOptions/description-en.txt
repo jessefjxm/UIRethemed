@@ -1,0 +1,10 @@
+UI Rethemed - Options restyles the Options window: the Core window background and honeycomb title bar, the left category list, and every row (checkbox, dropdown, slider) in the series' row style. The bottom bar uses the theme's OK and Reset buttons.
+
+Features
+- Themed category list and every settings row.
+- Series checkboxes, dropdown buttons and sliders.
+- Themed OK / Reset footer.
+
+Requires UI Rethemed - Core. RimWorld 1.7 only.
+
+Source code: https://github.com/jessefjxm/UIRethemed

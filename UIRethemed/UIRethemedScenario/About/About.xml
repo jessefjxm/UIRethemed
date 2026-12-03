@@ -18,13 +18,14 @@
     <li>LazyFridayStudio.UIRethemed.Core</li>
     <li>Local.UIRethemed.ChinesePack</li>
   </loadAfter>
-  <description>「剧本编辑器」页的 UI Rethemed 风格重制：Core 的圆角窗口、蜂巢标题栏（剧本名 + 名字上的 * 表示已修改），
-左列与底部的按钮、编辑模式勾选都换成系列的样子，中间的分隔线也是主题的。
+  <description>UI Rethemed - Scenario Editor restyles the scenario editor: the Core rounded window, the honeycomb title bar (scenario name plus * for unsaved edits), the parts list and the series' controls.
 
-内容与行为完全没有改动：剧本描述、编辑/查看两种模式、载入/保存/随机种子/添加部件/上传、返回与下一步（含回车与 Esc）
-都还是游戏自己的代码，模组只换它们被画出来的样子。别的页面（选择剧本、新建殖民地等）不受影响。
+Features
+- Themed window, title bar and close button.
+- Scenario parts and controls in the series' look.
+- Works with the ModsConfig / New Colony themes.
 
-需要 UI Rethemed - Core。可随时在设置里关掉，恢复游戏原版。
+Requires UI Rethemed - Core. RimWorld 1.7 only.
 
-只支持 RimWorld 1.7。</description>
+Source code: https://github.com/jessefjxm/UIRethemed</description>
 </ModMetaData>
