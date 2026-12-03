@@ -12,7 +12,7 @@
 
 完整设计、状态机、失败处置与两个会话的排队时间线见：
 
-`D:\工作综合区\rimworld-mod-lab\交接-2026-12-02-排队验证流程.md`
+`docs/workflow/verification-queue.md`
 
 ## 最短用法
 
