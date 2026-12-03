@@ -66,7 +66,7 @@ internal static class Patch_DialogFileList_DoWindowContents
                 // sits at 609 local (655 after the matrix), exactly where LoadGameLayout draws the
                 // theme's Cancel and moves the open-folder / settings / count widgets.
                 inRect = new Rect(0f, 0f, window.width - 16f, window.height - 46f - 60f + 45f);
-                ReserveRimSavesFooter(__instance, 40f);
+                ReserveRimSavesFooter(__instance, 24f);
                 LoadGameLayout.Begin(window, inRect);
                 LoadGameLayout.DrawListPanel();
                 bandless = true;

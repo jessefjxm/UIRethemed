@@ -103,15 +103,25 @@ internal static class LoadGameTab
                 : window.yMax - 45f)
             : window.yMax - SeriesUi.FooterBand + (SeriesUi.FooterBand - fh) / 2f;
         Rect footer = new Rect(window.x + SeriesUi.Pad, y, window.width - SeriesUi.Pad * 2f, fh);
-        if (!title.NullOrEmpty())
+        // The chip's own label goes through Widgets.Label; the RimSaves foot-label patch must not
+        // move it (it did once, leaving "取消" floating one row above its button).
+        LoadGameLayout.ThemeDrawing = true;
+        try
         {
-            Theme.LabelTruncated(new Rect(footer.x + 2f, footer.y, footer.width - 170f, footer.height), title,
-                TextAnchor.MiddleLeft, Theme.TextBright);
+            if (!title.NullOrEmpty())
+            {
+                Theme.LabelTruncated(new Rect(footer.x + 2f, footer.y, footer.width - 170f, footer.height), title,
+                    TextAnchor.MiddleLeft, Theme.TextBright);
+            }
+            // Escape is the window's own business (closeOnCancel); only the chip closes from here.
+            if (SeriesUi.Chip(new Rect(footer.xMax - 150f, footer.y, 150f, footer.height), "Cancel".Translate().ToString()))
+            {
+                onClose?.Invoke();
+            }
         }
-        // Escape is the window's own business (closeOnCancel); only the chip closes from here.
-        if (SeriesUi.Chip(new Rect(footer.xMax - 150f, footer.y, 150f, footer.height), "Cancel".Translate().ToString()))
+        finally
         {
-            onClose?.Invoke();
+            LoadGameLayout.ThemeDrawing = false;
         }
     }
 

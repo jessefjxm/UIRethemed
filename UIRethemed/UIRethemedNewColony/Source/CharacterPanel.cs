@@ -500,7 +500,11 @@ internal static class TeamSkillPanel
         float barX = label.xMax + 4f;
         float barWidth = Mathf.Max(20f, cell.xMax - valueWidth - barX);
         Rect bar = new Rect(barX, cell.y + (cell.height - 8f) / 2f, barWidth, 8f);
-        Rounded.Fill(bar, Color.Lerp(Theme.BG, Theme.HighlightGray, 0.25f));
+        // The empty part of the bar is the skill cap: a dark track on the panel grey, the same
+        // reading the card's skill rows have. It was a 25% grey wash, which sat so close to the
+        // panel that the track had visibly disappeared.
+        Rounded.Fill(bar, Theme.BG);
+        Rounded.Border(bar, Color.Lerp(Theme.BG, Theme.HighlightGray, 0.35f));
         // Against the team's best skill, not a fixed 20: every total is above 20 in a party, so a
         // fixed scale drew every bar full and the blue said nothing.
         float whole = Mathf.Clamp01(total / (float)scale);

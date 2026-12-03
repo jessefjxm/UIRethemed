@@ -28,6 +28,7 @@ internal static class LoadGameLayout
 
     public static bool Active;
     public static bool MovingLabel;
+    public static bool ThemeDrawing;
     public static Rect Content;
     public static float FootY;
     public static Rect FolderRect;
@@ -107,7 +108,7 @@ internal static class LoadGameLayout
     public static void DrawListPanel()
     {
         // RimSaves: preview y 0..220, info starts at 230, its height is 400 - bottomAreaHeight (40).
-        float windowBottom = ContentTop + 230f + (400f - 40f);
+        float windowBottom = ContentTop + 230f + (400f - 24f);
         float localBottom = windowBottom - ContentTop;
         Rect list = new Rect(340f, 70f, Content.width - 340f, localBottom - 70f);
         Rounded.BeginBatch();
@@ -200,7 +201,8 @@ internal static class Patch_Widgets_Label_Tagged_Foot
 {
     private static bool Prefix(Rect rect, TaggedString label)
     {
-        if (!LoadGameScope.On || !LoadGameLayout.Active || LoadGameLayout.MovingLabel)
+        if (!LoadGameScope.On || !LoadGameLayout.Active || LoadGameLayout.MovingLabel ||
+            LoadGameLayout.ThemeDrawing)
         {
             return true;
         }
@@ -225,7 +227,8 @@ internal static class Patch_Widgets_Label_String_Foot
 {
     private static bool Prefix(Rect rect, string label)
     {
-        if (!LoadGameScope.On || !LoadGameLayout.Active || LoadGameLayout.MovingLabel)
+        if (!LoadGameScope.On || !LoadGameLayout.Active || LoadGameLayout.MovingLabel ||
+            LoadGameLayout.ThemeDrawing)
         {
             return true;
         }
