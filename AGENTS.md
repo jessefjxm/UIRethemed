@@ -30,6 +30,13 @@
 - 一个包管所有"只画当前地图"的视觉层：Waves 浪面、Living Waters 河流、原版积雪、
   Weather Reimagined 雪檐；外加 Waves 的 beyond-map 岸线（**休眠邻图也回答**）。
 - 交接/原理/未完成项：`..\交接-2026-11-30-Waves兼容.md`（§11 = 2026-12-02 改名与实机验证）。
+- **邻图偏移是“大面积重叠”而非边贴边**（实测 overlap 30–156 格）：主 mod 对不透明层无所谓，但本包补的
+  半透明层（浪/河/雪/雪檐）会在重叠区**双画**。v1.7.0 起用**逐格实际覆盖**裁剪（`Source/WaveCoverage.cs` +
+  `Source/WaveClip.cs`：读 `SectionLayer_Waves` 子网格的顶点 alpha，只丢“宿主/先画邻图真的画了浪”的 quad，
+  quad 级、走 TerrainDrawCommand、带缓存）；v1.6.0 的整图矩形裁剪曾导致露原版水/黑缝，已回退（文件
+  `HostOverlapClip.cs` 保留但 `#if RIMEXODUS_WAVES_CLIP` 关掉）。世界坐标 UV 只修纹理不连续，单靠它不够。
+  ⚠️ **海边存档地图边界上的细白线在本包所有邻图层关闭后仍然存在**（2026-12-03 隔离实验，见交接 §11.10），
+  不是本包画的；不要再往邻图浪层上查。WR 阴影（capture 路径）尚未裁剪。
 - **邻居地图不被天气 tick → 邻图 `snowGrid` 恒为 0**：冬天"只有当前地图有雪、邻图黑"不是层没画，
   补 `SectionLayer_Snow` 也画不出不存在的雪；要根治得镜像雪深或自绘雪层（未做）。天气 SkyOverlay
   （雨/雪/雾）由 `CameraDriver → Find.CurrentMap.weatherManager` 只画当前图，引擎限制，不修。
@@ -152,7 +159,7 @@
 
 ## 2.5 无边世界并入 RimExodus（2026-12-02）
 
-- 源码/分支：`src/RimExodus` 的 `feature/endless-view`（5 个提交，基线上游 `8b3c18e`）。上游作者已在
+- 源码/分支：`src/RimExodus` 的 `feature/endless-view`（11 个提交，基线上游 `8b3c18e`）。上游作者已在
   1.1.9 收了 Borderless 的 native 帧修复（`SeamlessNativeRenderFrame` + `THIRD_PARTY_NOTICES` + 鸣谢），
   本轮只补剩余能力，并新增「无边世界」设置页（连续摄像头/覆盖守卫/自动铺图/可见邻圈/家园圈/
   接缝扣留/近战兜底/特殊树）。
@@ -163,7 +170,7 @@
 - fork `jessefjxm/RimExodus` 已强制回滚到上游 `8b3c18e`（旧失败尝试只留在本地
   `archive/failed-attempts-20261202` 与 `_attic/RimExodus-fork-failed-attempts-20261202/`）；
   `feature/endless-view` 已推送，PR **#6** <https://github.com/Laurence-042/RimExodus/pull/6>
-  （base `8b3c18e`，6 提交；后续补丁继续推同一分支即可更新 PR）。
+  （base `8b3c18e`，11 提交；后续补丁继续推同一分支即可更新 PR）。
 - 实机测试档 `testdataEndless/`；`RimWorld\Mods\RimExodus` + `RimWorld\Mods\RimExodusFramework`
   的 About 已由用户改成正式 id（`RimExodus.SeamlessWorld` / `RimExodus.Framework`，同名覆盖 Steam 原版），
   是本地副装、不是正式发布物。起游戏照 §1：座位 + `steam_launch 294100 -quicktest -savedatafolder=...`。
@@ -171,6 +178,11 @@
   的 `Mod_RimExodus_RimExodusMod.xml` 写成 `endlessWorldEnabled=True`，并迁移了旧的
   `borderPreloadDistance=10 / frameworkBackendEnabled=True / dormancyThrottlePercent=5`。
   Borderless 侧只有 `normalizeNeighborOffsets=True`，该功能未移植。
+- **名称中文化 + 隐藏无人地图分组**（2026-12-02 补）：硬编码 `MapParent_SeamlessTile.Label` 用 Keyed +
+  getter Postfix，可见 Def 用中文 `DefInjected/`；「无边世界」新增 `hideEmptyMapGroups`（默认开、受总开关门控），
+  只保留家园（当前空图也隐藏，Borderless 口径）；焦点跟随只在两张**都有效**的图之间切换
+  （点进空图看东西不会被自动拽回）；另补镜头移动时的邻圈周期唤醒、靠近接缝 ≥12 格时的对端预热（Borderless 的
+  EnsureRingAwake / PrewarmApproach）。语言文件与新 DLL 已换好，待桌面游戏重启后实机复验。
 - **本机不能开第二个 Anode 座位**（`D:\Program\Anode\docs\DEVELOPMENT-TESTING.md`：一个 Windows
   会话只有一个 child session；dev 通道与 main 互斥；只有另一台机器/VM 能同时跑两个座位）。
   多会话测试只能共享当前座位 + `D:\Program\Anode\seat-clean.ps1` 清进程；
