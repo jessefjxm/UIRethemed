@@ -5,6 +5,9 @@ Features
 - Keeps the game's own controls; no custom editor replaces them.
 - Reads the same theme as the series' Work and Schedule mods.
 
+2026-12-03
+- The colonist-count readout in the title bar is now 24 px tall, level with the gear and close buttons beside it.
+
 Requires UI Rethemed - Core. RimWorld 1.7 only.
 
 Source code: https://github.com/jessefjxm/UIRethemed

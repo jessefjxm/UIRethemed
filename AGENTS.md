@@ -29,18 +29,18 @@
   （**不改**，避免存档/ModsConfig 把本包当成另一个 mod）；显示名 `RimExodus Visual Compat — 邻图视觉兼容`。
 - 一个包管所有"只画当前地图"的视觉层：Waves 浪面、Living Waters 河流、原版积雪、
   Weather Reimagined 雪檐；外加 Waves 的 beyond-map 岸线（**休眠邻图也回答**）。
-- 交接/原理/未完成项：`..\交接-2026-11-30-Waves兼容.md`（§11 = 2026-12-02 改名与实机验证）。
+- 设计/原理/已知限制：`docs/design/rimworldwaves-compat.md`。
 - **邻图偏移是“大面积重叠”而非边贴边**（实测 overlap 30–156 格）：主 mod 对不透明层无所谓，但本包补的
   半透明层（浪/河/雪/雪檐）会在重叠区**双画**。v1.7.0 起用**逐格实际覆盖**裁剪（`Source/WaveCoverage.cs` +
   `Source/WaveClip.cs`：读 `SectionLayer_Waves` 子网格的顶点 alpha，只丢“宿主/先画邻图真的画了浪”的 quad，
   quad 级、走 TerrainDrawCommand、带缓存）；v1.6.0 的整图矩形裁剪曾导致露原版水/黑缝，已回退（文件
   `HostOverlapClip.cs` 保留但 `#if RIMEXODUS_WAVES_CLIP` 关掉）。世界坐标 UV 只修纹理不连续，单靠它不够。
-  ⚠️ **海边存档地图边界上的细白线在本包所有邻图层关闭后仍然存在**（2026-12-03 隔离实验，见交接 §11.10），
+  ⚠️ **海边存档地图边界上的细白线在本包所有邻图层关闭后仍然存在**（2026-12-03 隔离实验，见 `docs/design/rimworldwaves-compat.md` §6），
   不是本包画的；不要再往邻图浪层上查。WR 阴影（capture 路径）尚未裁剪。
 - **邻图雪视觉（2026-12-03 起）**：`Source/SnowMirrorPatch.cs` 在 `SectionLayer_Snow.Regenerate` 的
   Prefix 里按邻图 offset 临时写宿主雪深、Postfix 还原；桥里对“没有可见雪”的邻图雪层直接强制 `Regenerate`
   （预算 32/邻图/帧）。实机 `下雪2` 已验证邻图雪可见。**仍未解决**：邻图在宿主覆盖范围之外的部分（无宿主格可镜像）
-  仍是棕色块；把宿主边缘值钳制延伸进这些格会导致整屏雪消失（已回退），不要再直接重试。详见交接 §11.11。
+  仍是棕色块；把宿主边缘值钳制延伸进这些格会导致整屏雪消失（已回退），不要再直接重试。见 `docs/design/rimworldwaves-compat.md` §5。
 - **邻居地图不被天气 tick → 邻图 `snowGrid` 恒为 0**：冬天"只有当前地图有雪、邻图黑"不是层没画，
   补 `SectionLayer_Snow` 也画不出不存在的雪；要根治得镜像雪深或自绘雪层（未做）。天气 SkyOverlay
   （雨/雪/雾）由 `CameraDriver → Find.CurrentMap.weatherManager` 只画当前图，引擎限制，不修。
@@ -48,7 +48,7 @@
 - `Mods/ZZWorkshopFix` / `_attic/wsfix-devmod/` 是推工坊描述用的 **dev 工具**，不是内容 mod；
   用完从 `Mods/` 移走，别留在用户的 mod 列表里。
 - 发布物：Steam 创意工坊 `3848620944`；GitHub <https://github.com/jessefjxm/RimExodusWaves>。
-- **下次发 mod / 改工坊描述 / 建仓库先读 `..\交接-2026-11-30-Waves兼容.md` §8–§10**：
+- **下次发 mod / 改工坊描述 / 建仓库先读 `docs/workflow/workshop-publishing.md`**：
   工坊描述**分语言**（`SetItemUpdateLanguage` + 每种语言一次 Submit，`?l=` 校验）、
   游戏自带「更新」不会改描述、新条目约 2 分钟才 public（`result=9` 不是失败）、
   `About/Preview.png` 就是工坊预览图。
@@ -56,7 +56,7 @@
 ## 2.1 方案页 UI 主题化（2026-11-30）
 
 - 源码 `src/UIRethemedAssign/`，装机 `Mods/UIRethemedAssign`，packageId `local.UIRethemedAssign`。
-- 交接（调研结论、架构、实机记录、未做项）：`..\交接-2026-11-30-方案页UI主题化.md`。
+- 架构与补丁策略：`docs/design/ui-series-architecture.md`；家具规范：`docs/design/ui-series-style.md`。
 - 测试档 `testdataAssign/`（= testdata19 的 Config + autostart.rws，`ModsConfig` 里加了本模组）。
 - **不要**用 Harmony 去 patch `MainTabWindow_PawnTable.DoWindowContents`：Work / Schedule 会把它
   报成「别的模组改了这一页」。本模组走 XML 换 `MainButtonDef.tabWindowClass`。
@@ -67,9 +67,9 @@
 
 ## 2.2 UI 主题化系列（进行中，2026-11-30 起）
 
-- **新会话先读 `..\交接-2026-12-02-UI主题化-接续.md`**：现状、待办清单、编译/装机/实机流程、坐标、坑。
-  12-01～12-02 的逐轮流水（含失败尝试）是档案：`..\交接-2026-12-01-UI主题化-接续.md`。
-- 目标与进度：`..\交接-2026-11-30-UI主题化系列.md`（六个界面，每个一个附属模组）。
+- **新会话先读 `docs/`**：架构 `docs/design/ui-series-architecture.md`、家具规范 `docs/design/ui-series-style.md`、
+  踩坑 `docs/problems/harmony-imgui-pitfalls.md`、测试循环 `docs/workflow/seat-testing.md`。
+- 交接文档不进仓库；一次性的过程记录留在会话或 `_attic/`。
 - 已完成：方案页 `UIRethemedAssign`、设置菜单 `UIRethemedOptions`、剧本编辑器 `UIRethemedScenario`、
   主菜单 `UIRethemedMainMenu`、新建殖民地 `UIRethemedNewColony`、MOD 配置 `UIRethemedModsConfig`、
   读档 `UIRethemedLoadGame`（packageId 都是 `local.UIRethemedXxx`）；六个界面已完成；
@@ -119,14 +119,16 @@
   （只写 `loadAfter`，不写 `modDependencies`）。资源清单/脚本：`tools/prepare-uirethemed-workshop.py`、
   `UIRethemed/workshop/mods.json`。
 - RimSaves 的**源码随工坊发布**（`…\294100\1713367505\Source\1.6\RimSaves.cs`）。它给
-  `Dialog_FileList.DoWindowContents` 挂默认优先级 prefix 整幅自绘；主题化要挂 **priority 800** 的 prefix 抢在前面画背景、
-  返回 true 让它继续画，作用域控件才能生效。**不要**给它加标题栏（它从 `inRect.AtZero()` 画，会被压住搜索框）。
+  `Dialog_FileList.DoWindowContents` 挂默认优先级 prefix 整幅自绘；主题化要在同方法挂 **priority 900** 的 prefix：
+  先画窗口底与标题栏，再 `GUI.BeginGroup` + `matrix(8,46)` 把它的内容整体下移，最后 `return true` 让它继续画
+  （作用域控件才生效）。判它的类型看 `aRandomKiwi.ARS.Dialog_FileList_Patch`。几何细节见
+  `docs/design/rimsaves-geometry.md`。
 
 ## 2.3 鸦液 × Living Waters 兼容（2026-12-01）
 
 - 源码 `src/RavenLiquidLWCompat/`（已发布：GitHub <https://github.com/jessefjxm/RavenLiquidLWCompat>、
   工坊 `3849166632`），装机 `Mods/RavenLiquidLWCompat`，packageId `jessefjxm.RavenLiquidLWCompat`。
-- 原理、证据链、未做项：`..\交接-2026-12-01-鸦液-LivingWaters兼容.md`。
+- 原理与已知限制：`docs/design/rimworldwaves-compat.md`。
 - LW 的判定入口是 `RimWorldRivers.WaterField.ClassifyRaw`（private static）：**没有 `waterDepthShader`
   的水地形 = Marsh（沼泽）**，于是鸦液湖被盖一层深橄榄泥水、且拿不到湖泊层。渡鸦族的鸦液地形
   刻意不写 `waterDepthShader`（它自己用 `Raven/LiquidSurface` 画），所以必然踩这个坑。
@@ -140,7 +142,7 @@
 
 ## 2.4 发布 mod：GitHub + Steam 创意工坊（2026-12-01 实战，照抄）
 
-- 完整流程：`..\交接-2026-11-30-Waves兼容.md` §8–§10；本轮新增的坑：`..\交接-2026-12-01-鸦液-LivingWaters兼容.md` §9。
+- 完整流程：`docs/workflow/workshop-publishing.md`；本轮的坑：`docs/problems/harmony-imgui-pitfalls.md`。
 - **GitHub**：本机 SSH 直推 `git@github.com:jessefjxm/<repo>.git`（`ssh -T git@github.com` 应回 `Hi jessefjxm!`）。
   仓库根＝源码目录，`.gitignore` 忽略 `1.7/` 与 `Source/obj|bin`；`About/Preview.png`、`About/PublishedFileId.txt` 入库。
   空仓库特征：`git ls-remote` 退出码 0 且**无任何 ref** → 直接 `git push -u origin main`。
@@ -173,8 +175,11 @@
   1.1.9 收了 Borderless 的 native 帧修复（`SeamlessNativeRenderFrame` + `THIRD_PARTY_NOTICES` + 鸣谢），
   本轮只补剩余能力，并新增「无边世界」设置页（连续摄像头/覆盖守卫/自动铺图/可见邻圈/家园圈/
   接缝扣留/近战兜底/特殊树）。
-- 交接（逐项处置、与 Borderless 的差异、构建/实机流程、PR 文案草案、未验证项）：
-  `..\交接-2026-12-02-无边世界并入RimExodus.md`。
+- 设计/记录（逐项处置、与 Borderless 的差异、构建/实机流程、PR 文案草案、未验证项）：
+  `docs/design/rimworld-exodus-endless-world.md`。
+- **接缝黑带（2026-12-03，阻塞）**：见 `docs/problems/2026-12-03-seam-black-band.md`；
+  上游 1.1.9 + 最小档（Core+Harmony+RE+Framework）均复现，RE 侧地形/void/阴影/裁剪/水体/光照/雾/污染/天气全排除，
+  剩余疑似 1.7 Waylith 引擎层。**不要再重复地形回填类实验**（已被 void 守卫与“写入海水仍黑”证伪）。
 - **给上游提 PR 的可复用流程/踩坑**（fork 回滚、按仓库架构移植、总开关默认关、本机无 gh 时用
   GCM token + GitHub API 开 PR、作者是中国人只写中文）：`..\本机档案\16-上游PR与GitHub贡献流程.md`。
 - fork `jessefjxm/RimExodus` 已强制回滚到上游 `8b3c18e`（旧失败尝试只留在本地
@@ -205,11 +210,11 @@
   已存在的英文提交不追改（除非用户要求）。给中文作者提 PR 时，PR 标题与正文同理只写中文。
 - 本机禁永久删除：临时产物 `mv` 进 `_attic/`，不要 `rm`。
 - 构建 RimExodus 1.7 用 `dotnet build ... -p:RimWorldDir="D:\program\steam\steamapps\common\RimWorld"`
-  （见 `交接-2026-11-29-第五次.md §1`）。
+  （见 `docs/design/rimworld-exodus-endless-world.md`）。
 
 ## 4. 并行会话的游戏验证必须排队（2026-12-02 起）
 
-> 完整设计、状态机、失败处置、双会话时间线：`交接-2026-12-02-排队验证流程.md`；
+> 设计、状态机、失败处置：`docs/workflow/verification-queue.md`；
 > 脚本在 `tools\verify-queue\`（已做语法解析与本地队列 selftest，**尚未实机跑过**）。
 
 - 任何要起 RimWorld 的验证，先跑

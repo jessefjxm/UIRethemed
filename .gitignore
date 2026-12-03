@@ -8,3 +8,7 @@ testdata*/
 _attic/
 _tmp/
 .DS_Store
+# handoff / status notes stay out of the repo (live in the session or _attic/)
+交接-*.md
+HANDOFF*.md
+STATUS.md

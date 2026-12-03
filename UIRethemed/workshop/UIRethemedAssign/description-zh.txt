@@ -5,6 +5,9 @@
 - 保留游戏自己的控件，不另造编辑器。
 - 和同系列的 Work / Schedule 主题共用一套外观。
 
+2026-12-03
+- 标题栏右侧「X 名殖民者」计数条压到 24 px，与旁边的齿轮、关闭按钮同高对齐。
+
 需要 UI Rethemed - Core。仅支持 RimWorld 1.7。
 
 代码仓库：https://github.com/jessefjxm/UIRethemed

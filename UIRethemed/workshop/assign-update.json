@@ -1,0 +1,18 @@
+[
+  {
+    "folder": "UIRethemedAssign",
+    "packageId": "local.UIRethemedAssign",
+    "name_en": "UI Rethemed - Assign",
+    "name_zh": "UI Rethemed - \u65B9\u6848",
+    "preview": "D:\\\u5DE5\u4F5C\u7EFC\u5408\u533A\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedAssign\\Preview.png",
+    "description_en": "D:\\\u5DE5\u4F5C\u7EFC\u5408\u533A\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedAssign\\description-en.txt",
+    "description_zh": "D:\\\u5DE5\u4F5C\u7EFC\u5408\u533A\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedAssign\\description-zh.txt",
+    "note_en": "The colonist-count readout in the title bar is now 24 px tall, level with the gear and close buttons beside it.",
+    "note_zh": "\u6807\u9898\u680F\u53F3\u4FA7\u300CX \u540D\u6B96\u6C11\u8005\u300D\u8BA1\u6570\u6761\u538B\u5230 24 px\uFF0C\u4E0E\u9F7F\u8F6E/\u5173\u95ED\u6309\u94AE\u540C\u9AD8\u5BF9\u9F50\u3002",
+    "deps": [
+      "core"
+    ],
+    "load_after": [],
+    "publishedFileId": "3849954309"
+  }
+]
