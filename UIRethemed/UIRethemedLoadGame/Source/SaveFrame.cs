@@ -110,8 +110,7 @@ internal static class LoadGameLayout
 
     /// <summary>
     /// The plate's fill goes under RimSaves' rows. The outline is drawn again after RimSaves (see
-    /// DrawListBorder): the scroll bar paints a black strip over the plate's right edge and ate both
-    /// right-hand rounded corners.
+    /// DrawListBorder); the scroll bar is the theme's own now, so nothing paints over the corners.
     /// </summary>
     public static void DrawListPanel()
     {
@@ -121,33 +120,115 @@ internal static class LoadGameLayout
 
     public static void DrawListBorder()
     {
-        MaskCorners(ListRect(), Color.Lerp(Theme.BG, Theme.BGLight, 0.12f), SeriesUi.PanelEdge);
+        Rounded.Border(ListRect(), SeriesUi.PanelEdge);
     }
 
-    /// <summary>The info column's outline, redrawn after RimSaves' scroll bar covered its right corners.</summary>
+    /// <summary>The info column's outline, redrawn after RimSaves.</summary>
     public static void DrawInfoBorder()
     {
-        MaskCorners(new Rect(0f, 230f, 335f, 400f - 24f),
-            new Color(1f, 1f, 1f, 0.05f), new Color(0.55f, 0.58f, 0.6f, 0.55f));
+        Rounded.Border(new Rect(0f, 230f, 335f, 400f - 24f),
+            new Color(0.55f, 0.58f, 0.6f, 0.55f));
     }
 
+    // ---- the theme's own scroll bar ------------------------------------------------------------
+
+    private const float ScrollBarWidth = 6f;
+
+    public static bool Scrolling;
+    public static Rect ScrollOutRect;
+    public static Rect ScrollViewRect;
+    public static Vector2 ScrollValue;
+    private static float scrollPending = float.NaN;
+    private static bool scrollDragging;
+    private static float scrollDragMouseY;
+    private static float scrollDragValue;
+
     /// <summary>
-    /// Redraws a panel's four corners after RimSaves: the scroll bar paints a black strip over the
-    /// right edge and both right rounded corners. Each corner square is cleared to the window colour,
-    /// the panel fill is put back with only that corner rounded, and the full outline is drawn last.
+    /// RimSaves' list stops 36 px above the plate's bottom. The plate is the player's JSON box
+    /// (bottom 652), so the scroll view is given that whole height; the info view is left alone.
+    /// The vanilla bar (a black strip that eats the plate's right corners) is replaced with the
+    /// theme's thin track: skip Widgets.BeginScrollView and start the clip ourselves.
     /// </summary>
-    private static void MaskCorners(Rect panel, Color fill, Color edge)
+    public static bool BeginScrollPrefix(Rect outRect, ref Vector2 scrollPosition, Rect viewRect,
+        bool showScrollbars)
     {
-        const float r = 8f;
-        Rounded.Fill(new Rect(panel.x, panel.y, r * 2f, r * 2f), Theme.BG, Corners.None);
-        Rounded.Fill(new Rect(panel.xMax - r * 2f, panel.y, r * 2f, r * 2f), Theme.BG, Corners.None);
-        Rounded.Fill(new Rect(panel.x, panel.yMax - r * 2f, r * 2f, r * 2f), Theme.BG, Corners.None);
-        Rounded.Fill(new Rect(panel.xMax - r * 2f, panel.yMax - r * 2f, r * 2f, r * 2f), Theme.BG, Corners.None);
-        Rounded.Fill(new Rect(panel.x, panel.y, r * 2f, r * 2f), fill, Corners.TopLeft);
-        Rounded.Fill(new Rect(panel.xMax - r * 2f, panel.y, r * 2f, r * 2f), fill, Corners.TopRight);
-        Rounded.Fill(new Rect(panel.x, panel.yMax - r * 2f, r * 2f, r * 2f), fill, Corners.BottomLeft);
-        Rounded.Fill(new Rect(panel.xMax - r * 2f, panel.yMax - r * 2f, r * 2f, r * 2f), fill, Corners.BottomRight);
-        Rounded.Border(panel, edge);
+        if (!LoadGameScope.On || !Active)
+        {
+            return true;
+        }
+        bool list = Mathf.Abs(outRect.x - ListRect().x) <= 1f &&
+                    Mathf.Abs(outRect.width - ListRect().width) <= 2f && outRect.y < 80f;
+        bool info = outRect.x <= 10f && outRect.width >= 300f && outRect.width <= 350f;
+        if (!list && !info)
+        {
+            return true;
+        }
+        if (list)
+        {
+            outRect.height = ListRect().height;
+        }
+        if (!float.IsNaN(scrollPending))
+        {
+            scrollPosition.y = scrollPending;
+            scrollPending = float.NaN;
+        }
+        scrollPosition = GUI.BeginScrollView(outRect, scrollPosition, viewRect, GUIStyle.none, GUIStyle.none);
+        Scrolling = true;
+        ScrollOutRect = outRect;
+        ScrollViewRect = viewRect;
+        ScrollValue = scrollPosition;
+        return false;
+    }
+
+    public static bool EndScrollPrefix()
+    {
+        if (!Scrolling)
+        {
+            return true;
+        }
+        GUI.EndScrollView();
+        Scrolling = false;
+        DrawThemedScroll();
+        return false;
+    }
+
+    private static void DrawThemedScroll()
+    {
+        if (ScrollViewRect.height <= ScrollOutRect.height + 1f)
+        {
+            return;
+        }
+        Rect track = new Rect(ScrollOutRect.xMax - ScrollBarWidth - 3f, ScrollOutRect.y + 4f,
+            ScrollBarWidth, ScrollOutRect.height - 8f);
+        float maxScroll = ScrollViewRect.height - ScrollOutRect.height;
+        float thumbHeight = Mathf.Clamp(track.height * ScrollOutRect.height / ScrollViewRect.height,
+            24f, track.height);
+        float t = Mathf.Clamp01(ScrollValue.y / maxScroll);
+        Rect thumb = new Rect(track.x, track.y + (track.height - thumbHeight) * t, track.width, thumbHeight);
+        Rounded.Fill(track, Color.Lerp(Theme.BG, Theme.BGLight, 0.55f));
+        Rounded.Fill(thumb, Theme.HighlightGray);
+
+        if (Event.current.type == EventType.MouseDown && Mouse.IsOver(thumb))
+        {
+            scrollDragging = true;
+            scrollDragMouseY = Event.current.mousePosition.y;
+            scrollDragValue = ScrollValue.y;
+            Event.current.Use();
+        }
+        if (scrollDragging && Event.current.type == EventType.MouseDrag)
+        {
+            float travel = track.height - thumbHeight;
+            if (travel > 1f)
+            {
+                float delta = (Event.current.mousePosition.y - scrollDragMouseY) * maxScroll / travel;
+                scrollPending = Mathf.Clamp(scrollDragValue + delta, 0f, maxScroll);
+                Event.current.Use();
+            }
+        }
+        if (scrollDragging && Event.current.rawType == EventType.MouseUp)
+        {
+            scrollDragging = false;
+        }
     }
 
     /// <summary>

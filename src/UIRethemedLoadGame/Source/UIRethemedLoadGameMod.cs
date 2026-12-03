@@ -1,3 +1,4 @@
+using System;
 using HarmonyLib;
 using UIRethemed.Core;
 using UnityEngine;
@@ -29,6 +30,32 @@ public class UIRethemedLoadGameMod : Mod
         catch (System.Exception ex)
         {
             Log.Error("[UI Rethemed - Load Game] could not apply its patches: " + ex);
+        }
+        // The scroll bar is patched by hand: Widgets.BeginScrollView has several overloads, and an
+        // attribute patch that resolves ambiguously would stop PatchAll at that class.
+        try
+        {
+            Harmony scroll = new Harmony(HarmonyId + ".scroll");
+            var begin = AccessTools.Method(typeof(Widgets), "BeginScrollView",
+                new[] { typeof(Rect), typeof(Vector2).MakeByRefType(), typeof(Rect), typeof(bool) });
+            var end = AccessTools.Method(typeof(Widgets), "EndScrollView", Type.EmptyTypes);
+            if (begin != null)
+            {
+                scroll.Patch(begin,
+                    new HarmonyMethod(typeof(LoadGameLayout), nameof(LoadGameLayout.BeginScrollPrefix)));
+            }
+            else
+            {
+                Log.Warning("[UI Rethemed - Load Game] Widgets.BeginScrollView not found; vanilla scroll bars remain.");
+            }
+            if (end != null)
+            {
+                scroll.Patch(end, prefix: new HarmonyMethod(typeof(LoadGameLayout), nameof(LoadGameLayout.EndScrollPrefix)));
+            }
+        }
+        catch (System.Exception ex)
+        {
+            Log.Error("[UI Rethemed - Load Game] could not patch scroll bars: " + ex);
         }
         SettingsWindow.UseTheme(this);
     }
