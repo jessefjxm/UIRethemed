@@ -66,10 +66,15 @@ internal static class Patch_DialogFileList_DoWindowContents
                 // sits at 609 local (655 after the matrix), exactly where LoadGameLayout draws the
                 // theme's Cancel and moves the open-folder / settings / count widgets.
                 bool saveMode = __instance is Dialog_SaveFileList_Save;
-                inRect = new Rect(0f, 0f, window.width - 16f, window.height - 46f - 60f + 45f);
+                Rect content = new Rect(0f, 0f, window.width - 16f, window.height - 46f - 60f + 45f);
+                // Save mode: the name/save group is inRect.height-45 tall, so -6 lets it end at
+                // 634 (name row 599..634), 9 under the 604 list and 7 above the 648 footer.
+                inRect = saveMode
+                    ? new Rect(0f, 0f, content.width, content.height - 6f)
+                    : content;
                 // Save mode: meta 400 - 20 - 50 = 330 (bottom 606), matching the player's JSON.
                 ReserveRimSavesFooter(__instance, saveMode ? 20f : 24f);
-                LoadGameLayout.Begin(window, inRect, saveMode);
+                LoadGameLayout.Begin(window, content, saveMode);
                 LoadGameLayout.DrawListPanel();
                 bandless = true;
             }
