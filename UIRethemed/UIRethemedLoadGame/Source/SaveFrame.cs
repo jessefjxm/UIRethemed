@@ -86,6 +86,11 @@ internal static class LoadGameLayout
     public static void Begin(Rect window, Rect content, bool saveMode)
     {
         Active = true;
+        // The save dialog reserves the 613..648 row for its name field / save button, so every rect
+        // below (the plate, the info panel, the scroll-view clamp) is 46 px shorter than in load
+        // mode. Without this the flag stayed false, and the plate + info outline were drawn with the
+        // load geometry: a second border 652 px down and a list running under the save row.
+        SaveMode = saveMode;
         Content = content;
         FootY = content.height + 16f;
         // These three are drawn by RimSaves inside the (8, 46) GUI group, so their rects are in the
@@ -103,8 +108,8 @@ internal static class LoadGameLayout
     }
 
     /// <summary>
-    /// The list plate. Load: bottom 652 (the info panel's bottom). Save: bottom 600, so the
-    /// save-name field / save button row at 604 is not covered by the list (the 2026-12-03 bug).
+    /// The list plate. Load: bottom 652 (the info panel's bottom). Save: bottom 604, so the
+    /// save-name field / save button row at 613 is not covered by the list (the 2026-12-03 bug).
     /// </summary>
     public static Rect ListRect()
     {
@@ -150,11 +155,16 @@ internal static class LoadGameLayout
     private static float scrollDragValue;
 
     /// <summary>
-    /// RimSaves' list stops 36 px above the plate's bottom. The plate is the player's JSON box
-    /// (bottom 652), so the scroll view is given that whole height; the info view is left alone.
-    /// The vanilla bar (a black strip that eats the plate's right corners) is replaced with the
-    /// theme's thin track: skip Widgets.BeginScrollView and start the clip ourselves.
+    /// The list and the info panel get the theme's thin track instead of the vanilla 16 px strip
+    /// (which eats the plate's right rounded corners). RimSaves starts both scroll views itself, so
+    /// the theme starts them here instead: the list's outRect is clamped to the plate's bottom - the
+    /// 2026-12-03 save-mode overlap - and the bar is drawn after the rows rather than by the game.
     /// </summary>
+    public static bool BeginScrollPrefix3(Rect outRect, ref Vector2 scrollPosition, Rect viewRect)
+    {
+        return BeginScrollPrefix(outRect, ref scrollPosition, viewRect, true);
+    }
+
     public static bool BeginScrollPrefix(Rect outRect, ref Vector2 scrollPosition, Rect viewRect,
         bool showScrollbars)
     {

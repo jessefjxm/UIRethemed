@@ -3,8 +3,11 @@ UI Rethemed - Load Game rebuilds the save / load dialog in the series' style: th
 Features
 - Full-window theme for both the load and save dialogs.
 - RimSaves support: the list, preview, folder bar, save count and settings logo are kept and restyled.
-- The list plate and the info panel share one bottom line; the scroll view reaches that line.
-- The theme's own scroll bar replaces the vanilla black strip, so it no longer covers the panel corners.
+- The save dialog keeps its name field / save button row clear: the list and its scroll view stop on the plate's bottom edge, 9 px above that row, so no save row can run under the button.
+- The theme's own 6 px scroll bar replaces the vanilla black strip, so it no longer covers the panel corners.
+
+2026-12-03
+- Save dialog: the list no longer runs under the name field / save button row, and the info panel no longer draws a second outline 46 px below its real bottom. The load dialog is pixel-identical to the previous build.
 
 Requires UI Rethemed - Core and RimSaves. This mod is built and tested with RimSaves; it has not been tested without RimSaves, so RimSaves is a required dependency. RimWorld 1.7 only.
 

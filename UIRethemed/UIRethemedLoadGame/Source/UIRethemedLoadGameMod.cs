@@ -1,5 +1,6 @@
 using System;
 using HarmonyLib;
+using RimWorld;
 using UIRethemed.Core;
 using UnityEngine;
 using Verse;
@@ -31,20 +32,29 @@ public class UIRethemedLoadGameMod : Mod
         {
             Log.Error("[UI Rethemed - Load Game] could not apply its patches: " + ex);
         }
-        // The scroll bar is patched by hand: Widgets.BeginScrollView has several overloads, and an
-        // attribute patch that resolves ambiguously would stop PatchAll at that class.
+        // The scroll bars are patched by hand: Widgets.BeginScrollView has several overloads, and an
+        // attribute patch that resolves ambiguously would stop PatchAll at that class. RimSaves starts
+        // both scroll views itself, so the theme intercepts them here to clamp the list and to draw
+        // its own 6 px bar instead of the vanilla 16 px strip.
         try
         {
             Harmony scroll = new Harmony(HarmonyId + ".scroll");
             var begin = AccessTools.Method(typeof(Widgets), "BeginScrollView",
                 new[] { typeof(Rect), typeof(Vector2).MakeByRefType(), typeof(Rect), typeof(bool) });
+            var begin3 = AccessTools.Method(typeof(Widgets), "BeginScrollView",
+                new[] { typeof(Rect), typeof(Vector2).MakeByRefType(), typeof(Rect) });
             var end = AccessTools.Method(typeof(Widgets), "EndScrollView", Type.EmptyTypes);
             if (begin != null)
             {
                 scroll.Patch(begin,
                     new HarmonyMethod(typeof(LoadGameLayout), nameof(LoadGameLayout.BeginScrollPrefix)));
             }
-            else
+            if (begin3 != null)
+            {
+                scroll.Patch(begin3,
+                    new HarmonyMethod(typeof(LoadGameLayout), nameof(LoadGameLayout.BeginScrollPrefix3)));
+            }
+            if (begin == null && begin3 == null)
             {
                 Log.Warning("[UI Rethemed - Load Game] Widgets.BeginScrollView not found; vanilla scroll bars remain.");
             }

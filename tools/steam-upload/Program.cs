@@ -77,15 +77,17 @@ internal static class Program
                 continue;
             }
 
+            string noteEn = string.IsNullOrWhiteSpace(mod.note_en) ? "Initial release" : mod.note_en;
+            string noteZh = string.IsNullOrWhiteSpace(mod.note_zh) ? "初始发布" : mod.note_zh;
             bool en = Submit(id, mod.folder, installed, mod.name_en, File.ReadAllText(mod.description_en),
-                mod.preview, "english", "Initial release");
+                mod.preview, "english", noteEn);
             if (!en)
             {
                 Console.WriteLine($"FAIL {mod.folder}: English submit");
                 continue;
             }
             bool zh = Submit(id, mod.folder, installed, mod.name_zh, File.ReadAllText(mod.description_zh),
-                mod.preview, "schinese", "初始发布");
+                mod.preview, "schinese", noteZh);
             if (!zh)
             {
                 Console.WriteLine($"WARN {mod.folder}: Chinese submit failed (English is up)");
@@ -252,6 +254,8 @@ internal static class Program
         public string preview { get; set; }
         public string description_en { get; set; }
         public string description_zh { get; set; }
+        public string note_en { get; set; }
+        public string note_zh { get; set; }
         public string[] deps { get; set; }
         public string[] load_after { get; set; }
         public string publishedFileId { get; set; }

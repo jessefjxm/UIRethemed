@@ -1,0 +1,19 @@
+[
+  {
+    "folder": "UIRethemedLoadGame",
+    "packageId": "local.UIRethemedLoadGame",
+    "name_en": "UI Rethemed - Load Game",
+    "name_zh": "UI Rethemed - \u8BFB\u6863",
+    "preview": "D:\\\u5DE5\u4F5C\u7EFC\u5408\u533A\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedLoadGame\\Preview.png",
+    "description_en": "D:\\\u5DE5\u4F5C\u7EFC\u5408\u533A\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedLoadGame\\description-en.txt",
+    "description_zh": "D:\\\u5DE5\u4F5C\u7EFC\u5408\u533A\\rimworld-mod-lab\\UIRethemed\\workshop\\UIRethemedLoadGame\\description-zh.txt",
+    "note_en": "Save dialog: the save list no longer runs under the name field / save button row, and the info panel no longer draws a duplicate outline 46 px below its real bottom. The load dialog is pixel-identical to the previous build.",
+    "note_zh": "\u4FDD\u5B58\u7A97\u53E3\uFF1A\u5B58\u6863\u5217\u8868\u4E0D\u518D\u538B\u4F4F\u540D\u5B57\u6846/\u4FDD\u5B58\u6309\u94AE\uFF0C\u4FE1\u606F\u9762\u677F\u4E0D\u518D\u591A\u753B\u4E00\u6761\u4F4E 46 px \u7684\u8FB9\u6846\uFF1B\u8BFB\u6863\u7A97\u53E3\u4E0E\u4E0A\u4E00\u7248\u9010\u50CF\u7D20\u4E00\u81F4\u3002",
+    "deps": [
+      "core",
+      "rimsaves"
+    ],
+    "load_after": [],
+    "publishedFileId": "3849954311"
+  }
+]

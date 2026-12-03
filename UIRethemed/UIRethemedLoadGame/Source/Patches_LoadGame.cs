@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
+using System.Reflection.Emit;
 using HarmonyLib;
 using RimWorld;
 using UIRethemed.Core;
@@ -22,7 +24,7 @@ internal static class Patch_DialogFileList_DoWindowContents
     private static bool shifted;
     private static Action footerClose;
 
-    [HarmonyPriority(800)]
+    [HarmonyPriority(900)]
     private static bool Prefix(Dialog_FileList __instance, ref Rect inRect)
     {
         if (!LoadGameTab.Themed(__instance))
